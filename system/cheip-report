@@ -3,6 +3,10 @@
 # every 20 seconds. Every command has a time limit.
 OUT=/run/cheip-www/log.txt
 mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug 2>/dev/null
+# Wi-Fi calibration files, to study them on a PC
+mkdir -p /run/cheip-www/files
+cp /lib/firmware/wlan/prima/WCNSS_qcom_wlan_nv.bin /run/cheip-www/files/ 2>/dev/null
+cp /var/lib/cheip/wlan-mac.provision /run/cheip-www/files/ 2>/dev/null
 while :; do
 	{
 		echo "== $(grep -m1 '^cheip-shell' /lib/apk/db/installed 2>/dev/null) $(uname -r) $(date)"

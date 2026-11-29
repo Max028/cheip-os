@@ -8,8 +8,13 @@ mkdir -p "$XDG_RUNTIME_DIR" 2>/dev/null
 chmod 700 "$XDG_RUNTIME_DIR" 2>/dev/null
 
 if [ -z "$SLINT_BACKEND" ]; then
-	if [ -e /dev/dri/renderD128 ]; then
-		export SLINT_BACKEND=linuxkms-femtovg
+	if [ -e /var/lib/cheip/gpu-ui-ok ] && [ ! -e /var/lib/cheip/gpu-ui-off ] && [ -e /dev/dri/renderD128 ]; then
+		# GPU (Adreno 305B) straight to the display pipe, see mdpdisplay.rs
+		export SLINT_BACKEND=linuxkms-femtovg-mdp
+		# Second start in the same boot: the GPU session died. Software, with
+		# the screen pointed back at simpledrm
+		[ -e "$XDG_RUNTIME_DIR/gpu-ui-tried" ] && export CHEIP_FORCE_SW=1
+		touch "$XDG_RUNTIME_DIR/gpu-ui-tried"
 	else
 		export SLINT_BACKEND=linuxkms-software
 	fi

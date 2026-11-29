@@ -57,13 +57,23 @@ touch "$MARK"; sync
 		EGL_PLATFORM=surfaceless timeout 20 eglinfo -B 2>&1 | grep -iE "vendor|renderer|version|error|fail|EGL API" | head -n 12 | cut -c1-110
 		# GPU straight to the screen: red, green, blue, a moving bar, then
 		# back to normal. Skipped for good if a previous try froze the phone
-		if [ -e "$DIR/flip-trying" ]; then
+		if [ -e "$DIR/gpu-ui-ok" ]; then
+			echo "GPU to screen: in use by the interface"
+		elif [ -e "$DIR/flip-trying" ]; then
 			echo "GPU to screen test skipped: the last one never finished"
 		else
 			touch "$DIR/flip-trying"; sync
 			echo "GPU to screen test:"
-			timeout 20 /usr/libexec/cheip/cheip-gpuflip 2>&1 | grep -v XDG_RUNTIME | head -n 12
+			timeout 20 /usr/libexec/cheip/cheip-gpuflip > /tmp/cheip-flip.txt 2>&1
+			grep -v XDG_RUNTIME /tmp/cheip-flip.txt | head -n 12
 			rm -f "$DIR/flip-trying"; sync
+			# Passed: from now on the interface itself is drawn by the GPU.
+			# Restart the shell once so it switches right away
+			if grep -q "screen restored" /tmp/cheip-flip.txt && grep -q "frames per second" /tmp/cheip-flip.txt; then
+				touch "$DIR/gpu-ui-ok"; sync
+				echo "interface switched to the GPU"
+				( sleep 1; rc-service cheip-shell restart ) >/dev/null 2>&1 &
+			fi
 		fi
 	else
 		echo "no render node: the GPU did not start"

@@ -77,6 +77,8 @@ mod renderer {
     pub mod dmabuf;
     #[cfg(feature = "renderer-femtovg")]
     pub mod femtovg;
+    #[cfg(all(feature = "renderer-femtovg", feature = "renderer-software"))]
+    pub mod femtovg_mdp;
     #[cfg(feature = "renderer-femtovg-wgpu")]
     pub mod femtovg_dmabuf;
     #[cfg(feature = "renderer-femtovg-wgpu")]

@@ -12,6 +12,8 @@ pub trait Presenter {
 
 #[cfg(any(feature = "renderer-skia-opengl", feature = "renderer-femtovg"))]
 pub mod gbmdisplay;
+#[cfg(all(feature = "renderer-femtovg", feature = "renderer-software"))]
+pub mod mdpdisplay;
 #[cfg(gbm_dmabuf)]
 pub mod gbmdmabufdisplay;
 #[cfg(gbm_dmabuf)]

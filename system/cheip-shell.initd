@@ -115,6 +115,19 @@ start_pre() {
 		done
 		httpd -p 172.16.42.1:80 -h /run/cheip-www ) >/dev/null 2>&1 &
 	fi
+	# GPU interface (after the GPU-to-screen test passed once): driver loaded
+	# before the shell, and the shell may write the display pipe registers
+	if [ -e /var/lib/cheip/gpu-ui-ok ] && [ ! -e /var/lib/cheip/gpu-ui-off ]; then
+		modprobe msm 2>/dev/null
+		for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+			[ -e /dev/dri/renderD128 ] && break
+			sleep 0.5
+		done
+		chmod 666 /dev/dri/renderD128 2>/dev/null
+		chgrp kmem /dev/mem 2>/dev/null && chmod 660 /dev/mem
+		addgroup "$cheip_user" kmem 2>/dev/null
+		setcap cap_sys_rawio+ep /usr/bin/cheip-shell 2>/dev/null
+	fi
 	uid=$(id -u "$cheip_user")
 	mkdir -p "/run/user/$uid"
 	chown "$cheip_user" "/run/user/$uid"
