@@ -815,12 +815,10 @@ fn plug_changed(ui: &AppWindow, ch: bool) {
     {
         // Charger plugged in: short rising sound
         if PREV_CHARGING.with(|p| p.replace(Some(ch))) == Some(false) && ch {
-            if s.get_snd_charge() && s.get_ringer() == 0 {
-                if HAS_AUDIO.with(|a| a.get()) {
-                    crate::feedback::play(crate::feedback::Sound::Charge, s.get_volume().max(0.3));
-                } else {
-                    crate::feedback::vibrate(150);
-                }
+            // Always a buzz, so the plug is felt even in silent mode
+            crate::feedback::vibrate(150);
+            if s.get_snd_charge() && s.get_ringer() == 0 && HAS_AUDIO.with(|a| a.get()) {
+                crate::feedback::play(crate::feedback::Sound::Charge, s.get_volume().max(0.3));
             }
             // Wake the screen for a moment (even from off) and show the charging animation
             let shell = ui.global::<Shell>();

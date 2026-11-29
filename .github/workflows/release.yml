@@ -220,7 +220,12 @@ jobs:
           fi
 
       - name: Build armv7
-        run: pmbootstrap build --arch armv7 cheip-shell postmarketos-ui-cheip
+        run: |
+          pmbootstrap build --arch armv7 cheip-shell postmarketos-ui-cheip || {
+            grep -E "^error|^warning: unused|-->|error\[|panicked|ld:" "$WORK/log.txt" | tail -n 80
+            tail -n 120 "$WORK/log.txt"
+            exit 1
+          }
 
       - name: Immagine
         run: |
