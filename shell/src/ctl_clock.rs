@@ -9,23 +9,98 @@ use slint::ComponentHandle;
 use std::cell::RefCell;
 use std::time::Duration;
 
-/// Citta disponibili con lo scarto da UTC in minuti (ora solare)
-pub const CITIES: [(&str, i32); 14] = [
-    ("New York", -300),
-    ("London", 0),
-    ("Tokyo", 540),
-    ("Los Angeles", -480),
-    ("Dubai", 240),
-    ("Tunis", 60),
-    ("Stockholm", 60),
-    ("Sydney", 660),
-    ("Sao Paulo", -180),
-    ("Mumbai", 330),
-    ("Singapore", 480),
-    ("Reykjavik", 0),
-    ("Cairo", 120),
-    ("Mexico City", -360),
+/// Cities for the world clock, with their real time zone (summer time included)
+pub const CITIES: [(&str, &str); 81] = [
+    ("Rome", "Europe/Rome"),
+    ("Milan", "Europe/Rome"),
+    ("Naples", "Europe/Rome"),
+    ("London", "Europe/London"),
+    ("Paris", "Europe/Paris"),
+    ("Berlin", "Europe/Berlin"),
+    ("Madrid", "Europe/Madrid"),
+    ("Barcelona", "Europe/Madrid"),
+    ("Lisbon", "Europe/Lisbon"),
+    ("Amsterdam", "Europe/Amsterdam"),
+    ("Brussels", "Europe/Brussels"),
+    ("Zurich", "Europe/Zurich"),
+    ("Vienna", "Europe/Vienna"),
+    ("Prague", "Europe/Prague"),
+    ("Warsaw", "Europe/Warsaw"),
+    ("Budapest", "Europe/Budapest"),
+    ("Bucharest", "Europe/Bucharest"),
+    ("Athens", "Europe/Athens"),
+    ("Istanbul", "Europe/Istanbul"),
+    ("Moscow", "Europe/Moscow"),
+    ("Kyiv", "Europe/Kyiv"),
+    ("Stockholm", "Europe/Stockholm"),
+    ("Oslo", "Europe/Oslo"),
+    ("Copenhagen", "Europe/Copenhagen"),
+    ("Helsinki", "Europe/Helsinki"),
+    ("Dublin", "Europe/Dublin"),
+    ("Reykjavik", "Atlantic/Reykjavik"),
+    ("Tunis", "Africa/Tunis"),
+    ("Cairo", "Africa/Cairo"),
+    ("Casablanca", "Africa/Casablanca"),
+    ("Algiers", "Africa/Algiers"),
+    ("Lagos", "Africa/Lagos"),
+    ("Nairobi", "Africa/Nairobi"),
+    ("Johannesburg", "Africa/Johannesburg"),
+    ("Dakar", "Africa/Dakar"),
+    ("Dubai", "Asia/Dubai"),
+    ("Riyadh", "Asia/Riyadh"),
+    ("Doha", "Asia/Qatar"),
+    ("Tehran", "Asia/Tehran"),
+    ("Karachi", "Asia/Karachi"),
+    ("Mumbai", "Asia/Kolkata"),
+    ("New Delhi", "Asia/Kolkata"),
+    ("Dhaka", "Asia/Dhaka"),
+    ("Bangkok", "Asia/Bangkok"),
+    ("Jakarta", "Asia/Jakarta"),
+    ("Singapore", "Asia/Singapore"),
+    ("Kuala Lumpur", "Asia/Kuala_Lumpur"),
+    ("Manila", "Asia/Manila"),
+    ("Hong Kong", "Asia/Hong_Kong"),
+    ("Shanghai", "Asia/Shanghai"),
+    ("Beijing", "Asia/Shanghai"),
+    ("Taipei", "Asia/Taipei"),
+    ("Seoul", "Asia/Seoul"),
+    ("Tokyo", "Asia/Tokyo"),
+    ("Jerusalem", "Asia/Jerusalem"),
+    ("Sydney", "Australia/Sydney"),
+    ("Melbourne", "Australia/Melbourne"),
+    ("Perth", "Australia/Perth"),
+    ("Auckland", "Pacific/Auckland"),
+    ("Honolulu", "Pacific/Honolulu"),
+    ("New York", "America/New_York"),
+    ("Boston", "America/New_York"),
+    ("Miami", "America/New_York"),
+    ("Toronto", "America/Toronto"),
+    ("Montreal", "America/Toronto"),
+    ("Chicago", "America/Chicago"),
+    ("Denver", "America/Denver"),
+    ("Los Angeles", "America/Los_Angeles"),
+    ("San Francisco", "America/Los_Angeles"),
+    ("Seattle", "America/Los_Angeles"),
+    ("Vancouver", "America/Vancouver"),
+    ("Anchorage", "America/Anchorage"),
+    ("Mexico City", "America/Mexico_City"),
+    ("Havana", "America/Havana"),
+    ("Bogota", "America/Bogota"),
+    ("Lima", "America/Lima"),
+    ("Caracas", "America/Caracas"),
+    ("Santiago", "America/Santiago"),
+    ("Buenos Aires", "America/Argentina/Buenos_Aires"),
+    ("Sao Paulo", "America/Sao_Paulo"),
+    ("Rio de Janeiro", "America/Sao_Paulo"),
 ];
+
+/// Minutes ahead of UTC right now in that zone
+fn offset_now(tz: &str) -> i32 {
+    use chrono::Offset;
+    tz.parse::<chrono_tz::Tz>()
+        .map(|z| chrono::Utc::now().with_timezone(&z).offset().fix().local_minus_utc() / 60)
+        .unwrap_or(0)
+}
 
 #[derive(Default)]
 struct Clk {
@@ -146,6 +221,23 @@ pub fn push_alarms(ui: &AppWindow, alarms: &[Alarm]) {
     );
 }
 
+fn city_options(ui: &AppWindow, q: &str) {
+    let q = q.trim().to_lowercase();
+    let mut v: Vec<CityRow> = CITIES
+        .iter()
+        .filter(|(n, z)| q.is_empty() || n.to_lowercase().contains(&q) || z.to_lowercase().contains(&q))
+        .map(|(n, z)| {
+            let off = offset_now(z);
+            let t = chrono::Utc::now().naive_utc() + CDur::minutes(off as i64);
+            let h = off as f32 / 60.0;
+            let diff = if h.fract() == 0.0 { format!("UTC{:+}", h as i32) } else { format!("UTC{:+.1}", h) };
+            CityRow { city: (*n).into(), time: format!("{:02}:{:02}", t.hour(), t.minute()).into(), diff: diff.into(), night: !(7..19).contains(&t.hour()) }
+        })
+        .collect();
+    v.sort_by(|a, b| a.city.cmp(&b.city));
+    ui.global::<Clock>().set_city_options(model(v));
+}
+
 pub fn push_cities(ui: &AppWindow, cities: &[String]) {
     let local = Local::now();
     let local_off = local.offset().local_minus_utc() / 60;
@@ -153,8 +245,9 @@ pub fn push_cities(ui: &AppWindow, cities: &[String]) {
     let rows: Vec<CityRow> = cities
         .iter()
         .filter_map(|name| CITIES.iter().find(|(n, _)| n == name))
-        .map(|(n, off)| {
-            let t = utc + CDur::minutes(*off as i64);
+        .map(|(n, tz)| {
+            let off = offset_now(tz);
+            let t = utc + CDur::minutes(off as i64);
             let diff = off - local_off;
             let day = if t.date() > local.naive_local().date() { "Tomorrow" } else if t.date() < local.naive_local().date() { "Yesterday" } else { "Today" };
             let hours = diff as f32 / 60.0;
@@ -377,11 +470,34 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
         s.store.save();
         push_alarms(&ui, &s.store.data.alarms);
     }));
-    g.on_city_add(with!(ui, st, |ui, s| {
-        if let Some((n, _)) = CITIES.iter().find(|(n, _)| !s.store.data.cities.iter().any(|c| c == n)) {
-            s.store.data.cities.push(n.to_string());
+    g.on_city_add(with!(ui, st, |ui, _s| {
+        // + opens the list of cities to pick from
+        city_options(&ui, "");
+        ui.global::<Clock>().set_city_mode(0);
+        ui.global::<Clock>().set_city_picking(true);
+    }));
+    g.on_city_search(with!(ui, st, |ui, _s, q| { city_options(&ui, q.as_str()); }));
+    g.on_city_choose(with!(ui, st, |ui, s, name| {
+        let name = name.to_string();
+        if ui.global::<Clock>().get_city_mode() == 1 {
+            // The phone's own time zone
+            if let Some((n, tz)) = CITIES.iter().find(|(n, _)| *n == name) {
+                if s.live {
+                    crate::system::helper(&["tz", tz]);
+                }
+                ui.global::<Clock>().set_local_city((*n).into());
+                ui.global::<Settings>().set_timezone((*tz).into());
+                crate::controller::toast(&ui, &format!("Time zone: {n}"));
+            }
+            ui.global::<Clock>().set_city_picking(false);
+            push_cities(&ui, &s.store.data.cities);
+            return;
+        }
+        if CITIES.iter().any(|(n, _)| *n == name) && !s.store.data.cities.iter().any(|c| *c == name) {
+            s.store.data.cities.push(name);
             s.store.save();
         }
+        ui.global::<Clock>().set_city_picking(false);
         push_cities(&ui, &s.store.data.cities);
     }));
     g.on_city_remove(with!(ui, st, |ui, s, i| {

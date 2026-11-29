@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Kbd } from "keyboard.slint";
-import { Sys, Settings, Phone, Shell, Style, SRow, Swatch } from "data.slint";
+import { Sys, Settings, Phone, Shell, Style, SRow, Swatch, Setup } from "data.slint";
 import { Icon, Icons, Shapes, StatusBar, RoundButton, PillButton, Card, Title, ListRow, Field, Switch, Slider, Segmented, AppIcon } from "components.slint";
 
 // Gruppo espressivo: elementi staccati, angoli grandi in cima e in fondo
@@ -367,34 +367,26 @@ export component SettingsApp inherits Rectangle {
         animate x { duration: Theme.spatial; easing: Theme.ease; }
         title: "Date & time";
         Header { text: "   Set date and time"; }
-        for f[k] in ["Day", "Month", "Year", "Hour", "Minute"]: GroupItem {
-            property <int> idx: k == 0 ? 2 : (k == 1 ? 1 : (k == 2 ? 0 : k));
-            first: k == 0; last: k == 4; height: 68px;
-            Text { x: 24px; text: f; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; vertical-alignment: center; }
-            RoundButton {
-                x: parent.width - 172px; y: 12px; icon: "M200-440v-80h560v80H200Z"; fill: Theme.container-highest;
-                clicked => {
-                    let v = Sys.dt[idx] - 1;
-                    Sys.dt[idx] = idx == 0 ? max(2024, v) : (idx == 1 ? (v < 1 ? 12 : v) : (idx == 2 ? (v < 1 ? 31 : v) : (idx == 3 ? (v < 0 ? 23 : v) : (v < 0 ? 59 : v))));
-                }
-            }
+        // Same pickers as the first start: calendar grid, then the clock dial
+        for f[k] in ["Date", "Time"]: GroupItem {
+            first: k == 0; last: k == 1; height: 72px;
+            Icon { x: 22px; d: k == 0 ? Icons.calendar : Icons.clock; size: 22px; tint: Theme.primary; }
+            Text { x: 60px; text: f; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; vertical-alignment: center; }
             Text {
-                x: parent.width - 120px; width: 56px; horizontal-alignment: center; vertical-alignment: center;
-                text: (Sys.dt[idx] < 10 ? "0" : "") + Sys.dt[idx];
+                x: parent.width - self.width - 24px; vertical-alignment: center;
+                text: k == 0 ? (Sys.dt[2] + " / " + Sys.dt[1] + " / " + Sys.dt[0]) : ((Sys.dt[3] < 10 ? "0" : "") + Sys.dt[3] + ":" + (Sys.dt[4] < 10 ? "0" : "") + Sys.dt[4]);
                 color: Theme.on-surface; font-family: Theme.display; font-size: 22px; font-weight: 500;
             }
-            RoundButton {
-                x: parent.width - 60px; y: 12px; icon: Icons.plus; fill: Theme.container-highest;
+            TouchArea {
                 clicked => {
-                    let v = Sys.dt[idx] + 1;
-                    Sys.dt[idx] = idx == 0 ? min(2099, v) : (idx == 1 ? (v > 12 ? 1 : v) : (idx == 2 ? (v > 31 ? 1 : v) : (idx == 3 ? (v > 23 ? 0 : v) : (v > 59 ? 0 : v))));
+                    Setup.year = Sys.dt[0]; Setup.month = Sys.dt[1]; Setup.day = Sys.dt[2];
+                    Setup.hour = Sys.dt[3]; Setup.minute = Sys.dt[4];
+                    Setup.month-changed(Setup.year, Setup.month);
+                    Setup.editing = true;
+                    Setup.step = k == 0 ? 1 : 2;
+                    Setup.show = true;
                 }
             }
-        }
-        Rectangle { height: 14px; }
-        PillButton {
-            height: 52px; pad: 28px; label: "Set date and time"; solid: true;
-            clicked => { Sys.set-datetime(Sys.dt[0], Sys.dt[1], Sys.dt[2], Sys.dt[3], Sys.dt[4]); }
         }
         Rectangle { height: 14px; }
         SwitchItem { first: true; last: true; label: "Use 24-hour format"; detail: "13:00"; on: Sys.h24-on; toggled(v) => { Sys.set-h24(v); } }

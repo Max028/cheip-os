@@ -166,6 +166,14 @@ def main():
     except (Exception, SystemExit) as e:  # never lose SMP and Wi-Fi over this
         print(f"CPU OPP not added: {e}", file=sys.stderr)
 
+    # --- 3c. Touchscreen: give the Synaptics chip time after power on. Without
+    # it the first read after a warm reboot got no answer (-ENXIO) and there
+    # was no touch at all until a cold start
+    try:
+        dts, _ = edit_node(dts, r"^\t+touchscreen@4b \{", lambda b: set_prop(b, "syna,startup-delay-ms", "<0xc8>"))
+    except (Exception, SystemExit) as e:
+        print(f"touch delay not added: {e}", file=sys.stderr)
+
     # --- 4. GPU: Adreno 305B, render only -------------------------------------
     # MDSS stays off (the screen is the UEFI framebuffer); the kernel patch
     # 0002 registers the GPU as a headless msm device

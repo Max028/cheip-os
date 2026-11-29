@@ -562,6 +562,8 @@ pub fn push_clock(ui: &AppWindow, now: NaiveDateTime) {
     s.set_hours(format!("{:02}", hour).into());
     s.set_minutes(format!("{:02}", now.minute()).into());
     s.set_date(cal::long_label(now.date()).into());
+    // Settings > Date & time shows the current values
+    s.set_dt(model(vec![now.year(), now.month() as i32, now.day() as i32, now.hour() as i32, now.minute() as i32]));
     // The date changed (midnight, or the time was just set): move the calendar to today
     if let Some(st) = shared() {
         if let Ok(mut st) = st.try_borrow_mut() {
@@ -853,6 +855,17 @@ fn push_hw(ui: &AppWindow) {
     if let Some((level, ch)) = hw.battery.filter(|b| b.0 >= 0) {
         if ch || level > 20 {
             LOW_WARNED.with(|w| w.set(false));
+            // The "Battery low" card goes away once charging (it kept showing
+            // the old 5% in the shade and on the lock screen)
+            if let Some(st) = shared() {
+                if let Ok(mut st) = st.try_borrow_mut() {
+                    let n = st.notifs.len();
+                    st.notifs.retain(|x| x.app.as_str() != "Battery low");
+                    if st.notifs.len() != n {
+                        push_notifs(ui, &st);
+                    }
+                }
+            }
         } else if level <= 15 && !LOW_WARNED.with(|w| w.replace(true)) {
             if let Some(st) = shared() {
                 if let Ok(mut st) = st.try_borrow_mut() {
@@ -1382,6 +1395,12 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
                 let Some(ui) = w.upgrade() else { return };
                 let g = ui.global::<Setup>();
                 ui.global::<Sys>().invoke_set_datetime(g.get_year(), g.get_month(), g.get_day(), g.get_hour(), g.get_minute());
+                if g.get_editing() {
+                    // from Settings: apply and close, no welcome animation
+                    g.set_editing(false);
+                    g.set_show(false);
+                    return;
+                }
                 if let Some(st) = shared() {
                     let mut s = st.borrow_mut();
                     s.store.data.prefs.insert("setup_done".into(), "1".into());
@@ -1586,6 +1605,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         g.set_from_x(x);
         g.set_from_y(y);
         g.set_from_size(size);
+        g.set_from_h(-1.0);
         g.set_app_id(id);
         g.set_controls_open(false);
         g.set_searching(false);

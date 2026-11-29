@@ -136,8 +136,9 @@ export component AppWindow inherits Window {
         x: Shell.from-x + (self.to-x - Shell.from-x) * self.t;
         y: Shell.from-y + (self.to-y - Shell.from-y) * self.t;
         width: Shell.from-size + (self.card-w - Shell.from-size) * self.t;
-        height: Shell.from-size + (self.card-h - Shell.from-size) * self.t;
-        border-radius: Shell.from-size * 0.4 * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
+        property <length> from-h: Shell.from-h >= 0px ? Shell.from-h : Shell.from-size;
+        height: self.from-h + (self.card-h - self.from-h) * self.t;
+        border-radius: (Shell.from-h >= 0px ? 28px : Shell.from-size * 0.4) * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
         visible: self.t > 0.002;
         clip: true;
         background: Theme.surface;
@@ -187,11 +188,14 @@ export component AppWindow inherits Window {
         // full screen: the dim layer also goes under the navigation bar
         width: root.width; height: root.height;
         bottom-pad: root.bottom-h;
-        y: Shell.screen == ScreenId.switcher ? 0px : root.height;
-        animate y { duration: Theme.slow; easing: Theme.ease; }
-        // Off screen: skip the whole subtree (otherwise every item is still
+        // Fades in over the app window, which shrinks into the first card:
+        // one continuous movement from the swipe to the switcher
+        y: 0;
+        opacity: Shell.screen == ScreenId.switcher ? 1 : 0;
+        animate opacity { duration: 280ms; easing: Theme.ease; }
+        // Hidden: skip the whole subtree (otherwise every item is still
         // walked and bounds-tested each frame)
-        visible: self.y < root.height - 0.5px;
+        visible: self.opacity > 0.01;
     }
 
     // Bordo alto: i Controlli scendono seguendo il dito
@@ -211,6 +215,18 @@ export component AppWindow inherits Window {
                 Shell.controls-drag = 0px;
             }
         }
+    }
+
+    // The open app shrinks into the first switcher card (the most recent app)
+    function into-switcher() {
+        if (Shell.app-open) {
+            Shell.from-x = switcher.margin;
+            Shell.from-y = switcher.grid-y;
+            Shell.from-size = switcher.tile-w;
+            Shell.from-h = switcher.tile-h;
+            Shell.close-app();
+        }
+        Shell.screen = ScreenId.switcher;
     }
 
     // Back: one step back inside the app first (a page, a folder, a viewer,
@@ -271,8 +287,7 @@ export component AppWindow inherits Window {
                     let d = parent.d;
                     if (d > 170px) {
                         Shell.controls-open = false;
-                        Shell.close-app();
-                        Shell.screen = ScreenId.switcher;
+                        root.into-switcher();
                     } else if (d > 40px) {
                         Shell.controls-open = false;
                         Shell.close-app();
@@ -315,7 +330,7 @@ export component AppWindow inherits Window {
                 tap => {
                     Shell.controls-open = false;
                     if (Shell.screen == ScreenId.switcher) { Shell.screen = ScreenId.home; }
-                    else { Shell.close-app(); Shell.screen = ScreenId.switcher; }
+                    else { root.into-switcher(); }
                 }
             }
         }

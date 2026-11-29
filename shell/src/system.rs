@@ -440,15 +440,26 @@ pub fn wifi_level() -> i32 {
             }
         }
     }
+    // nmcli is slow to start (D-Bus): ask at most every 30 s, keep the answer
+    use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    static LEVEL: AtomicI32 = AtomicI32::new(3);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    if now.saturating_sub(LAST.load(Ordering::Relaxed)) < 30 {
+        return LEVEL.load(Ordering::Relaxed);
+    }
+    LAST.store(now, Ordering::Relaxed);
     let out = Command::new("nmcli").args(["-t", "-f", "IN-USE,SIGNAL", "device", "wifi", "list", "--rescan", "no"]).output();
     if let Ok(o) = out {
         for l in String::from_utf8_lossy(&o.stdout).lines() {
             if let Some(v) = l.strip_prefix("*:").and_then(|v| v.trim().parse::<i32>().ok()) {
-                return if v >= 75 { 4 } else if v >= 50 { 3 } else if v >= 25 { 2 } else { 1 };
+                let lv = if v >= 75 { 4 } else if v >= 50 { 3 } else if v >= 25 { 2 } else { 1 };
+                LEVEL.store(lv, Ordering::Relaxed);
+                return lv;
             }
         }
     }
-    3
+    LEVEL.load(Ordering::Relaxed)
 }
 
 pub fn has_wifi() -> bool {

@@ -248,6 +248,45 @@ fn main() {
         }
         return;
     }
+    // CHEIP_NIGHT: the screens changed in 0.4.75
+    if std::env::var("CHEIP_NIGHT").is_ok() {
+        shell.invoke_unlock();
+        ctx.advance(900);
+        ctx.shot("home");
+        let clk = ui.global::<cheip_shell::Clock>();
+        clk.set_timer_state(1);
+        clk.set_timer_label("4:32".into());
+        clk.set_next_alarm("Mon 07:00".into());
+        shell.set_controls_open(true);
+        ctx.advance(900);
+        ctx.shot("controls");
+        shell.set_controls_open(false);
+        clk.set_timer_state(0);
+        ctx.advance(600);
+        shell.invoke_open_app("calendar".into(), 100.0, 300.0, 56.0);
+        ctx.advance(900);
+        ctx.shot("calendar");
+        shell.invoke_close_app();
+        ctx.advance(600);
+        clk.set_tab(1);
+        shell.invoke_open_app("clock".into(), 100.0, 300.0, 56.0);
+        ctx.advance(900);
+        ctx.shot("worldclock");
+        clk.invoke_city_add();
+        ctx.advance(600);
+        ctx.shot("citypicker");
+        clk.set_city_picking(false);
+        shell.invoke_close_app();
+        ctx.advance(600);
+        let g = ui.global::<cheip_shell::Setup>();
+        g.set_show(true);
+        for step in 1..3 {
+            g.set_step(step);
+            ctx.advance(600);
+            ctx.shot(&format!("setup-{step}"));
+        }
+        return;
+    }
     // CHEIP_SWTEST: the app switcher and a password field
     if std::env::var("CHEIP_SWTEST").is_ok() {
         shell.invoke_unlock();

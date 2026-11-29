@@ -199,7 +199,7 @@ export component HomeScreen inherits Rectangle {
     // Space taken at the bottom by the navigation buttons or the keyboard:
     // the wallpaper still runs behind them, only the content moves up
     in property <length> inset: 0px;
-    property <length> dock-y: root.height - root.inset - 152px;
+    property <length> dock-y: root.height - root.inset - 166px;
     property <bool> widget: Sys.w-show && (Sys.w-ram || Sys.w-bat || Sys.w-disk || Sys.w-weather) && !Shell.searching && !Shell.edit-mode;
     property <length> grid-y: self.widget ? 226px : 150px;
     property <int> n: Shell.apps.length;
@@ -469,7 +469,7 @@ export component HomeScreen inherits Rectangle {
     // Barra di ricerca in basso
     search := Rectangle {
         x: 16px; width: root.width - 32px;
-        y: Shell.searching ? 44px : root.height - root.inset - 70px;
+        y: Shell.searching ? 44px : root.height - root.inset - 84px;
         height: 56px;
         border-radius: 28px;
         background: Theme.container-high;
@@ -481,7 +481,6 @@ export component HomeScreen inherits Rectangle {
             color: Theme.on-surface-variant; font-family: Theme.body; font-size: 16px;
             vertical-alignment: center;
         }
-        if !Shell.searching: Icon { x: parent.width - 42px; d: Icons.mic-f; size: 22px; tint: Theme.primary; }
         if !Shell.searching: TouchArea { clicked => { Shell.edit-mode = false; Shell.searching = true; } }
         if Shell.searching: q := TextInput {
             x: 54px; width: parent.width - 110px; height: parent.height;
@@ -553,7 +552,7 @@ component BigTile inherits Rectangle {
     in property <bool> on;
     callback clicked();
     height: 68px;
-    border-radius: ta.pressed ? 20px : 34px;
+    border-radius: ta.pressed ? 18px : self.height / 2;
     background: root.on ? Theme.primary : Theme.container-high;
     animate background { duration: 240ms; }
     animate border-radius { duration: 360ms; easing: spring(0.3); }
@@ -576,13 +575,13 @@ component SmallTile inherits Rectangle {
     in property <bool> on;
     callback clicked();
     height: 68px;
-    border-radius: ta.pressed ? 20px : (root.on ? 24px : 34px);
+    border-radius: ta.pressed ? 18px : (root.on ? 20px : self.height / 2);
     background: root.on ? Theme.primary : Theme.container-high;
     animate background { duration: 240ms; }
     animate border-radius { duration: 360ms; easing: spring(0.3); }
     accessible-role: button;
     accessible-label: root.label;
-    Icon { d: root.glyph; tint: root.on ? Theme.on-primary : Theme.on-surface-variant; size: 26px; }
+    Icon { d: root.glyph; tint: root.on ? Theme.on-primary : Theme.on-surface-variant; size: 24px; }
     ta := TouchArea { clicked => { root.clicked(); } }
 }
 
@@ -592,7 +591,9 @@ export component ControlsPanel inherits Rectangle {
     property <length> gap: 8px;
     property <length> big-w: (root.width - 2 * root.pad - root.gap) / 2;
     property <length> small-w: (root.width - 2 * root.pad - 3 * root.gap) / 4;
-    property <int> nbig: 4;
+    property <int> nbig: 2;
+    // compact tiles: more room for notifications
+    property <length> th: 56px;
     out property <length> lift: 0px;
     TouchArea {
         moved => {
@@ -635,14 +636,14 @@ export component ControlsPanel inherits Rectangle {
         property <bool> big: i < root.nbig;
         property <int> j: i - root.nbig;
         x: self.big ? root.pad + mod(i, 2) * (root.big-w + root.gap) : root.pad + mod(self.j, 4) * (root.small-w + root.gap);
-        y: self.big ? 90px + floor(i / 2) * (68px + root.gap) : 90px + 2 * (68px + root.gap) + floor(self.j / 4) * (68px + root.gap);
+        y: self.big ? 90px + floor(i / 2) * (root.th + root.gap) : 90px + ceil(root.nbig / 2) * (root.th + root.gap) + floor(self.j / 4) * (root.th + root.gap);
         width: self.big ? root.big-w : root.small-w;
-        height: 68px;
-        if big: BigTile { width: parent.width; glyph: t.glyph; label: t.label; on: t.on; clicked => { Sys.toggle(t.id); } }
-        if !big: SmallTile { width: parent.width; glyph: t.glyph; label: t.label; on: t.on; clicked => { Sys.toggle(t.id); } }
+        height: root.th;
+        if big: BigTile { width: parent.width; height: root.th; glyph: t.glyph; label: t.label; on: t.on; clicked => { Sys.toggle(t.id); } }
+        if !big: SmallTile { width: parent.width; height: root.th; glyph: t.glyph; label: t.label; on: t.on; clicked => { Sys.toggle(t.id); } }
     }
 
-    property <length> sl-y: 90px + (2 + ceil((Sys.toggles.length - root.nbig) / 4)) * (68px + root.gap) + 4px;
+    property <length> sl-y: 90px + (ceil(root.nbig / 2) + ceil((Sys.toggles.length - root.nbig) / 4)) * (root.th + root.gap) + 4px;
     Slider {
         x: root.pad; y: root.sl-y; width: parent.width - 2 * root.pad; track: 52px;
         icon: Icons.brightness; value: Sys.brightness;
@@ -666,6 +667,33 @@ export component ControlsPanel inherits Rectangle {
                     y: 4px; height: 32px; pad: 14px; label: "Clear all"; active: true;
                     clicked => { Shell.clear-notifications(); }
                 }
+            }
+            // Clock: running timer, stopwatch and the next alarm, live
+            if Clock.timer-state == 1 || Clock.timer-state == 2: Rectangle {
+                height: 72px; border-radius: 24px; background: Theme.primary-container;
+                Icon { x: 18px; d: Icons.hourglass-f; size: 24px; tint: Theme.on-primary-container; }
+                VerticalLayout {
+                    x: 56px; alignment: center; spacing: 0px;
+                    Text { text: Clock.timer-state == 2 ? "Timer paused" : "Timer"; color: Theme.on-primary-container; font-family: Theme.body; font-size: 13px; font-weight: 600; }
+                    Text { text: Clock.timer-label; color: Theme.on-primary-container; font-family: Theme.display; font-size: 26px; font-weight: 500; }
+                }
+                RoundButton {
+                    x: parent.width - 108px; y: 14px; size: 44px; fill: Theme.surface.with-alpha(0.6);
+                    icon: Clock.timer-state == 1 ? Icons.pause-f : Icons.play-f;
+                    clicked => { if (Clock.timer-state == 1) { Clock.timer-pause(); } else { Clock.timer-resume(); } }
+                }
+                RoundButton { x: parent.width - 58px; y: 14px; size: 44px; fill: Theme.surface.with-alpha(0.6); icon: Icons.close; clicked => { Clock.timer-reset(); } }
+            }
+            if Clock.sw-running: Rectangle {
+                height: 64px; border-radius: 24px; background: Theme.container-high;
+                Icon { x: 18px; d: Icons.timer-f; size: 24px; tint: Theme.primary; }
+                Text { x: 56px; height: parent.height; vertical-alignment: center; text: "Stopwatch  " + Clock.sw-label; color: Theme.on-surface; font-family: Theme.body; font-size: 16px; font-weight: 500; }
+            }
+            if Clock.next-alarm != "": Rectangle {
+                height: 56px; border-radius: 24px; background: Theme.container-high;
+                Icon { x: 18px; d: Icons.alarm-f; size: 22px; tint: Theme.primary; }
+                Text { x: 56px; height: parent.height; vertical-alignment: center; text: "Next alarm  " + Clock.next-alarm; color: Theme.on-surface; font-family: Theme.body; font-size: 15px; }
+                TouchArea { clicked => { Shell.controls-open = false; Clock.tab = 0; Shell.open-app("clock", 40px, 300px, 56px); } }
             }
             for n[i] in Sys.notifications: NotifCard {
                 item: n;
@@ -780,12 +808,12 @@ component RecentCard inherits Rectangle {
 export component SwitcherScreen inherits Rectangle {
     in property <length> bottom-pad: 0px;
     // a grid of 2 x 2 apps per page, pages side by side
-    property <length> grid-y: 96px;
-    property <length> margin: 18px;
+    out property <length> grid-y: 96px;
+    out property <length> margin: 18px;
     property <length> gap: 14px;
     property <length> grid-h: root.height - root.bottom-pad - root.grid-y - 116px;
-    property <length> tile-w: (root.width - 2 * root.margin - root.gap) / 2;
-    property <length> tile-h: (root.grid-h - root.gap) / 2;
+    out property <length> tile-w: (root.width - 2 * root.margin - root.gap) / 2;
+    out property <length> tile-h: (root.grid-h - root.gap) / 2;
     property <int> n: Shell.recents.length;
     property <int> pages: max(1, ceil(root.n / 4));
     property <bool> open: Shell.screen == ScreenId.switcher;

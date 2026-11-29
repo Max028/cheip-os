@@ -1,6 +1,6 @@
 import { Theme } from "theme.slint";
 import { Clock, Sys, AlarmRow, CityRow, LapRow } from "data.slint";
-import { Icon, Icons, Shapes, StatusBar, RoundButton, PillButton, Switch, Fab, NavBar, Chip } from "components.slint";
+import { Icon, Icons, Shapes, StatusBar, RoundButton, PillButton, Switch, Fab, NavBar, Chip, Field } from "components.slint";
 
 // Arco di avanzamento, parte da ore 12 in senso orario. Viewbox 0..100.
 component Arc inherits Path {
@@ -63,10 +63,11 @@ component AlarmCard inherits Rectangle {
 }
 
 // Selettore orario M3: quadrante con due anelli (24 ore) poi minuti
-component TimePicker inherits Rectangle {
+export component TimePicker inherits Rectangle {
     in-out property <int> hour: 7;
     in-out property <int> minute: 0;
     in-out property <bool> picking-min: false;
+    in property <bool> show-buttons: true;
     callback done();
     callback cancel();
     border-radius: 28px;
@@ -135,7 +136,7 @@ component TimePicker inherits Rectangle {
             }
         }
     }
-    HorizontalLayout {
+    if root.show-buttons: HorizontalLayout {
         y: root.height - 60px; height: 40px; padding-right: 16px; spacing: 8px; alignment: end;
         PillButton { label: "Cancel"; clicked => { root.cancel(); } }
         PillButton { label: "OK"; solid: true; clicked => { root.done(); } }
@@ -216,10 +217,12 @@ component ClockTab inherits Rectangle {
     Text {
         y: root.d + 62px; width: parent.width;
         text: Sys.date + " · " + Clock.local-city; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px; horizontal-alignment: center;
+        // tap: choose the phone's own city / time zone
+        TouchArea { clicked => { Clock.city-mode = 1; Clock.city-search(""); Clock.city-picking = true; } }
     }
     Flickable {
-        y: root.d + 96px; height: parent.height - self.y;
-        content-height: cl.preferred-height + 120px;
+        y: root.d + 96px; height: parent.height - self.y - 80px;
+        content-height: cl.preferred-height + 20px;
         cl := VerticalLayout {
             padding-left: 12px; padding-right: 12px; spacing: 2px; alignment: start;
             for c[i] in Clock.cities: Rectangle {
@@ -381,7 +384,49 @@ export component ClockApp inherits Rectangle {
         if Clock.tab == 2: TimerTab { }
         if Clock.tab == 3: StopwatchTab { }
     }
+    // City picker: add a world clock, or set the phone's own time zone
+    if Clock.city-picking: Rectangle {
+        background: Theme.surface;
+        TouchArea { }
+        StatusBar { y: 0; width: parent.width; }
+        RoundButton { x: 12px; y: 36px; icon: Icons.back; clicked => { Clock.city-picking = false; } }
+        Text {
+            x: 68px; y: 36px; height: 48px; vertical-alignment: center;
+            text: Clock.city-mode == 1 ? "Your city" : "Add a city";
+            color: Theme.on-surface; font-family: Theme.display; font-size: 24px; font-weight: 500;
+        }
+        q := Field {
+            x: 16px; y: 96px; width: parent.width - 32px;
+            placeholder: "Search cities";
+            changed text => { Clock.city-search(self.text); }
+        }
+        Flickable {
+            x: 0; y: 160px; width: parent.width; height: parent.height - 160px;
+            content-height: ol.preferred-height + 40px;
+            ol := VerticalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 2px; alignment: start;
+                for c[i] in Clock.city-options: Rectangle {
+                    height: 64px;
+                    border-top-left-radius: i == 0 ? 24px : 6px; border-top-right-radius: i == 0 ? 24px : 6px;
+                    border-bottom-left-radius: i == Clock.city-options.length - 1 ? 24px : 6px; border-bottom-right-radius: i == Clock.city-options.length - 1 ? 24px : 6px;
+                    background: ca.pressed ? Theme.container-highest : Theme.container-high;
+                    VerticalLayout {
+                        x: 20px; alignment: center; spacing: 1px;
+                        Text { text: c.city; color: Theme.on-surface; font-family: Theme.body; font-size: 17px; font-weight: 500; }
+                        Text { text: c.diff; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; }
+                    }
+                    Text { x: parent.width - self.width - 20px; height: parent.height; vertical-alignment: center; text: c.time; color: Theme.on-surface; font-family: Theme.display; font-size: 22px; font-weight: 500; }
+                    ca := TouchArea { clicked => { Clock.city-choose(c.city); } }
+                }
+                if Clock.city-options.length == 0: Text {
+                    height: 120px; text: "No city with that name"; color: Theme.on-surface-variant;
+                    font-family: Theme.body; font-size: 15px; horizontal-alignment: center; vertical-alignment: center;
+                }
+            }
+        }
+    }
     NavBar {
+        visible: !Clock.city-picking;
         y: parent.height - 80px; width: parent.width;
         selected <=> Clock.tab;
         items: [

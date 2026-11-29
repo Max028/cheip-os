@@ -1,82 +1,135 @@
 import { Theme } from "theme.slint";
 import { Sys, Shell, Cal, Notes, Cam } from "data.slint";
 import { Icon, Icons, StatusBar, Badge, RoundButton, PillButton, Card, Field, Fab, EmptyState } from "components.slint";
+import { TimePicker } from "clock.slint";
 
 // ---------- Calendario ----------
 export component CalendarApp inherits Rectangle {
-    background: Theme.bg;
+    background: Theme.surface;
     property <bool> adding: false;
+    property <bool> picking: false;
+    property <int> ev-hour: 9;
+    property <int> ev-minute: 0;
     property <length> cell-w: (root.width - 32px) / 7;
 
     StatusBar { y: 0; width: parent.width; }
 
     Text {
-        x: 16px; y: 30px;
+        x: 24px; y: 40px;
         text: Cal.month-label;
-        color: Theme.text; font-family: Theme.display; font-weight: 700; font-size: 22px; letter-spacing: -0.5px;
-        height: 44px; vertical-alignment: center;
+        color: Theme.on-surface; font-family: Theme.display; font-size: 30px; font-weight: 500;
     }
-    RoundButton { x: root.width - 156px; y: 30px; icon: Icons.back; clicked => { Cal.prev-month(); } }
-    RoundButton { x: root.width - 108px; y: 30px; icon: Icons.fwd; clicked => { Cal.next-month(); } }
-    RoundButton { x: root.width - 60px; y: 30px; icon: Icons.plus; fill: Theme.accent; tint: Theme.on-primary; outlined: false; clicked => { root.adding = !root.adding; } }
+    RoundButton { x: root.width - 112px; y: 36px; icon: Icons.back; clicked => { Cal.prev-month(); } }
+    RoundButton { x: root.width - 60px; y: 36px; icon: Icons.fwd; clicked => { Cal.next-month(); } }
 
     for d[i] in ["M", "T", "W", "T", "F", "S", "S"]: Text {
-        x: 16px + i * root.cell-w; y: 88px; width: root.cell-w;
-        text: d; color: Theme.muted; font-family: Theme.body; font-size: 11px;
+        x: 16px + i * root.cell-w; y: 100px; width: root.cell-w;
+        text: d; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; font-weight: 600;
         horizontal-alignment: center;
     }
 
     for c in Cal.cells: Rectangle {
-        x: 16px + c.col * root.cell-w + (root.cell-w - 40px) / 2;
-        y: 108px + c.row * 42px;
-        width: 40px; height: 40px;
+        x: 16px + c.col * root.cell-w + (root.cell-w - 42px) / 2;
+        y: 122px + c.row * 44px;
+        width: 42px; height: 42px;
         visible: c.in-month;
-        border-radius: 20px;
-        background: c.selected ? Theme.accent : transparent;
-        animate background { duration: Theme.fast; }
+        border-radius: c.selected ? 14px : 21px;
+        background: c.selected ? Theme.primary : (c.today ? Theme.primary-container : transparent);
+        animate background, border-radius { duration: 260ms; easing: Theme.ease; }
         Text {
-            y: 9px;
             text: c.n;
-            color: c.selected ? Theme.on-primary : (c.today ? Theme.accent : Theme.text);
-            font-family: Theme.body; font-size: 14px;
+            color: c.selected ? Theme.on-primary : (c.today ? Theme.on-primary-container : Theme.on-surface);
+            font-family: Theme.body; font-size: 15px;
             font-weight: (c.selected || c.today) ? 600 : 400;
-            horizontal-alignment: center; width: parent.width;
         }
         Rectangle {
-            y: 29px; width: 4px; height: 4px; border-radius: 2px;
-            background: c.has-events ? (c.selected ? Theme.on-primary : Theme.muted) : transparent;
+            y: 33px; width: 5px; height: 5px; border-radius: 2.5px;
+            background: c.has-events ? (c.selected ? Theme.on-primary : Theme.primary) : transparent;
         }
-        TouchArea { clicked => { Cal.select(c.n); root.adding = false; } }
+        TouchArea { clicked => { Cal.select(c.n); } }
     }
 
-    Rectangle { x: 16px; y: 366px; width: parent.width - 32px; height: 1px; background: Theme.outline-variant; }
-
-    if !root.adding: VerticalLayout {
-        x: 16px; y: 378px; width: parent.width - 32px;
-        spacing: 8px; alignment: start;
-        Text { text: Cal.selected-label; color: Theme.muted; font-family: Theme.body; font-size: 13px; }
-        for e in Cal.events: Card {
-            height: 44px;
-            HorizontalLayout {
-                padding-left: 12px; spacing: 12px;
-                Text { width: 44px; text: e.time; color: Theme.accent; font-family: Theme.display; font-weight: 500; font-size: 15px; vertical-alignment: center; }
-                Text { text: e.title; color: Theme.text; font-family: Theme.body; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    // Events of the selected day
+    Rectangle {
+        x: 12px; y: 392px; width: parent.width - 24px; height: parent.height - self.y - 104px;
+        border-radius: 28px; background: Theme.container-high;
+        Text { x: 20px; y: 16px; text: Cal.selected-label; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; font-weight: 600; }
+        Flickable {
+            y: 48px; height: parent.height - 48px;
+            content-height: el.preferred-height + 16px;
+            el := VerticalLayout {
+                padding-left: 12px; padding-right: 12px; spacing: 6px; alignment: start;
+                for e in Cal.events: Rectangle {
+                    height: 56px; border-radius: 18px; background: Theme.surface;
+                    Rectangle { x: 0; width: 6px; height: parent.height - 20px; border-radius: 3px; background: Theme.primary; }
+                    Text { x: 20px; width: 64px; height: parent.height; vertical-alignment: center; text: e.time; color: Theme.primary; font-family: Theme.display; font-weight: 500; font-size: 18px; }
+                    Text { x: 88px; width: parent.width - 100px; height: parent.height; vertical-alignment: center; text: e.title; color: Theme.on-surface; font-family: Theme.body; font-size: 15px; overflow: elide; }
+                }
+                if Cal.events.length == 0: Text {
+                    height: 60px; text: "Nothing planned"; color: Theme.on-surface-variant;
+                    font-family: Theme.body; font-size: 15px; vertical-alignment: center; horizontal-alignment: center;
+                }
             }
         }
-        if Cal.events.length == 0: Text { text: "Nothing planned"; color: Theme.faint; font-family: Theme.body; font-size: 14px; }
     }
 
-    if root.adding: VerticalLayout {
-        x: 16px; y: 378px; width: parent.width - 32px;
-        spacing: 8px; alignment: start;
-        Text { text: "New event · " + Cal.selected-label; color: Theme.muted; font-family: Theme.body; font-size: 13px; }
-        title := Field { placeholder: "Title"; }
-        when := Field { placeholder: "Time, e.g. 18:30"; }
-        HorizontalLayout {
-            alignment: end; spacing: 8px;
-            PillButton { label: "Cancel"; clicked => { root.adding = false; } }
-            PillButton { label: "Save"; solid: true; clicked => { Cal.add-event(when.text, title.text); root.adding = false; } }
+    Fab {
+        x: (parent.width - self.width) / 2; y: parent.height - 88px;
+        icon: Icons.plus; label: "Create event";
+        clicked => { root.adding = true; root.ev-hour = 9; root.ev-minute = 0; title.text = ""; }
+    }
+
+    // New event sheet
+    if root.adding: Rectangle {
+        background: #00000080;
+        TouchArea { clicked => { root.adding = false; } }
+    }
+    Rectangle {
+        x: 0; width: parent.width; height: 300px;
+        y: root.adding ? parent.height - self.height : parent.height + 10px;
+        animate y { duration: 420ms; easing: spring(0.32); }
+        border-top-left-radius: 32px; border-top-right-radius: 32px;
+        background: Theme.container-low;
+        TouchArea { }
+        Rectangle { y: 10px; width: 36px; height: 4px; border-radius: 2px; background: Theme.on-surface-variant.with-alpha(0.4); }
+        Text { x: 24px; y: 28px; text: "New event · " + Cal.selected-label; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; font-weight: 600; }
+        title := Field { x: 16px; y: 60px; width: parent.width - 32px; placeholder: "Title"; }
+        Rectangle {
+            x: 16px; y: 124px; width: parent.width - 32px; height: 64px; border-radius: 20px;
+            background: tt.pressed ? Theme.container-highest : Theme.container-high;
+            Icon { x: 18px; d: Icons.clock; size: 22px; tint: Theme.primary; }
+            Text { x: 54px; height: parent.height; vertical-alignment: center; text: "Time"; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 15px; }
+            Text {
+                x: parent.width - self.width - 20px; height: parent.height; vertical-alignment: center;
+                text: (root.ev-hour < 10 ? "0" : "") + root.ev-hour + ":" + (root.ev-minute < 10 ? "0" : "") + root.ev-minute;
+                color: Theme.on-surface; font-family: Theme.display; font-size: 26px; font-weight: 500;
+            }
+            tt := TouchArea { clicked => { tp.hour = root.ev-hour; tp.minute = root.ev-minute; tp.picking-min = false; root.picking = true; } }
         }
+        HorizontalLayout {
+            y: 214px; height: 52px; padding-left: 16px; padding-right: 16px; spacing: 12px;
+            PillButton { label: "Cancel"; active: true; clicked => { root.adding = false; } }
+            PillButton {
+                label: "Save"; solid: true;
+                clicked => {
+                    Cal.add-event((root.ev-hour < 10 ? "0" : "") + root.ev-hour + ":" + (root.ev-minute < 10 ? "0" : "") + root.ev-minute, title.text);
+                    root.adding = false;
+                }
+            }
+        }
+    }
+
+    // Circular time picker, as in the Clock app
+    if root.picking: Rectangle {
+        background: #00000080;
+        TouchArea { clicked => { root.picking = false; } }
+    }
+    tp := TimePicker {
+        x: 16px; width: parent.width - 32px; height: 480px;
+        y: root.picking ? (parent.height - self.height) / 2 : parent.height + 20px;
+        animate y { duration: 480ms; easing: spring(0.3); }
+        cancel => { root.picking = false; }
+        done => { root.picking = false; root.ev-hour = self.hour; root.ev-minute = self.minute; }
     }
 }
 

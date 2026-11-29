@@ -53,7 +53,7 @@ export global Sys {
     in-out property <bool> kbd-vibrate: false;
     in-out property <bool> boost: false;
     // System navigation: true = Back/Home/Recents buttons, false = gestures
-    in-out property <bool> nav-buttons: true;
+    in-out property <bool> nav-buttons: false;
     // Home widget: which tiles it shows (Settings > Wallpaper & style)
     in-out property <bool> w-show: false;
     in-out property <bool> w-ram: true;
@@ -138,6 +138,8 @@ export global Shell {
     in-out property <length> from-x: 152px;
     in-out property <length> from-y: 300px;
     in-out property <length> from-size: 56px;
+    // height of the start/end rectangle when it is not a square icon (a switcher card); -1 = square
+    in-out property <length> from-h: -1px;
     in-out property <bool> searching: false;
     in property <[AppEntry]> apps;
     in property <[AppEntry]> dock;
@@ -411,6 +413,12 @@ export global Clock {
     callback alarm-delete(int);
     callback alarm-day(int, int);
     callback city-add();
+    in property <[CityRow]> city-options;
+    in-out property <bool> city-picking: false;
+    // 0: add a world clock, 1: set the phone's own time zone
+    in-out property <int> city-mode: 0;
+    callback city-search(string);
+    callback city-choose(string);
     callback city-remove(int);
     callback timer-start();
     callback timer-pause();
@@ -433,6 +441,8 @@ export global Calc {
 // Prima accensione: benvenuto, data e ora
 export global Setup {
     in-out property <bool> show: false;
+    // opened from Settings > Date & time: Done applies and closes
+    in-out property <bool> editing: false;
     in-out property <int> step: 0;
     in-out property <int> year: 2026;
     in-out property <int> month: 1;

@@ -78,7 +78,8 @@ fn note(t: &str) -> SRow {
 }
 
 /// Valori a scelta: la riga mostra il valore e un tocco passa al successivo
-const OPTIONS: [(&str, &[&str]); 6] = [
+const OPTIONS: [(&str, &[&str]); 7] = [
+    ("perf", &["High", "Medium", "Low"]),
     ("timeout", &["30 seconds", "1 minute", "2 minutes", "5 minutes", "10 minutes", "15 seconds"]),
     ("lockscreen", &["Show all notifications", "Hide silent notifications", "Don't show notifications"]),
     ("usb", &["Charging only", "File transfer", "USB tethering"]),
@@ -186,6 +187,7 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
                 nav("nav:keyboard", "Keyboard", "Vibration, key popup", i.get_keyboard_f()),
                 nav("nav:datetime", "Date & time", &ui.global::<Settings>().get_timezone(), i.get_clock_f()),
                 nav("nav:update", "System update", "", i.get_update_f()),
+                val("opt:perf", "Performance", &format!("{} · {} · applies after restart", opt(st, "perf"), match opt(st, "perf").as_str() { "Low" => "787 MHz, longest battery", "Medium" => "1.09 GHz", _ => "1.19 GHz, smoothest" })),
                 nav("nav:reset", "Reset options", "", i.get_restart()),
                 act("act:windows", "Restart into Windows Phone", if WIN_ARMED.with(|e| e.get()) { "Tap again to restart now" } else { "Windows starts first until you set Cheip OS again from the installer page" }, i.get_restart()),
             ];
@@ -363,6 +365,11 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
                 let i = list.iter().position(|x| *x == cur).unwrap_or(0);
                 s.store.data.prefs.insert(k.to_string(), list[(i + 1) % list.len()].to_string());
                 s.store.save();
+                if k == "perf" && s.live {
+                    // read at boot by cheip-shell.initd (CPU top speed)
+                    let _ = std::fs::create_dir_all("/var/lib/cheip");
+                    let _ = std::fs::write("/var/lib/cheip/perf", list[(i + 1) % list.len()].to_lowercase());
+                }
             }
             show(&ui, &s);
         } else if key == "act:build" {
