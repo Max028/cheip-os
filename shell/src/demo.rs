@@ -85,7 +85,7 @@ pub fn apply(ui: &AppWindow, st: &Shared) {
     {
         let mut s = st.borrow_mut();
         s.modem_ok = true;
-        s.notify("system", "System", "Cheip OS 0.3.1 ready to install");
+        s.notify("system", "System", "GPU interface on, 4 cores online");
         s.notify("messages", "Marco", "Great. I'll bring the 640 so we can test that too");
         controller::push_all(&ui, &s);
     }

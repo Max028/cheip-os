@@ -231,6 +231,92 @@ fn main() {
         return;
     }
     ctx.advance(600);
+    // CHEIP_SITE: the website gallery. Only what the Lumia runs today: no Wi-Fi or cell icons
+    if std::env::var("CHEIP_SITE").is_ok() {
+        let sys = ui.global::<cheip_shell::Sys>();
+        sys.set_has_wifi(false);
+        sys.set_has_cell(false);
+        sys.set_wifi_on(false);
+        let style = ui.global::<Style>();
+        style.invoke_set_icon_pack(0);
+        style.invoke_set_icon_shape(2);
+        style.invoke_set_wallpaper(1);
+        ctx.advance(800);
+        ctx.shot("lock");
+        shell.invoke_unlock();
+        ctx.advance(900);
+        for w in 0..5 {
+            style.invoke_set_wallpaper(w);
+            ctx.advance(900);
+            ctx.shot(&format!("wp{w}"));
+        }
+        for (pack, wp) in [(1, 4), (2, 2), (3, 0), (3, 3)] {
+            style.invoke_set_wallpaper(wp);
+            style.invoke_set_icon_pack(pack);
+            ctx.advance(900);
+            ctx.shot(&format!("pack{pack}-wp{wp}"));
+        }
+        style.invoke_set_icon_pack(0);
+        for shape in [0, 1, 3, 4] {
+            style.invoke_set_icon_shape(shape);
+            ctx.advance(700);
+            ctx.shot(&format!("shape{shape}"));
+        }
+        style.invoke_set_icon_shape(2);
+        style.invoke_set_wallpaper(1);
+        ctx.advance(800);
+        shell.set_controls_open(true);
+        ctx.advance(900);
+        ctx.shot("controls");
+        shell.set_controls_open(false);
+        ctx.advance(700);
+        open("settings");
+        ctx.advance(800);
+        ctx.shot("settings");
+        set.invoke_open_page("style".into());
+        ctx.advance(700);
+        ctx.shot("style");
+        set.invoke_open_page("".into());
+        shell.invoke_close_app();
+        ctx.advance(600);
+        cheip_shell::ctl_files::index(&ui, &st, false);
+        open("files");
+        ctx.advance(800);
+        let files = ui.global::<Files>();
+        files.invoke_open_category("downloads".into());
+        ctx.advance(300);
+        let i = st.borrow().fx.list.iter().position(|e| e.name.ends_with(".apk")).unwrap_or(0) as i32;
+        files.invoke_open(i);
+        ctx.advance(900);
+        ctx.shot("apk-sheet");
+        files.set_apk_shown(false);
+        files.invoke_open_category("images".into());
+        {
+            let list = st.borrow().fx.list.clone();
+            let res = cheip_shell::ctl_files::build_meta(&list);
+            let mut s = st.borrow_mut();
+            cheip_shell::ctl_files::apply_meta(&ui, &mut s, res);
+        }
+        ctx.advance(400);
+        ctx.shot("gallery");
+        shell.invoke_close_app();
+        ctx.advance(600);
+        for (app, name) in [("clock", "clock"), ("calendar", "calendar"), ("calculator", "calculator"), ("notes", "notes")] {
+            open(app);
+            ctx.advance(900);
+            ctx.shot(name);
+            shell.invoke_close_app();
+            ctx.advance(600);
+        }
+        style.invoke_set_theme(1);
+        style.invoke_set_wallpaper(0);
+        ctx.advance(900);
+        ctx.shot("light-home");
+        open("settings");
+        ctx.advance(800);
+        ctx.shot("light-settings");
+        return;
+    }
     if std::env::var("CHEIP_M3").is_ok() {
         let style = ui.global::<Style>();
         let clock = ui.global::<Clock>();
