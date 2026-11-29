@@ -40,6 +40,7 @@ thread_local! {
     static STACK: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
     static ERASE_ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static BUILD_TAPS: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    static WIN_ARMED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Pagine disegnate a mano nello .slint
@@ -186,6 +187,7 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
                 nav("nav:datetime", "Date & time", &ui.global::<Settings>().get_timezone(), i.get_clock_f()),
                 nav("nav:update", "System update", "", i.get_update_f()),
                 nav("nav:reset", "Reset options", "", i.get_restart()),
+                act("act:windows", "Restart into Windows Phone", if WIN_ARMED.with(|e| e.get()) { "Tap again to restart now" } else { "Windows starts first until you set Cheip OS again from the installer page" }, i.get_restart()),
             ];
             ("System".into(), v)
         }
@@ -377,6 +379,18 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
             } else if n >= 3 {
                 toast(&ui, &format!("{} more taps to enable developer options", 7 - n));
             }
+        } else if key == "act:windows" {
+            if WIN_ARMED.with(|e| e.replace(true)) {
+                WIN_ARMED.with(|e| e.set(false));
+                if s.live {
+                    if sys::helper(&["windows"]) {
+                        toast(&ui, "Restarting into Windows Phone");
+                    } else {
+                        toast(&ui, "Boot menu not found: set it up again from the installer page");
+                    }
+                }
+            }
+            show(&ui, &s);
         } else if key == "act:resetnet" {
             toast(&ui, "Network settings reset");
         } else if key == "act:resetprefs" {

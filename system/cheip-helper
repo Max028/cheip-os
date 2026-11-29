@@ -47,6 +47,29 @@ case "${1:-}" in
 		date -s "$2" >/dev/null
 		hwclock -w 2>/dev/null || true
 		;;
+	windows)
+		# Windows Phone first in the boot menu (the installer page left
+		# BCD.cheipwin next to BCD; older setups only have the original
+		# menu, BCD.cheipbak), then restart
+		dev=""
+		for u in /sys/class/block/*/uevent; do
+			grep -qx "PARTNAME=EFIESP" "$u" && dev="/dev/$(grep '^DEVNAME=' "$u" | cut -d= -f2)" && break
+		done
+		[ -n "$dev" ] || dev=$(blkid -L EFIESP 2>/dev/null || true)
+		[ -n "$dev" ] || { echo "no EFIESP" >&2; exit 3; }
+		m=/run/cheip-efiesp
+		mkdir -p "$m"
+		mount -t vfat "$dev" "$m"
+		d="$m/efi/Microsoft/Boot"
+		[ -d "$d" ] || d=$(find "$m" -maxdepth 3 -type d -iname boot | head -n 1)
+		src=""
+		for f in BCD.cheipwin BCD.cheipbak; do [ -s "$d/$f" ] && { src="$d/$f"; break; }; done
+		if [ -z "$src" ]; then umount "$m"; echo "no Windows boot menu saved" >&2; exit 4; fi
+		cp "$d/BCD" "$d/BCD.beforewin" 2>/dev/null || true
+		cp "$src" "$d/BCD"
+		sync; umount "$m"
+		setsid sh -c 'sleep 2; reboot' >/dev/null 2>&1 &
+		;;
 	power)
 		case "${2:-}" in
 			off) setsid sh -c 'sleep 1; poweroff' >/dev/null 2>&1 & ;;

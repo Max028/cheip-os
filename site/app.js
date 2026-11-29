@@ -172,6 +172,18 @@ async function installMenu(makeDefault) {
     await writeFile(esp.sysBoot, "cheipshim.efi", shim);
     await writeFile(esp.root, "emmc_appsboot.mbn", lk);
     espLog("Bootloader copied.");
+    // Both menus, for "Restart into Windows" in Cheip OS: it copies the
+    // Windows-first one over BCD; the Cheip-first one brings Cheip OS back
+    const variants = {};
+    for (const first of [true, false]) {
+      const h = parseHive(original);
+      bcdAddCheip(h, { makeDefault: first });
+      const b = writeHive(h);
+      parseHive(b);
+      variants[first ? "cheip" : "windows"] = b;
+    }
+    await writeFile(esp.bootDir, "BCD.cheipos", variants.cheip);
+    await writeFile(esp.bootDir, "BCD.cheipwin", variants.windows);
     const id = bcdAddCheip(hive, { makeDefault });
     const bcd = writeHive(hive);
     parseHive(bcd); // sanity check before replacing the real one
@@ -195,7 +207,7 @@ $("#esp-remove").addEventListener("click", async () => {
     const bak = await fileIn(esp.bootDir, "BCD.cheipbak");
     if (!bak) throw new Error("No backup on this phone: Cheip OS was never added here.");
     await writeFile(esp.bootDir, "BCD", new Uint8Array(await (await bak.getFile()).arrayBuffer()));
-    for (const [dir, n] of [[esp.sysBoot, "cheipshim.efi"], [esp.root, "emmc_appsboot.mbn"], [esp.bootDir, "BCD.cheipbak"]])
+    for (const [dir, n] of [[esp.sysBoot, "cheipshim.efi"], [esp.root, "emmc_appsboot.mbn"], [esp.bootDir, "BCD.cheipbak"], [esp.bootDir, "BCD.cheipos"], [esp.bootDir, "BCD.cheipwin"]])
       if (await fileIn(dir, n)) await dir.removeEntry(n);
     espLog("Original boot menu restored. The microSD keeps Cheip OS until you format it.");
     espState(false, "Removed");
