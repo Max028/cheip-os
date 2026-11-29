@@ -101,6 +101,12 @@ start_pre() {
 		touch /run/cheip-gpu-started
 		( sleep 15; /usr/libexec/cheip/cheip-gpu ) >/dev/null 2>&1 &
 	fi
+	# Charger watchdog: in Linux the pm8226 charger never starts charging on
+	# its own (see the script). Once per boot, in the background
+	if [ ! -e /run/cheip-charge-started ]; then
+		touch /run/cheip-charge-started
+		( sleep 20; exec /usr/libexec/cheip/cheip-charge ) >/dev/null 2>&1 &
+	fi
 	# Compressed swap in RAM (zram): with 1 GB a big web page or app could
 	# otherwise freeze the whole phone. Once per boot
 	if [ ! -e /run/cheip-zram ]; then

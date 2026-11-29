@@ -1,0 +1,93 @@
+#!/bin/sh
+# Charger watchdog for the pm8226 charger (qcom_smbb) on the Lumia 735.
+#
+# Off (UEFI) the phone charges. In Linux the charger powers the phone but its
+# state machine never enters trickle or fast charge. This script watches the
+# charger and, while a cable is in and the battery is not charging, tries the
+# known kicks one at a time, through the PMIC regmap in debugfs (writable
+# from 0.4.71, kernel patch 0004). It never touches the USB path (0x13xx):
+# that dropped the USB link twice. Everything goes to /var/log/cheip-charge.txt.
+#
+# Turn it off: touch /var/lib/cheip/charge-off
+
+LOG=/var/log/cheip-charge.txt
+[ -e /var/lib/cheip/charge-off ] && exit 0
+mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug 2>/dev/null
+
+log() { echo "$(date +%H:%M:%S) $*" >> "$LOG"; }
+
+# The PMIC regmap that holds the charger (register 0x1049 is CHGR CHG_CTRL)
+REGS=""
+for f in /sys/kernel/debug/regmap/*/registers; do
+	if grep -q '^1049:' "$f" 2>/dev/null; then REGS="$f"; break; fi
+done
+if [ -z "$REGS" ]; then log "no PMIC regmap in debugfs"; exit 0; fi
+log "regmap $REGS"
+
+rd() { grep "^$1:" "$REGS" | cut -d' ' -f2; }
+wr() {
+	if echo "$1 $2" > "$REGS" 2>/dev/null; then log "write $1=$2 (now $(rd "$1"))"
+	else log "write $1=$2 refused (kernel without write patch?)"; fi
+}
+
+usb_in() {
+	for p in /sys/class/power_supply/*; do
+		case "$(cat "$p/type" 2>/dev/null)" in USB|Mains)
+			[ "$(cat "$p/online" 2>/dev/null)" = 1 ] && return 0 ;;
+		esac
+	done
+	return 1
+}
+bat_status() {
+	for p in /sys/class/power_supply/*; do
+		[ "$(cat "$p/type" 2>/dev/null)" = Battery ] && { cat "$p/status"; return; }
+	done
+	echo unknown
+}
+vbat() {
+	for d in /sys/bus/iio/devices/*; do
+		[ -e "$d/in_voltage6_raw" ] || continue
+		r6=$(cat "$d/in_voltage6_raw"); r14=$(cat "$d/in_voltage14_raw"); r10=$(cat "$d/in_voltage10_raw")
+		[ "$r10" -gt "$r14" ] 2>/dev/null && { echo $(( (r6 - r14) * 1250000 / (r10 - r14) * 3 / 1000 )); return; }
+	done
+	echo 0
+}
+snap() {
+	log "$1: status=$(bat_status) vbat=$(vbat)mV chgr10=$(rd 1010) 08=$(rd 1008) 09=$(rd 1009) 47=$(rd 1047) 49=$(rd 1049) 4a=$(rd 104a) buck10=$(rd 1110) bat10=$(rd 1210) usb10=$(rd 1310) usb09=$(rd 1309) misc42=$(rd 1642)"
+}
+charging() {
+	case "$(bat_status)" in Charging|Full) return 0 ;; esac
+	# CHGR INT_RT_STS: bit 5 fast charge, bit 4 trickle
+	v=$(rd 1010); [ -n "$v" ] && [ $(( 0x$v & 0x30 )) -ne 0 ]
+}
+
+# Each kick, then a minute to see if the charger starts
+try() {
+	name="$1"; shift
+	"$@"
+	sleep 60
+	snap "after $name"
+	if charging; then log "CHARGING after $name"; echo "$name" > /run/cheip-charge-fix; return 0; fi
+	return 1
+}
+k_boot_done() { wr 1642 80; }
+k_clear_failed() { wr 104a 80; }
+k_toggle_en() { wr 1049 00; sleep 2; wr 1049 80; }
+k_vin_42() { wr 1047 10; }          # VIN_MIN 4.2 V (DT had 4.3 V)
+k_vin_40() { wr 1047 0c; }          # 4.0 V, below the driver's floor
+
+log "start"
+while :; do
+	if usb_in && ! charging; then
+		snap "cable in, not charging"
+		try boot_done k_boot_done ||
+		try clear_failed k_clear_failed ||
+		try toggle_en k_toggle_en ||
+		try vin_4.2 k_vin_42 ||
+		try vin_4.0 k_vin_40 ||
+		log "no kick worked"
+		# Wait for the cable to change before trying again
+		while usb_in; do sleep 30; charging && snap "charging"; sleep 270; done
+	fi
+	sleep 30
+done
