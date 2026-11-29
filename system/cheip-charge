@@ -53,7 +53,7 @@ vbat() {
 	echo 0
 }
 snap() {
-	log "$1: status=$(bat_status) vbat=$(vbat)mV chgr10=$(rd 1010) 08=$(rd 1008) 09=$(rd 1009) 47=$(rd 1047) 49=$(rd 1049) 4a=$(rd 104a) buck10=$(rd 1110) bat10=$(rd 1210) usb10=$(rd 1310) usb09=$(rd 1309) misc42=$(rd 1642)"
+	log "$1: status=$(bat_status) vbat=$(vbat)mV chgr10=$(rd 1010) 08=$(rd 1008) 09=$(rd 1009) 47=$(rd 1047) 49=$(rd 1049) 4a=$(rd 104a) buck10=$(rd 1110) bat10=$(rd 1210) usb10=$(rd 1310) usb09=$(rd 1309) misc42=$(rd 1642) bat90=$(rd 1290) bat93=$(rd 1293) bat48=$(rd 1248) bat4a=$(rd 124a) e3=$(rd 10e3) ea=$(rd 10ea) ed=$(rd 10ed) ee=$(rd 10ee) b73=$(rd 1173) b77=$(rd 1177) be5=$(rd 11e5) be6=$(rd 11e6) beb=$(rd 11eb) bec=$(rd 11ec) bed=$(rd 11ed) bf1=$(rd 11f1)"
 }
 charging() {
 	case "$(bat_status)" in Charging|Full) return 0 ;; esac
@@ -70,20 +70,43 @@ try() {
 	if charging; then log "CHARGING after $name"; echo "$name" > /run/cheip-charge-fix; return 0; fi
 	return 1
 }
-k_boot_done() { wr 1642 80; }
-k_clear_failed() { wr 104a 80; }
-k_toggle_en() { wr 1049 00; sleep 2; wr 1049 80; }
-k_vin_42() { wr 1047 10; }          # VIN_MIN 4.2 V (DT had 4.3 V)
-k_vin_40() { wr 1047 0c; }          # 4.0 V, below the driver's floor
+# Read-modify-write: reg, mask to clear, bits to set (hex without 0x)
+rmw() { v=$(rd "$1"); [ -n "$v" ] || return; wr "$1" "$(printf %02x $(( (0x$v & ~0x$2 & 0xff) | 0x$3 )))"; }
+# SEC_ACCESS: 0xA5 to the peripheral's 0xD0 right before a protected write
+sec() { wr "$(printf %x $(( 0x$1 & 0xff00 | 0xd0 )))" a5; }
+toggle() { wr 1049 00; sleep 1; wr 1049 80; }
+
+# Ranked from the downstream qpnp-charger (Motorola and LG msm8226 trees):
+# 1 BATFET out of low power mode (BAT_IF RT showed BAT_FET_ON = 0)
+k_batfet() { rmw 1293 c0 00; toggle; }
+# 2 CHGR overrides left by the bootloader (LG "trickle stuck" fix)
+k_chgr_ovr() { sec 10ed; wr 10ed 00; sec 10e3; wr 10e3 00; sec 10ee; wr 10ee 00; wr 104a 80; toggle; }
+# 3 BUCK overrides: IBAT regulation on, comparator override, OV, power stage
+k_buck_ovr() {
+	sec 11e5; rmw 11e5 04 00
+	v=$(rd 11eb); sec 11eb; wr 11eb "$(printf %02x $(( (0x${v:-0} & 0x3f) | 0x80 )))"
+	sec 1177; wr 1177 00
+	sec 1173; wr 1173 0f
+	toggle
+}
+# 4 Battery thermistor reference and presence detection
+k_batif() { rmw 124a 00 c0; rmw 1248 03 02; toggle; }
+# 5 Clear failed state and restart the state machine twice
+k_restart() { wr 104a 80; toggle; sleep 1; toggle; }
+# 6 Lower input voltage floor (4.2 V), end of charge and watchdog as downstream
+k_vin() { wr 1047 10; wr 1062 a0; wr 105b 08; toggle; }
+k_vin_40() { wr 1047 0c; toggle; }
 
 log "start"
 while :; do
 	if usb_in && ! charging; then
 		snap "cable in, not charging"
-		try boot_done k_boot_done ||
-		try clear_failed k_clear_failed ||
-		try toggle_en k_toggle_en ||
-		try vin_4.2 k_vin_42 ||
+		try batfet k_batfet ||
+		try chgr_overrides k_chgr_ovr ||
+		try buck_overrides k_buck_ovr ||
+		try bat_if k_batif ||
+		try restart k_restart ||
+		try vin_4.2 k_vin ||
 		try vin_4.0 k_vin_40 ||
 		log "no kick worked"
 		# Wait for the cable to change before trying again

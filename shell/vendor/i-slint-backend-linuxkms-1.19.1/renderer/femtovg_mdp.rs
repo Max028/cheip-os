@@ -28,6 +28,22 @@ struct GlContextWrapper {
     glutin_context: glutin::context::PossiblyCurrentContext,
     glutin_surface: glutin::surface::Surface<glutin::surface::WindowSurface>,
     gbm_display: Rc<GbmDisplay>,
+    /// eglCreateSyncKHR, glFlush, glFinish: looked up once, not three
+    /// eglGetProcAddress calls per frame
+    procs: std::cell::Cell<Option<(usize, usize, usize)>>,
+}
+
+thread_local! {
+    /// Time spent in swap_buffers of the last frame (fence + flush + eglSwapBuffers), ms
+    static SWAP_MS: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+}
+
+/// CPU time used by this thread so far, ms. Compared with the wall clock it
+/// tells CPU-bound work (femtovg, Slint) from waiting inside the GL driver
+fn thread_cpu_ms() -> f64 {
+    let mut ts = nix::libc::timespec { tv_sec: 0, tv_nsec: 0 };
+    unsafe { nix::libc::clock_gettime(nix::libc::CLOCK_THREAD_CPUTIME_ID, &mut ts) };
+    ts.tv_sec as f64 * 1000.0 + ts.tv_nsec as f64 / 1_000_000.0
 }
 
 impl GlContextWrapper {
@@ -111,6 +127,7 @@ impl GlContextWrapper {
             glutin_context: context,
             glutin_surface: surface,
             gbm_display: gbm_display.clone(),
+            procs: std::cell::Cell::new(None),
         })
     }
 }
@@ -131,7 +148,20 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
         // The display pipe must not show a frame the GPU is still drawing.
         // A fence marks the end of this frame; the flip thread waits on it,
         // so this thread goes on building the next frame (no glFinish stall)
+        let t_swap = std::time::Instant::now();
         let d = self.glutin_context.display();
+        let (create, flush, finish) = match self.procs.get() {
+            Some(p) => p,
+            None => {
+                let p = (
+                    d.get_proc_address(c"eglCreateSyncKHR") as usize,
+                    d.get_proc_address(c"glFlush") as usize,
+                    d.get_proc_address(c"glFinish") as usize,
+                );
+                self.procs.set(Some(p));
+                p
+            }
+        };
         if self.gbm_display.egl_sync.get().is_none() {
             use glutin::display::AsRawDisplay;
             let create = d.get_proc_address(c"eglCreateSyncKHR");
@@ -147,10 +177,8 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
                 }
             }
         }
-        let create = d.get_proc_address(c"eglCreateSyncKHR");
-        let flush = d.get_proc_address(c"glFlush");
         let mut fenced = false;
-        if let (Some(e), false) = (self.gbm_display.egl_sync.get(), create.is_null()) {
+        if let (Some(e), false) = (self.gbm_display.egl_sync.get(), create == 0) {
             type Create = unsafe extern "C" fn(*const std::ffi::c_void, u32, *const i32) -> *const std::ffi::c_void;
             let create: Create = unsafe { std::mem::transmute(create) };
             // EGL_SYNC_FENCE_KHR
@@ -158,24 +186,25 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
             if !sync.is_null() {
                 self.gbm_display.pending_sync.set(sync as usize);
                 fenced = true;
-                if !flush.is_null() {
+                if flush != 0 {
                     let flush: extern "C" fn() = unsafe { std::mem::transmute(flush) };
                     flush();
                 }
             }
         }
         if !fenced {
-            let finish = d.get_proc_address(c"glFinish");
-            if !finish.is_null() {
+            if finish != 0 {
                 let finish: extern "C" fn() = unsafe { std::mem::transmute(finish) };
                 finish();
             }
         }
-        self.glutin_surface.swap_buffers(&self.glutin_context).map_err(
+        let r = self.glutin_surface.swap_buffers(&self.glutin_context).map_err(
             |glutin_error| -> PlatformError {
                 format!("FemtoVG: Error swapping buffers: {glutin_error}").into()
             },
-        )?;
+        );
+        SWAP_MS.with(|s| s.set(t_swap.elapsed().as_secs_f64() * 1000.0));
+        r?;
         Ok(())
     }
 
@@ -253,30 +282,59 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for FemtoVGMdpRendererAd
         rotation: RenderingRotation,
     ) -> Result<DrawOutcome, PlatformError> {
         let t0 = std::time::Instant::now();
+        let c0 = thread_cpu_ms();
+        SWAP_MS.with(|s| s.set(0.0));
         let outcome = self.renderer.render_transformed(
             rotation.degrees(),
             rotation.translation_after_rotation(self.size),
             self.size,
         )?;
         let t1 = std::time::Instant::now();
+        let c1 = thread_cpu_ms();
         if matches!(outcome, DrawOutcome::Success) {
             self.gbm_display.present()?;
         }
-        // Frame cost on the UI thread, every 120 frames: render (CPU side of
-        // femtovg + GL submit) and present (fence + queue to the flip thread)
-        thread_local! { static ACC: std::cell::Cell<(u32, f64, f64, f64)> = const { std::cell::Cell::new((0, 0.0, 0.0, 0.0)) }; }
+        // Frame cost on the UI thread, every 120 frames:
+        //  render = render_transformed wall time (Slint tree walk + bindings,
+        //           femtovg tessellation, GL submit, swap)
+        //  cpu    = CPU time of this thread inside render; render - cpu is time
+        //           blocked in the kernel / GL driver (GPU or BO waits)
+        //  swap   = fence + glFlush + eglSwapBuffers, part of render
+        //  present= queue to the flip thread
+        //  gap    = wall time between frame starts (1000 / gap = real fps)
+        #[derive(Clone, Copy, Default)]
+        struct Acc { n: u32, r: f64, c: f64, s: f64, p: f64, worst: f64, gap: f64, last: Option<std::time::Instant> }
+        thread_local! { static ACC: std::cell::Cell<Acc> = std::cell::Cell::new(Acc::default()); }
         let r = (t1 - t0).as_secs_f64() * 1000.0;
+        let c = c1 - c0;
+        let sw = SWAP_MS.with(|s| s.get());
         let p = t1.elapsed().as_secs_f64() * 1000.0;
         ACC.with(|a| {
-            let (n, sr, sp, mx) = a.get();
-            let (n, sr, sp, mx) = (n + 1, sr + r, sp + p, mx.max(r + p));
-            if n >= 120 {
-                let line = format!("frames: render {:.1} ms, present {:.1} ms, worst {:.1} ms\n", sr / n as f64, sp / n as f64, mx);
-                let _ = std::fs::write("/run/cheip-frames.txt", &line);
-                a.set((0, 0.0, 0.0, 0.0));
-            } else {
-                a.set((n, sr, sp, mx));
+            let mut v = a.get();
+            if let Some(last) = v.last {
+                let g = (t0 - last).as_secs_f64() * 1000.0;
+                // Idle pauses are not frame time
+                if g < 250.0 {
+                    v.gap += g;
+                }
             }
+            v.last = Some(t0);
+            v.n += 1;
+            v.r += r;
+            v.c += c;
+            v.s += sw;
+            v.p += p;
+            v.worst = v.worst.max(r + p);
+            if v.n >= 120 {
+                let n = v.n as f64;
+                let line = format!(
+                    "frames: render {:.1} ms, present {:.1} ms, worst {:.1} ms; cpu {:.1} ms, blocked {:.1} ms, swap {:.1} ms, interval {:.1} ms\n",
+                    v.r / n, v.p / n, v.worst, v.c / n, (v.r - v.c).max(0.0) / n, v.s / n, v.gap / (n - 1.0)
+                );
+                let _ = std::fs::write("/run/cheip-frames.txt", &line);
+                v = Acc { last: v.last, ..Acc::default() };
+            }
+            a.set(v);
         });
         Ok(outcome)
     }

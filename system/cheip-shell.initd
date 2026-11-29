@@ -101,6 +101,13 @@ start_pre() {
 		touch /run/cheip-gpu-started
 		( sleep 15; /usr/libexec/cheip/cheip-gpu ) >/dev/null 2>&1 &
 	fi
+	# Kernel log kept on disk (the previous boot too), synced every 5 s: after a
+	# freeze the last lines say what hung (GPU, Wi-Fi core, memory)
+	if [ ! -e /run/cheip-kmsg-started ]; then
+		touch /run/cheip-kmsg-started
+		[ -e /var/log/cheip-kmsg.log ] && mv /var/log/cheip-kmsg.log /var/log/cheip-kmsg-prev.log
+		( cat /dev/kmsg > /var/log/cheip-kmsg.log & while :; do sleep 5; sync /var/log/cheip-kmsg.log 2>/dev/null || sync; done ) >/dev/null 2>&1 &
+	fi
 	# Charger watchdog: in Linux the pm8226 charger never starts charging on
 	# its own (see the script). Once per boot, in the background
 	if [ ! -e /run/cheip-charge-started ]; then

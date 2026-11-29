@@ -138,6 +138,11 @@ fn flip_thread(mdp: usize, rx: mpsc::Receiver<FlipJob>, shown: Arc<AtomicU64>) {
         w(SRC_YSTRIDE, job.stride);
         w(SRC0_ADDR, job.addr);
         w(CTL0_FLUSH, FLUSH_RGB0);
+        // The pipe takes the new address at the next vsync: until then it is
+        // still reading the previous buffer. Marking this frame shown at once
+        // gave that buffer back while on screen, and the next frame was drawn
+        // into it (garbage when apps opened quickly). Wait one 60 Hz frame
+        std::thread::sleep(std::time::Duration::from_micros(17_500));
         shown.store(job.seq, Ordering::Release);
     }
 }

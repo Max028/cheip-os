@@ -108,8 +108,11 @@ export component AppWindow inherits Window {
     home := HomeScreen {
         width: root.width; height: root.height; inset: root.bottom-h;
         shown: Shell.screen == ScreenId.home && !Shell.app-open;
-        // Lite: never paint the home behind a full-screen app (translucent layers cost a full redraw)
-        visible: !(Theme.lite && Shell.app-open && !root.dragging);
+        // Never paint the home behind a full-screen app: the app is opaque and
+        // covers it, and a translucent home is a full-screen layer to blend.
+        // Lite hides it at once; on the GPU only once the window has fully grown
+        // and is not being dragged or easing back from a drag
+        visible: !(Shell.app-open && !root.dragging && (Theme.lite || (host.t > 0.999 && host.dp < 0.001)));
         opacity: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.15 + 0.85 * root.drag-p : 1;
         transform-scale: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.92 + 0.08 * root.drag-p : 1;
         animate opacity, transform-scale { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
@@ -175,6 +178,9 @@ export component AppWindow inherits Window {
         bottom-pad: root.bottom-h;
         y: Shell.screen == ScreenId.switcher ? 0px : root.height;
         animate y { duration: Theme.slow; easing: Theme.ease; }
+        // Off screen: skip the whole subtree (otherwise every item is still
+        // walked and bounds-tested each frame)
+        visible: self.y < root.height - 0.5px;
     }
 
     // Bordo alto: i Controlli scendono seguendo il dito
@@ -307,6 +313,7 @@ export component AppWindow inherits Window {
         width: root.width; height: root.height;
         y: Shell.controls-open ? -self.lift : -root.height + min(root.height, Shell.controls-drag * 1.15);
         animate y { duration: (Shell.controls-drag > 0px || self.lift > 0px) ? 0ms : (Theme.lite ? 260ms : 380ms); easing: Theme.lite ? ease-out : spring(0.15); }
+        visible: self.y > -root.height + 0.5px;
     }
 
     // Notifica a comparsa: scende dall'alto, tocca per aprire, scorri su per chiudere
@@ -317,6 +324,7 @@ export component AppWindow inherits Window {
         transform-scale: Shell.headsup-shown ? 1 : 0.9;
         animate y { duration: self.lift > 0px ? 0ms : (Theme.lite ? 260ms : 520ms); easing: Theme.lite ? ease-out : spring(0.3); }
         animate transform-scale { duration: Theme.lite ? 0ms : 520ms; easing: spring(0.3); }
+        visible: Shell.headsup-shown || self.y > -105px;
         border-radius: 28px; background: Theme.container-high;
         drop-shadow-blur: (Theme.lite || Theme.flat) ? 0px : 18px; drop-shadow-offset-y: 6px; drop-shadow-color: #00000050;
         Rectangle {
@@ -349,12 +357,14 @@ export component AppWindow inherits Window {
         width: root.width; height: root.height;
         y: Shell.screen == ScreenId.lock ? 0px : -root.height;
         animate y { duration: Theme.slow; easing: Theme.ease; }
+        visible: self.y > -root.height + 0.5px;
     }
 
     call := CallOverlay {
         width: root.width; height: root.height;
         y: (Phone.in-call || Phone.incoming) ? 0px : root.height;
         animate y { duration: Theme.slow; easing: Theme.ease; }
+        visible: self.y < root.height - 0.5px;
     }
 
     // Snackbar
@@ -362,6 +372,7 @@ export component AppWindow inherits Window {
         x: 16px; width: root.width - 32px; height: 52px;
         y: Shell.toast-shown ? root.height - 120px : root.height + 20px;
         animate y { duration: 460ms; easing: spring(0.3); }
+        visible: self.y < root.height;
         border-radius: 12px; background: Theme.inverse-surface;
         drop-shadow-blur: (Theme.lite || Theme.flat) ? 0px : 10px; drop-shadow-color: #00000040;
         Text { x: 18px; width: parent.width - 36px; height: parent.height; text: Shell.toast; color: Theme.inverse-on-surface; font-family: Theme.body; font-size: 15px; vertical-alignment: center; overflow: elide; }
@@ -374,6 +385,7 @@ export component AppWindow inherits Window {
         width: root.width; height: root.height;
         y: Clock.ringing ? 0px : root.height;
         animate y { duration: Theme.slow; easing: Theme.ease; }
+        visible: self.y < root.height - 0.5px;
     }
 
     // Pannello volume stile Android 16: suoneria sopra, cursore verticale spesso
@@ -383,6 +395,7 @@ export component AppWindow inherits Window {
         y: root.height * 0.2;
         width: 64px; height: 340px;
         animate x { duration: 460ms; easing: spring(0.3); }
+        visible: self.x < root.width;
         Rectangle {
             y: 0; height: 64px; border-radius: 32px; background: Theme.container-high;
             drop-shadow-blur: (Theme.lite || Theme.flat) ? 0px : 12px; drop-shadow-color: #00000040;
@@ -436,6 +449,7 @@ export component AppWindow inherits Window {
         width: root.width;
         y: root.kb-open ? root.height - self.height : root.height;
         animate y { duration: Theme.fast; easing: Theme.ease; }
+        visible: self.y < root.height - 0.5px;
     }
 
     // No backlight control (UEFI framebuffer): dim with black on top. AMOLED: darker pixels are dimmer

@@ -252,7 +252,7 @@ fn main() {
     if std::env::var("CHEIP_SWTEST").is_ok() {
         shell.invoke_unlock();
         ctx.advance(900);
-        for a in ["clock", "files", "settings"] {
+        for a in ["clock", "files", "settings", "browser", "notes"] {
             shell.invoke_open_app(a.into(), 100.0, 300.0, 56.0);
             ctx.advance(600);
             shell.invoke_close_app();

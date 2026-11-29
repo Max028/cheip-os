@@ -711,56 +711,56 @@ export component ControlsPanel inherits Rectangle {
 // Flickable, which took the vertical swipes for itself.)
 component RecentCard inherits Rectangle {
     in property <RecentItem> item;
-    in property <float> dist;       // distance from the centre, in cards
     in property <length> lift;      // finger drag upwards (<= 0)
     in property <bool> gone;
     in property <bool> lifting;
-    property <float> f: min(1, abs(root.dist));
+    in property <bool> pressed;
     Rectangle {
-        y: root.gone ? -root.height * 1.4 : root.lift;
-        animate y { duration: root.lifting ? 0ms : 380ms; easing: Theme.ease; }
+        y: root.gone ? -root.height * 1.3 : root.lift;
+        animate y { duration: root.lifting ? 0ms : 340ms; easing: Theme.ease; }
         width: root.width; height: root.height;
-        opacity: (1 - min(1, abs(self.y) / (root.height * 1.1))) * (1 - root.f * 0.35);
-        transform-scale: 1 - root.f * 0.08;
+        opacity: root.gone ? 0 : 1 - min(1, abs(self.y) / (root.height * 1.2));
+        animate opacity { duration: 300ms; }
+        transform-scale: root.pressed && !root.lifting ? 0.96 : 1;
+        animate transform-scale { duration: 160ms; easing: Theme.ease; }
         cache-rendering-hint: true;
-        // header: app icon and name, above the card
-        HorizontalLayout {
-            y: 0; height: 44px; spacing: 10px; alignment: center;
-            Rectangle {
-                width: 36px; height: 36px; y: 4px; border-radius: 12px; background: Theme.primary;
-                Icon { d: root.item.glyph; size: 20px; tint: Theme.on-primary; }
-            }
-            Text { text: root.item.name; color: #ffffff; font-family: Theme.body; font-weight: 700; font-size: 17px; vertical-alignment: center; }
-            if root.item.android: Badge { y: 15px; }
-        }
-        // card
+        border-radius: 28px;
+        clip: true;
+        background: Theme.surface;
+        // title bar: small icon, name, close
         Rectangle {
-            y: 56px; height: parent.height - 56px;
-            border-radius: 36px;
-            clip: true;
-            background: Theme.surface;
-            Rectangle { background: @linear-gradient(165deg, Theme.primary-container 0%, Theme.surface 70%); }
-            Rectangle {
-                x: parent.width - 150px; y: -40px; width: 230px; height: 230px; border-radius: 115px;
-                background: Theme.primary.with-alpha(0.14);
-            }
-            Rectangle {
-                y: parent.height * 0.30; width: 128px; height: 128px; border-radius: 44px; background: Theme.primary;
-                Icon { d: root.item.glyph; size: 64px; tint: Theme.on-primary; }
-            }
-            Text {
-                y: parent.height * 0.30 + 148px; width: parent.width;
-                text: root.item.name; color: Theme.on-primary-container;
-                font-family: Theme.display; font-size: 24px; font-weight: 700; horizontal-alignment: center;
-            }
-            Rectangle {
-                y: parent.height - 58px; height: 34px; width: min(parent.width - 40px, 220px);
-                border-radius: 17px; background: Theme.surface.with-alpha(0.55);
-                Text {
-                    text: root.item.mem > 0 ? root.item.mem + " MB · " + root.item.state : root.item.state;
-                    color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px;
-                    horizontal-alignment: center; vertical-alignment: center;
+            y: 0; height: 52px; background: Theme.primary-container;
+            HorizontalLayout {
+                padding-left: 12px; padding-right: 10px; spacing: 8px;
+                Rectangle {
+                    width: 28px; height: 28px; y: 12px; border-radius: 9px; background: Theme.primary;
+                    Icon { d: root.item.glyph; size: 16px; tint: Theme.on-primary; }
                 }
+                Text {
+                    text: root.item.name; color: Theme.on-primary-container; overflow: elide;
+                    font-family: Theme.body; font-weight: 700; font-size: 15px; vertical-alignment: center;
+                }
+                Rectangle {
+                    width: 30px; height: 30px; y: 11px; border-radius: 15px; background: Theme.surface.with-alpha(0.5);
+                    Icon { d: Icons.close; size: 16px; tint: Theme.on-primary-container; }
+                }
+            }
+        }
+        // what the app was showing
+        VerticalLayout {
+            y: 52px; height: parent.height - 52px;
+            padding: 14px; spacing: 6px;
+            Text {
+                text: root.item.state; wrap: word-wrap; overflow: elide; vertical-stretch: 1;
+                color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+            }
+            HorizontalLayout {
+                spacing: 6px;
+                Text {
+                    text: root.item.mem > 0 ? root.item.mem + " MB" : "";
+                    color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; vertical-alignment: center;
+                }
+                if root.item.android: Badge { }
             }
         }
     }
@@ -768,18 +768,22 @@ component RecentCard inherits Rectangle {
 
 export component SwitcherScreen inherits Rectangle {
     in property <length> bottom-pad: 0px;
-    property <length> card-w: root.width * 0.70;
-    property <length> card-h: root.height - root.bottom-pad - root.cards-y - 56px - 104px;
-    property <length> cards-y: 96px;
-    property <length> step: root.card-w + 18px;
+    // a grid of 2 x 2 apps per page, pages side by side
+    property <length> grid-y: 96px;
+    property <length> margin: 18px;
+    property <length> gap: 14px;
+    property <length> grid-h: root.height - root.bottom-pad - root.grid-y - 116px;
+    property <length> tile-w: (root.width - 2 * root.margin - root.gap) / 2;
+    property <length> tile-h: (root.grid-h - root.gap) / 2;
     property <int> n: Shell.recents.length;
+    property <int> pages: max(1, ceil(root.n / 4));
     property <bool> open: Shell.screen == ScreenId.switcher;
-    // strip position, in cards (0 = first card centred)
+    // page position (0 = first page)
     property <float> pos: 0;
     property <bool> dragging: false;
-    animate pos { duration: root.dragging ? 0ms : 420ms; easing: Theme.ease; }
+    animate pos { duration: root.dragging ? 0ms : 380ms; easing: Theme.ease; }
     property <int> axis: 0;          // 0 undecided, 1 sideways, 2 up
-    property <int> hit: -1;          // card under the finger
+    property <int> hit: -1;          // tile under the finger
     property <length> lift: 0px;
     property <int> gone-i: -1;
     property <bool> clearing: false;
@@ -787,52 +791,72 @@ export component SwitcherScreen inherits Rectangle {
     changed open => {
         if (root.open) { root.pos = 0; root.gone-i = -1; root.clearing = false; root.lift = 0px; }
     }
+    changed n => { root.pos = max(0, min(root.pages - 1, round(root.pos))); }
 
     Wallpaper { dim: 0.72; }
     // tap on the empty background: back to the home screen
     TouchArea { clicked => { Shell.screen = ScreenId.home; } }
     StatusBar { y: 0; width: parent.width; fg: #ffffff; }
+    Text {
+        x: root.margin; y: 52px; height: 36px;
+        text: root.n == 1 ? "1 app open" : root.n + " apps open";
+        color: #ffffffcc; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center;
+    }
 
     for r[i] in Shell.recents: RecentCard {
-        x: (root.width - root.card-w) / 2 + (i - root.pos) * root.step;
-        y: root.cards-y;
-        width: root.card-w; height: root.card-h + 56px;
+        x: root.margin + mod(i, 2) * (root.tile-w + root.gap) + (floor(i / 4) - root.pos) * root.width;
+        y: root.grid-y + mod(floor(i / 2), 2) * (root.tile-h + root.gap);
+        width: root.tile-w; height: root.tile-h;
         item: r;
-        dist: i - root.pos;
         lift: i == root.hit && root.axis == 2 ? root.lift : 0px;
         lifting: i == root.hit && root.axis == 2 && strip.pressed;
+        pressed: i == root.hit && strip.pressed && root.axis == 0;
         gone: root.clearing || i == root.gone-i;
     }
 
     strip := TouchArea {
-        y: root.cards-y; height: root.card-h + 56px;
+        y: root.grid-y; height: root.grid-h;
         enabled: root.n > 0;
         pointer-event(ev) => {
             if (ev.kind == PointerEventKind.down) {
                 root.axis = 0;
                 root.lift = 0px;
                 root.start-pos = root.pos;
-                root.hit = round(root.pos + (self.mouse-x - root.width / 2) / root.step);
+                root.hit = -1;
+                if (self.mouse-x > root.margin && self.mouse-x < root.width - root.margin) {
+                    // which tile: column, row, current page
+                    root.hit = round(root.pos) * 4
+                        + (self.mouse-y > root.tile-h + root.gap / 2 ? 2 : 0)
+                        + (self.mouse-x > root.width / 2 ? 1 : 0);
+                    if (root.hit >= root.n) { root.hit = -1; }
+                }
             }
             if (ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) {
                 if (root.axis == 1) {
                     root.dragging = false;
-                    root.pos = max(0, min(root.n - 1, round(root.pos)));
+                    // a short fling is enough to turn the page
+                    root.pos = max(0, min(root.pages - 1,
+                        root.pos > root.start-pos + 0.12 ? ceil(root.pos) : root.pos < root.start-pos - 0.12 ? floor(root.pos) : round(root.pos)));
                 } else if (root.axis == 2) {
-                    if (root.lift < -110px && root.hit >= 0 && root.hit < root.n) {
+                    if (root.lift < -70px && root.hit >= 0) {
                         root.gone-i = root.hit;
                     } else {
                         root.lift = 0px;
                     }
-                } else if (ev.kind == PointerEventKind.up && root.hit >= 0 && root.hit < root.n) {
-                    if (abs(root.hit - root.pos) < 0.5) {
-                        Shell.screen = ScreenId.home;
-                        Shell.open-app(Shell.recents[root.hit].id, (root.width - 96px) / 2, root.cards-y + root.card-h / 2, 96px);
+                } else if (ev.kind == PointerEventKind.up && root.hit >= 0) {
+                    // close button: top right corner of the tile
+                    if ((mod(root.hit, 2) == 1 ? self.mouse-x > root.width - root.margin - 52px : self.mouse-x > root.margin + root.tile-w - 52px)
+                        && (self.mouse-y > root.tile-h + root.gap / 2 ? self.mouse-y - root.tile-h - root.gap : self.mouse-y) < 52px) {
+                        root.gone-i = root.hit;
                     } else {
-                        root.pos = root.hit;
+                        Shell.screen = ScreenId.home;
+                        Shell.open-app(Shell.recents[root.hit].id,
+                            root.margin + mod(root.hit, 2) * (root.tile-w + root.gap),
+                            root.grid-y + mod(floor(root.hit / 2), 2) * (root.tile-h + root.gap), root.tile-w);
                     }
                 }
                 root.axis = 0;
+                root.hit = root.gone-i >= 0 ? root.hit : -1;
             }
         }
         moved => {
@@ -840,12 +864,12 @@ export component SwitcherScreen inherits Rectangle {
                 if (abs(self.mouse-x - self.pressed-x) > 12px && abs(self.mouse-x - self.pressed-x) > abs(self.mouse-y - self.pressed-y)) {
                     root.axis = 1;
                     root.dragging = true;
-                } else if (self.pressed-y - self.mouse-y > 12px) {
+                } else if (self.pressed-y - self.mouse-y > 12px && root.hit >= 0) {
                     root.axis = 2;
                 }
             }
             if (root.axis == 1) {
-                root.pos = max(-0.35, min(root.n - 0.65, root.start-pos - (self.mouse-x - self.pressed-x) / root.step));
+                root.pos = max(-0.25, min(root.pages - 0.75, root.start-pos - (self.mouse-x - self.pressed-x) / root.width));
             }
             if (root.axis == 2) {
                 root.lift = min(0px, self.mouse-y - self.pressed-y);
@@ -853,7 +877,7 @@ export component SwitcherScreen inherits Rectangle {
         }
     }
 
-    // the card thrown away leaves after its animation
+    // the tile thrown away leaves after its animation
     Timer {
         interval: 300ms;
         running: root.gone-i >= 0;
@@ -862,8 +886,8 @@ export component SwitcherScreen inherits Rectangle {
                 Shell.close-recent(Shell.recents[root.gone-i].id);
             }
             root.gone-i = -1;
+            root.hit = -1;
             root.lift = 0px;
-            root.pos = max(0, min(root.n - 1, root.pos));
         }
     }
     Timer {
@@ -872,6 +896,16 @@ export component SwitcherScreen inherits Rectangle {
         triggered => { root.clearing = false; Shell.close-all(); Shell.screen = ScreenId.home; }
     }
 
+    // page dots
+    if root.pages > 1: HorizontalLayout {
+        x: (root.width - self.width) / 2; y: root.grid-y + root.grid-h + 14px; height: 8px;
+        width: root.pages * 22px; spacing: 8px;
+        for p in root.pages: Rectangle {
+            width: abs(p - root.pos) < 0.5 ? 22px : 8px; height: 8px; border-radius: 4px;
+            background: abs(p - root.pos) < 0.5 ? #ffffff : #ffffff66;
+            animate width { duration: 200ms; }
+        }
+    }
     if root.n == 0: Text {
         y: root.height * 0.42; width: root.width;
         text: "No recent apps"; color: #ffffffcc; font-family: Theme.body; font-size: 16px; horizontal-alignment: center;
