@@ -109,6 +109,11 @@ export global Sys {
     in property <string> update-state: "";
     in property <bool> update-available: false;
     in property <string> update-version: "";
+    // OTA: download/install progress 0..1, -1 when idle; ready = installed, restart to finish
+    in property <float> update-progress: -1;
+    in-out property <bool> update-ready: false;
+    in-out property <bool> update-dialog: false;
+    callback reboot-now();
     callback toggle(string);
     callback brightness-changed(float);
     callback volume-changed(float);

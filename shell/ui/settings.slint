@@ -470,11 +470,22 @@ export component SettingsApp inherits Rectangle {
             Icon { x: 36px; y: 36px; d: Icons.update-f; size: 32px; tint: Sys.update-available ? Theme.on-primary : Theme.on-secondary-container; }
             Text { x: 100px; y: 26px; text: "Cheip OS " + (Sys.update-available ? Sys.update-version : Sys.version); color: Theme.on-surface; font-family: Theme.display; font-size: 24px; font-weight: 500; }
             Text { x: 100px; y: 58px; width: parent.width - 120px; text: Sys.update-state; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; wrap: word-wrap; }
-            PillButton {
+            if Sys.update-progress < 0: PillButton {
                 x: parent.width - self.width - 20px; y: 126px;
-                label: Sys.update-available ? "Download and install" : "Check for update";
+                label: Sys.update-ready ? "Restart now" : Sys.update-available ? "Download and install" : "Check for update";
                 solid: true;
-                clicked => { if (Sys.update-available) { Sys.install-update(); } else { Sys.check-update(); } }
+                clicked => {
+                    if (Sys.update-ready) { Sys.reboot-now(); }
+                    else if (Sys.update-available) { Sys.install-update(); } else { Sys.check-update(); }
+                }
+            }
+            if Sys.update-progress >= 0: Rectangle {
+                x: 20px; y: 140px; width: parent.width - 40px; height: 8px; border-radius: 4px;
+                background: Theme.primary.with-alpha(0.2);
+                Rectangle {
+                    x: 0; width: parent.width * max(0.03, Sys.update-progress); border-radius: 4px; background: Theme.primary;
+                    animate width { duration: 250ms; }
+                }
             }
         }
     }

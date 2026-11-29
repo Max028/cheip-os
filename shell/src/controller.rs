@@ -1166,6 +1166,13 @@ fn check_update(ui: &AppWindow, live: bool) {
             let s = ui.global::<Sys>();
             match res {
                 Ok(m) if update::is_newer(&m.version, VERSION) && update::supports_device(&m) => {
+                    if !s.get_update_available() {
+                        if let Some(st) = shared() {
+                            let mut st = st.borrow_mut();
+                            st.notify("settings", "System update", &format!("Cheip OS {} is ready to install", m.version));
+                            push_notifs(&ui, &st);
+                        }
+                    }
                     s.set_update_available(true);
                     s.set_update_version(m.version.clone().into());
                     let note = if m.notes.is_empty() { "Ready to install".to_string() } else { m.notes.clone() };
@@ -1182,23 +1189,55 @@ fn check_update(ui: &AppWindow, live: bool) {
 }
 
 fn install_update(ui: &AppWindow, live: bool) {
+    let s = ui.global::<Sys>();
     if !live {
-        let s = ui.global::<Sys>();
         s.set_update_available(false);
-        s.set_update_version("".into());
-        s.set_update_state("Installed. This is a demo, nothing changed".into());
+        s.set_update_ready(true);
+        s.set_update_state("Installed, restart to finish".into());
         return;
     }
-    ui.global::<Sys>().set_update_state("Downloading and installing…".into());
+    s.set_update_state("Downloading…".into());
+    s.set_update_progress(0.0);
     let weak = ui.as_weak();
     std::thread::spawn(move || {
-        let ok = sys::helper(&["update"]);
+        let _ = std::fs::remove_file("/run/cheip-update-progress");
+        let child = std::process::Command::new("doas").args(["/usr/libexec/cheip/cheip-helper", "update"]).spawn();
+        let ok = match child {
+            Ok(mut c) => loop {
+                // apk progress: the last "done/total" line
+                let p = std::fs::read_to_string("/run/cheip-update-progress").ok().and_then(|t| {
+                    let l = t.lines().last()?.to_string();
+                    let (a, b) = l.split_once('/')?;
+                    let (a, b) = (a.trim().parse::<f64>().ok()?, b.trim().parse::<f64>().ok()?);
+                    (b > 0.0).then(|| (a / b).clamp(0.0, 1.0) as f32)
+                });
+                if let Some(p) = p {
+                    let w = weak.clone();
+                    let _ = slint::invoke_from_event_loop(move || {
+                        if let Some(ui) = w.upgrade() {
+                            let s = ui.global::<Sys>();
+                            s.set_update_progress(p);
+                            s.set_update_state(format!("Installing… {}%", (p * 100.0).round() as i32).into());
+                        }
+                    });
+                }
+                match c.try_wait() {
+                    Ok(Some(st)) => break st.success(),
+                    Ok(None) => std::thread::sleep(std::time::Duration::from_millis(300)),
+                    Err(_) => break false,
+                }
+            },
+            Err(_) => false,
+        };
         let _ = slint::invoke_from_event_loop(move || {
             let Some(ui) = weak.upgrade() else { return };
             let s = ui.global::<Sys>();
+            s.set_update_progress(-1.0);
             if ok {
                 s.set_update_available(false);
-                s.set_update_state("Installed, restarting the shell".into());
+                s.set_update_ready(true);
+                s.set_update_dialog(true);
+                s.set_update_state("Installed, restart to finish".into());
             } else {
                 s.set_update_state("Install failed, try again".into());
             }
@@ -1504,6 +1543,11 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
     }));
     sysg.on_check_update(with!(ui, st, |ui, s| { check_update(&ui, s.live); }));
     sysg.on_install_update(with!(ui, st, |ui, s| { install_update(&ui, s.live); }));
+    sysg.on_reboot_now(with!(ui, st, |_ui, s| {
+        if s.live {
+            sys::helper(&["power", "reboot"]);
+        }
+    }));
     sysg.on_android_toggle(with!(ui, st, |ui, s| {
         if !s.live || !sys::waydroid_installed() {
             return;
@@ -1847,7 +1891,24 @@ pub fn start_timers(ui: &AppWindow, st: &Shared) -> Vec<slint::Timer> {
             }
         });
     }
-    let mut v = vec![clock, hw, plug];
+    // OTA: look for an update 2 minutes after boot, then every 6 hours
+    let ota = slint::Timer::default();
+    if live {
+        let w = ui.as_weak();
+        let n = std::cell::Cell::new(0u32);
+        ota.start(slint::TimerMode::Repeated, std::time::Duration::from_secs(120), move || {
+            let k = n.get();
+            n.set(k + 1);
+            if k % 180 == 0 {
+                if let Some(ui) = w.upgrade() {
+                    if !ui.global::<Sys>().get_update_ready() && ui.global::<Sys>().get_update_progress() < 0.0 {
+                        check_update(&ui, true);
+                    }
+                }
+            }
+        });
+    }
+    let mut v = vec![clock, hw, plug, ota];
     v.extend(crate::ctl_comm::timers(ui, st));
     v.push(crate::ctl_files::timer(ui, st));
     v

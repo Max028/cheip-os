@@ -6,10 +6,13 @@ set -eu
 
 case "${1:-}" in
 	update)
+		# Progress for the shell: apk writes "done/total" lines to fd 3.
+		# No restart here: the shell asks the user to restart the phone
+		P=/run/cheip-update-progress
+		echo "0/1" > "$P"
 		apk update
-		apk upgrade --available
-		# Riavvio staccato: questo script è figlio della shell che sta per morire
-		setsid sh -c 'sleep 2; rc-service cheip-shell restart' >/dev/null 2>&1 &
+		apk upgrade --available --progress-fd 3 3>>"$P"
+		echo "1/1" >> "$P"
 		;;
 	governor)
 		case "${2:-}" in

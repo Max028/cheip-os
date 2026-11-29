@@ -10,7 +10,7 @@ import { SettingsApp } from "settings.slint";
 import { ClockApp, AlarmOverlay } from "clock.slint";
 import { CalculatorApp } from "calculator.slint";
 import { SetupScreen } from "setup.slint";
-import { Icon, Icons, StatusBar, Shapes } from "components.slint";
+import { Icon, Icons, StatusBar, Shapes, PillButton } from "components.slint";
 import { BootSplash } from "splash.slint";
 import { Keyboard, Kbd } from "keyboard.slint";
 
@@ -492,6 +492,36 @@ export component AppWindow inherits Window {
                     font-family: Theme.display; font-size: 22px; font-weight: 500; vertical-alignment: center;
                 }
                 pta := TouchArea { clicked => { Shell.power-menu = false; Shell.power-action(item.id); } }
+            }
+        }
+    }
+
+    // Update installed: restart to finish
+    if Sys.update-dialog: Rectangle {
+        background: #000000a0;
+        TouchArea { }
+        Rectangle {
+            x: 24px; width: root.width - 48px; height: 300px; y: (root.height - self.height) / 2;
+            border-radius: 32px; background: Theme.surface;
+            Path {
+                x: (parent.width - 72px) / 2; y: 28px; width: 72px; height: 72px;
+                commands: Shapes.cookie; viewbox-width: 100; viewbox-height: 100; fill: Theme.primary-container;
+            }
+            Icon { x: (parent.width - 36px) / 2; y: 46px; d: Icons.restart-f; size: 36px; tint: Theme.on-primary-container; }
+            Text {
+                y: 118px; width: parent.width; horizontal-alignment: center;
+                text: "Cheip OS " + Sys.update-version + " is ready";
+                color: Theme.on-surface; font-family: Theme.display; font-size: 22px; font-weight: 500;
+            }
+            Text {
+                x: 28px; y: 156px; width: parent.width - 56px; horizontal-alignment: center; wrap: word-wrap;
+                text: "Restart the phone to finish the update. Your apps and data stay as they are.";
+                color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+            }
+            HorizontalLayout {
+                y: 222px; height: 52px; padding-left: 24px; padding-right: 24px; spacing: 12px;
+                PillButton { label: "Later"; active: true; clicked => { Sys.update-dialog = false; } }
+                PillButton { label: "Restart now"; icon: Icons.restart-f; solid: true; clicked => { Sys.update-dialog = false; Sys.reboot-now(); } }
             }
         }
     }
