@@ -6,13 +6,14 @@ import { parseHive, writeHive, bcdAddCheip, bcdEntries } from "./bcd.mjs";
 const REPO = "cheipstudio-cmyk/cheip-os";
 
 const DEVICES = [
-  { id: "735", name: "Lumia 735", code: "RM-1038 · superman-lte", soc: "Snapdragon 400", status: "ok", label: "Available", fill: "#5fe0c8" },
-  { id: "830", name: "Lumia 830", code: "RM-984 · tesla", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#86efac" },
-  { id: "630", name: "Lumia 630 / 635", code: "RM-976/974 · moneypenny", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#93c5fd" },
-  { id: "730", name: "Lumia 730", code: "RM-1040 · superman", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#f2bd7b" },
-  { id: "640", name: "Lumia 640 / 640 XL", code: "dempsey · makepeace", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#c4b5fd" },
-  { id: "950", name: "Lumia 950 / 950 XL", code: "talkman · cityman", soc: "Snapdragon 808/810", status: "soon", label: "Later", fill: "#f9a8d4" },
-  { id: "android", name: "Android phones", code: "Cheip OS as a ROM", soc: "selected models", status: "soon", label: "Later", fill: "#ffb35c" },
+  { id: "735", name: "Lumia 735", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "ok", label: "Available", fill: "#5fe0c8" },
+  { id: "830", name: "Lumia 830", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#86efac" },
+  { id: "630", name: "Lumia 630 / 635", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#93c5fd" },
+  { id: "motog", name: "Moto G 2013 / 2014", code: "Android phone", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#ffb35c" },
+  { id: "730", name: "Lumia 730, 640, 640 XL", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#f2bd7b" },
+  { id: "950", name: "Lumia 950 / 950 XL", code: "Windows 10 Mobile", soc: "Snapdragon 808/810", status: "soon", label: "Later", fill: "#f9a8d4" },
+  { id: "android", name: "More Android phones", code: "Cheip OS as a ROM", soc: "older Snapdragon", status: "soon", label: "Later", fill: "#c4b5fd" },
+  { id: "tablet", name: "Tablets", code: "tablet interface", soc: "Android tablets", status: "soon", label: "Later", fill: "#7cc4ff" },
 ];
 
 const $ = (s) => document.querySelector(s);

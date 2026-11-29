@@ -11,19 +11,20 @@
 
 ---
 
-**Cheip OS** is a light phone system for phones the world left behind, built on mainline Linux with its own interface written in Rust. It is made to fly on 1 GB of RAM and installs from a web page.
+**Cheip OS** is a free and open system for older phones and tablets, the way ChromeOS Flex is for old laptops. Mainline Linux with a native interface written in Rust, made to fly on 1 GB of RAM, installed from a web page in a few clicks.
 
 <p align="center"><img src="docs/gallery.jpg" alt="Cheip OS screens" width="100%"></p>
 
-## Phones
+## Devices
 
-| Phone | Status |
+| Device | Status |
 |---|---|
-| Lumia 735 | **Available** |
-| Lumia 830, 630 / 635 | Next (same Snapdragon 400 family) |
+| Lumia 735 | **Available**, dual boot with Windows Phone |
+| Lumia 830, 630 / 635 | Next, same Snapdragon 400 |
+| Moto G 2013 / 2014 | Planned, same Snapdragon 400 |
 | Lumia 730, 640, 640 XL | Planned |
 | Lumia 950 / 950 XL | Later |
-| Selected Android phones | Later, as a Cheip OS ROM |
+| More Android phones and tablets | Later, with a tablet interface |
 
 ## Install
 
@@ -48,6 +49,12 @@ Tested on the Lumia 735. Only what works on real hardware is listed as working.
 <p align="center"><img src="docs/looks.jpg" alt="Wallpapers and icon styles" width="100%"></p>
 
 Five wallpapers, Material You colors and four icon styles: themed, colorful, monochrome and outline.
+
+## Goals
+
+- **Simple:** plug in the cable, open a web page, follow the steps.
+- **Wide support:** one system across as many older devices as possible.
+- **Free and open:** GPL, no accounts, no ads, no tracking.
 
 ## Under the hood
 
