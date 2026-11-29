@@ -86,6 +86,8 @@ export global Sys {
     in property <bool> android-running: false;
     in property <bool> eco-on: false;
     in property <bool> wifi-on: true;
+    // Associated to a network (the status bar icon shows only then)
+    in property <bool> wifi-connected: false;
     in property <bool> data-on: false;
     in property <bool> bt-on: false;
     in property <[NotifItem]> notifications;

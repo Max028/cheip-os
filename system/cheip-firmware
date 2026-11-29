@@ -19,6 +19,14 @@ partdev() {
 # 0.4.57 copied Windows' qcwlan8626cfg.dat (10458 bytes) as the NV: the chip
 # refuses it (hal_load_nv err=5). The real one is DPP/QCOM/WLAN_CLPC.PROVISION
 [ -s "$NV" ] && [ "$(stat -c %s "$NV")" = 10458 ] && rm -f "$NV" && echo "removed the wrong NV file"
+# 0.4.64: Windows' WLAN_CLPC.PROVISION is accepted by the chip but its start
+# then fails (status 38, boot test). The WCN3620 NV from linux-firmware
+# (DragonBoard 410c, same chip and firmware family) starts it: use that one
+SHIPPED_NV=/usr/share/cheip/wlan/WCNSS_qcom_wlan_nv.bin
+if [ -s "$SHIPPED_NV" ] && ! cmp -s "$SHIPPED_NV" "$NV" 2>/dev/null; then
+	mkdir -p "$(dirname "$NV")"
+	cp "$SHIPPED_NV" "$NV" && echo "WLAN NV: shipped WCN3620 file" && touch /tmp/cheip-nv-new
+fi
 if [ ! -s "$FW/wcnss.mbn" ] || [ ! -s "$NV" ]; then
 	modprobe ntfs3 2>/dev/null
 	modprobe vfat 2>/dev/null

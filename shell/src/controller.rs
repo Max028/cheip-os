@@ -874,6 +874,7 @@ fn push_hw(ui: &AppWindow) {
         None => s.set_has_battery(false),
     }
     s.set_has_wifi(hw.has_wifi);
+    s.set_wifi_connected(hw.has_wifi && sys::wifi_connected());
     s.set_disk_used(hw.disk.0.into());
     s.set_disk_frac(hw.disk.1);
     match &hw.weather {
