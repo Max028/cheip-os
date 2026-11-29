@@ -101,6 +101,11 @@ start_pre() {
 		touch /run/cheip-gpu-started
 		( sleep 15; /usr/libexec/cheip/cheip-gpu ) >/dev/null 2>&1 &
 	fi
+	# CPU above 787 MHz (OPPs added by dtb-lumia.py) only once tested on this
+	# phone: touch /var/lib/cheip/cpu-fast to allow 1.19 GHz
+	if [ ! -e /var/lib/cheip/cpu-fast ]; then
+		for c in /sys/devices/system/cpu/cpufreq/policy*; do echo 787200 > "$c/scaling_max_freq" 2>/dev/null; done
+	fi
 	# Kernel log kept on disk (the previous boot too), synced every 5 s: after a
 	# freeze the last lines say what hung (GPU, Wi-Fi core, memory)
 	if [ ! -e /run/cheip-kmsg-started ]; then

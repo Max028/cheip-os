@@ -152,6 +152,20 @@ def main():
             return body[:-3] + "\n\t\t\t\t\tchannel@6 {\n\t\t\t\t\t\treg = <0x06>;\n\t\t\t\t\t\tqcom,pre-scaling = <0x01 0x03>;\n\t\t\t\t\t\tlabel = \"vbat_sns\";\n\t\t\t\t\t};\n\t\t\t\t};\n"
         dts, _ = edit_node(dts, r"^\t+adc@3100 \{", vadc)
 
+    # --- 3b. CPU up to 1.19 GHz (MSM8926): upstream stops the table at
+    # 787.2 MHz although the A7 PLL table goes to 1.4 GHz. The shell caps the
+    # speed at 787.2 MHz again at boot until /var/lib/cheip/cpu-fast exists
+    # (tested on the phone first: a wrong voltage would hang it)
+    def cpu_opp(body):
+        for hz in (998400000, 1094400000, 1190400000):
+            if f"opp-{hz} " not in body:
+                body = body[:-3] + f"\n\t\topp-{hz} {{\n\t\t\topp-hz = <0x00 {hz:#x}>;\n\t\t}};\n\t}};\n"
+        return body
+    try:
+        dts, _ = edit_node(dts, r"^\topp-table-cpu \{", cpu_opp)
+    except (Exception, SystemExit) as e:  # never lose SMP and Wi-Fi over this
+        print(f"CPU OPP not added: {e}", file=sys.stderr)
+
     # --- 4. GPU: Adreno 305B, render only -------------------------------------
     # MDSS stays off (the screen is the UEFI framebuffer); the kernel patch
     # 0002 registers the GPU as a headless msm device

@@ -60,6 +60,11 @@ jobs:
               gh run download "$RUN" --repo "$GITHUB_REPOSITORY" -n dist -D /tmp/dist || true
             fi
           fi
+          # OTA repository (apk index + packages, signed in the release run)
+          if [ -f /tmp/dist/dist-cheip-os-ota.tar ]; then
+            mkdir -p site/ota/stable && tar -C site/ota/stable -xf /tmp/dist/dist-cheip-os-ota.tar
+            echo "OTA repository:"; ls -la site/ota/stable site/ota/stable/armv7
+          fi
           if [ -f /tmp/dist/dist-cheip-os-web.tar ]; then
             tar -C site -xf /tmp/dist/dist-cheip-os-web.tar --exclude=os/boot
             echo "Image from the release run artifact"; du -sh site/os

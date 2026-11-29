@@ -3,7 +3,7 @@
 export struct AppEntry { id: string, name: string, initial: string, android: bool, glyph: string, picture: image, has-picture: bool, badge: int, tone: color, tone-on: color }
 export struct NotifItem { id: int, app: string, app-id: string, glyph: string, time: string, text: string, android: bool }
 export struct ToggleItem { id: string, label: string, glyph: string, on: bool }
-export struct RecentItem { id: string, name: string, glyph: string, mem: int, state: string, android: bool }
+export struct RecentItem { id: string, name: string, glyph: string, mem: int, state: string, android: bool, shot: image, has-shot: bool }
 export struct DayCell { n: int, col: int, row: int, in-month: bool, today: bool, selected: bool, has-events: bool }
 export struct EventItem { time: string, title: string }
 export struct NoteItem { id: int, title: string, body: string, pinned: bool, col: int, row: int }
@@ -139,6 +139,11 @@ export global Shell {
     in property <[RecentItem]> recents;
     callback open-app(string, length, length, length);
     callback close-app();
+    // picture of the open app for the switcher (taken while it is still full screen)
+    callback capture-app();
+    // that picture, drawn instead of the live app while the window moves (one texture: smooth)
+    in-out property <image> app-shot;
+    in-out property <bool> has-app-shot: false;
     // Power menu (long press on the power key or the button in Controls)
     in-out property <bool> power-menu: false;
     callback power-action(string);

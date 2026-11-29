@@ -5,7 +5,7 @@
 use serde::Deserialize;
 use std::fs;
 
-pub const DEFAULT_MANIFEST: &str = "https://updates.cheipstudio.org/cheip-os/stable/manifest.json";
+pub const DEFAULT_MANIFEST: &str = "https://cheipstudio-cmyk.github.io/cheip-os/ota/stable/manifest.json";
 
 #[derive(Deserialize, Debug, Clone)]
 pub struct Manifest {

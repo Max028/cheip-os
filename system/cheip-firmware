@@ -92,6 +92,25 @@ if ! ip link show wlan0 >/dev/null 2>&1; then
 	echo "no wlan0 after 3 min: Wi-Fi core restarts stopped" >> "$LOG"
 else
 	echo "wlan0 is up" >> "$LOG"
+	# The core's first start often fails its RF boot test (hal_start status
+	# 38, "Failed to start chip") and then never scans. A fresh restart of
+	# the core fixes it (seen on the phone): retry up to 4 times
+	for try in 1 2 3 4; do
+		ip link set wlan0 up 2>/dev/null
+		sleep 6
+		n=$(dmesg | grep -c "wcn36xx: ERROR Failed to start chip")
+		[ "$n" = "${last:-0}" ] && [ "$try" -gt 1 ] && break
+		[ "$n" -gt 0 ] || break
+		last=$n
+		for r in /sys/class/remoteproc/remoteproc*; do
+			grep -qiE "pronto|wcnss" "$r/name" "$r/firmware" 2>/dev/null || continue
+			echo stop > "$r/state"; sleep 3; echo start > "$r/state"
+			echo "Wi-Fi core restarted (start failure $n, try $try)" >> "$LOG"
+		done
+		for i in $(seq 1 12); do ip link show wlan0 >/dev/null 2>&1 && break; sleep 2; done
+		sleep 4
+		last=$(dmesg | grep -c "wcn36xx: ERROR Failed to start chip")
+	done
 	# Saved networks: NetworkManager gives up autoconnecting if the Wi-Fi
 	# core restarted during boot. Ask it again once wlan0 is ready
 	sleep 8

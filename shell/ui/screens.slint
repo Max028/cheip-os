@@ -738,7 +738,7 @@ component RecentCard inherits Rectangle {
                 }
                 Text {
                     text: root.item.name; color: Theme.on-primary-container; overflow: elide;
-                    font-family: Theme.body; font-weight: 700; font-size: 15px; vertical-alignment: center;
+                    font-family: Theme.body; font-weight: 500; font-size: 14px; vertical-alignment: center;
                 }
                 Rectangle {
                     width: 30px; height: 30px; y: 11px; border-radius: 15px; background: Theme.surface.with-alpha(0.5);
@@ -746,22 +746,21 @@ component RecentCard inherits Rectangle {
                 }
             }
         }
-        // what the app was showing
-        VerticalLayout {
+        // what the app was showing: its last picture, else its state
+        if root.item.has-shot: Image {
+            y: 52px; width: parent.width; height: parent.height - 52px;
+            source: root.item.shot;
+            image-fit: cover;
+            vertical-alignment: top;
+        }
+        if !root.item.has-shot: VerticalLayout {
             y: 52px; height: parent.height - 52px;
             padding: 14px; spacing: 6px;
             Text {
                 text: root.item.state; wrap: word-wrap; overflow: elide; vertical-stretch: 1;
                 color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
             }
-            HorizontalLayout {
-                spacing: 6px;
-                Text {
-                    text: root.item.mem > 0 ? root.item.mem + " MB" : "";
-                    color: Theme.on-surface-variant; font-family: Theme.body; font-size: 12px; vertical-alignment: center;
-                }
-                if root.item.android: Badge { }
-            }
+            if root.item.android: Badge { }
         }
     }
 }
@@ -888,6 +887,8 @@ export component SwitcherScreen inherits Rectangle {
             root.gone-i = -1;
             root.hit = -1;
             root.lift = 0px;
+            // the last app is gone: back to the home screen
+            if (Shell.recents.length == 0) { Shell.screen = ScreenId.home; }
         }
     }
     Timer {

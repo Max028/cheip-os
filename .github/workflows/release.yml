@@ -295,6 +295,8 @@ jobs:
           }, indent=2))
           PY
           cat ota/manifest.json
+          # The site serves the OTA repository (GitHub Pages): it takes this tar from the run artifact
+          tar -C ota -cf dist-cheip-os-ota.tar .
 
       - name: Upload su Cloudflare R2
         if: env.R2_BUCKET != ''

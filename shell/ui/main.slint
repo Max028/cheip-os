@@ -142,9 +142,20 @@ export component AppWindow inherits Window {
         clip: true;
         background: Theme.surface;
 
+        // While the window moves (opening, closing, the swipe) draw the app's
+        // picture: one texture instead of the whole app tree every frame
+        property <bool> moving: root.dragging || self.t < 0.999 || self.dp > 0.001;
+        property <bool> use-shot: Shell.has-app-shot && self.moving;
+        if host.use-shot: Image {
+            x: 0; y: 0; width: parent.width; height: parent.height;
+            source: Shell.app-shot;
+            image-fit: cover;
+            vertical-alignment: top;
+        }
         Rectangle {
             x: 0; y: 0;
             width: root.width; height: root.height - root.bottom-h;
+            visible: !host.use-shot;
             transform-origin: { x: 0px, y: 0px };
             transform-scale: host.width / root.width;
             // Content fades in over the second half of the growth, out over the first half of the shrink
@@ -255,6 +266,7 @@ export component AppWindow inherits Window {
                 if (!Theme.lite) { Shell.close-drag = parent.d; }
             }
             pointer-event(ev) => {
+                if (ev.kind == PointerEventKind.down && Shell.app-open) { Shell.capture-app(); }
                 if (ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) {
                     let d = parent.d;
                     if (d > 170px) {

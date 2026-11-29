@@ -1020,6 +1020,44 @@ fn remove_demo_android(id: &str) {
     DEMO_ANDROID.with(|d| d.borrow_mut().retain(|(x, _)| x != id));
 }
 
+thread_local! {
+    /// Last picture of each recent app, for the switcher
+    static SHOTS: RefCell<std::collections::HashMap<String, slint::Image>> = RefCell::new(Default::default());
+}
+
+/// Picture of the app on screen, a third of the size (240 x 427): one
+/// offscreen render and a read back, taken while the app is still full screen
+fn capture_app(ui: &AppWindow) {
+    let g = ui.global::<Shell>();
+    if !g.get_app_open() {
+        return;
+    }
+    let id = g.get_app_id().to_string();
+    let Ok(buf) = ui.window().take_snapshot() else { return };
+    let (w, h) = (buf.width() as usize, buf.height() as usize);
+    if w < 3 || h < 3 {
+        return;
+    }
+    let (tw, th) = (w / 3, h / 3);
+    let src = buf.as_slice();
+    let mut out = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(tw as u32, th as u32);
+    let dst = out.make_mut_slice();
+    for y in 0..th {
+        for x in 0..tw {
+            // average of a 2x2 block inside each 3x3 cell: smooth enough, cheap
+            let (sx, sy) = (x * 3, y * 3);
+            let p = |dx: usize, dy: usize| src[(sy + dy) * w + sx + dx];
+            let (a, b, c, d) = (p(0, 0), p(1, 0), p(0, 1), p(1, 1));
+            let avg = |f: fn(&slint::Rgba8Pixel) -> u8| ((f(&a) as u16 + f(&b) as u16 + f(&c) as u16 + f(&d) as u16) / 4) as u8;
+            dst[y * tw + x] = slint::Rgba8Pixel { r: avg(|p| p.r), g: avg(|p| p.g), b: avg(|p| p.b), a: 255 };
+        }
+    }
+    let img = slint::Image::from_rgba8(out);
+    g.set_app_shot(img.clone());
+    g.set_has_app_shot(true);
+    SHOTS.with(|m| m.borrow_mut().insert(id, img));
+}
+
 pub fn push_recents(ui: &AppWindow, st: &State) {
     let v = st
         .recents
@@ -1032,6 +1070,8 @@ pub fn push_recents(ui: &AppWindow, st: &State) {
             mem: 0,
             state: (if i == 0 { "last opened" } else if r.android { "Android, paused" } else { "paused" }).into(),
             android: r.android,
+            shot: SHOTS.with(|m| m.borrow().get(&r.id).cloned()).unwrap_or_default(),
+            has_shot: SHOTS.with(|m| m.borrow().contains_key(&r.id)),
         })
         .collect();
     ui.global::<Shell>().set_recents(model(v));
@@ -1479,6 +1519,14 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         let Some((_, name, android, _)) = catalog().into_iter().find(|(a, _, _, _)| a == id.as_str()) else { return };
         s.recents.retain(|r| r.id != id.as_str());
         s.recents.insert(0, Recent { id: id.to_string(), name, android });
+        // Its last picture (if any) carries the opening animation
+        {
+            let g = ui.global::<Shell>();
+            match SHOTS.with(|m| m.borrow().get(id.as_str()).cloned()) {
+                Some(img) => { g.set_app_shot(img); g.set_has_app_shot(true); }
+                None => g.set_has_app_shot(false),
+            }
+        }
         if android && s.live {
             sys::run("waydroid", &["app", "launch", id.as_str()]);
         }
@@ -1501,7 +1549,23 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         g.set_app_open(true);
         push_recents(&ui, &s);
     }));
-    shell.on_close_app(with!(ui, st, |ui, _s| { ui.global::<Shell>().set_app_open(false); }));
+    shell.on_close_app(with!(ui, st, |ui, s| {
+        // Buttons and back: the app is still full screen, take its picture now
+        // (the swipe took it when the finger went down)
+        if ui.global::<Shell>().get_close_drag() <= 0.0 {
+            capture_app(&ui);
+        }
+        ui.global::<Shell>().set_app_open(false);
+        push_recents(&ui, &s);
+    }));
+    shell.on_capture_app({
+        let weak = ui.as_weak();
+        move || {
+            if let Some(ui) = weak.upgrade() {
+                capture_app(&ui);
+            }
+        }
+    });
     shell.on_open_notification(with!(ui, st, |ui, s, id| {
         let Some(n) = s.notifs.iter().find(|n| n.id == id).cloned() else { return };
         s.notifs.retain(|x| x.id != id);
@@ -1634,6 +1698,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             sys::run("waydroid", &["app", "stop", id.as_str()]);
         }
         s.recents.retain(|r| r.id != id.as_str());
+        SHOTS.with(|m| m.borrow_mut().remove(id.as_str()));
         push_recents(&ui, &s);
     }));
     shell.on_close_all(with!(ui, st, |ui, s| {
@@ -1643,6 +1708,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             }
         }
         s.recents.clear();
+        SHOTS.with(|m| m.borrow_mut().clear());
         push_recents(&ui, &s);
         ui.global::<Shell>().set_screen(ScreenId::Home);
     }));

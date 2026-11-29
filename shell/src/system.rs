@@ -564,12 +564,21 @@ pub fn waydroid_installed() -> bool {
     Path::new("/usr/bin/waydroid").exists()
 }
 
+/// The Android container is up. No "waydroid status": that is a Python
+/// program and every call took a whole core for a second (lag spikes every
+/// 30 s). The container shows up as an lxc process or cgroup instead
 pub fn waydroid_running() -> bool {
-    Command::new("waydroid")
-        .arg("status")
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).contains("RUNNING"))
-        .unwrap_or(false)
+    if Path::new("/sys/fs/cgroup/lxc.payload.waydroid").exists() || Path::new("/sys/fs/cgroup/lxc/waydroid").exists() {
+        return true;
+    }
+    fs::read_dir("/proc").map(|rd| rd.flatten().any(|e| {
+        let n = e.file_name();
+        n.to_string_lossy().bytes().all(|b| b.is_ascii_digit())
+            && fs::read(e.path().join("cmdline")).map(|c| {
+                let c = String::from_utf8_lossy(&c);
+                c.contains("lxc-start") && c.contains("waydroid")
+            }).unwrap_or(false)
+    })).unwrap_or(false)
 }
 
 /// App Android installate: Waydroid crea un .desktop per ognuna.
