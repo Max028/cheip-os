@@ -101,6 +101,20 @@ start_pre() {
 		touch /run/cheip-gpu-started
 		( sleep 15; /usr/libexec/cheip/cheip-gpu ) >/dev/null 2>&1 &
 	fi
+	# Compressed swap in RAM (zram): with 1 GB a big web page or app could
+	# otherwise freeze the whole phone. Once per boot
+	if [ ! -e /run/cheip-zram ]; then
+		touch /run/cheip-zram
+		( modprobe zram num_devices=1
+		  if [ -e /sys/block/zram0 ] && ! grep -q zram0 /proc/swaps; then
+			echo zstd > /sys/block/zram0/comp_algorithm 2>/dev/null || echo lzo > /sys/block/zram0/comp_algorithm
+			echo 512M > /sys/block/zram0/disksize
+			mkswap /dev/zram0 && swapon -p 100 /dev/zram0
+			echo 100 > /proc/sys/vm/swappiness
+			echo "zram: $(cat /sys/block/zram0/comp_algorithm)"
+		  fi
+		  grep zram /proc/swaps ) > /var/log/cheip-zram.txt 2>&1
+	fi
 	# Log page for the PC over the USB network: http://172.16.42.1
 	# Plain files only (no CGI): a report rebuilt every 20 s in the background,
 	# so a slow command can never leave the browser waiting

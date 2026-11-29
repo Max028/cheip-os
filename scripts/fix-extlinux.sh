@@ -9,6 +9,10 @@ TMP=$(mktemp -d)
 dd if="$IMG" of="$TMP/boot" bs=512 skip="$START" count="$SIZE" status=none
 debugfs -R "cat /extlinux/extlinux.conf" "$TMP/boot" 2>/dev/null > "$TMP/ext.conf"
 sed -i -e "s|^\(\s*\)fdtdir .*|\1fdt /$DTB|" -e "s|append quiet |append console=tty0 clk_ignore_unused pd_ignore_unused cma=128M |" "$TMP/ext.conf"
+# Memory: the GPU only needs a few screen buffers and textures. 192 MB of
+# VRAM out of 1 GB starves the system (freezes when a big page loads): 96 MB,
+# taken from a 128 MB CMA area (one cma= value only)
+sed -i -e "s| cma=256m||g" -e "s|msm.vram=192m|msm.vram=96m|g" "$TMP/ext.conf"
 grep -q "fdt /$DTB" "$TMP/ext.conf"
 debugfs -w -R "rm /extlinux/extlinux.conf" "$TMP/boot" >/dev/null 2>&1
 debugfs -w -R "write $TMP/ext.conf /extlinux/extlinux.conf" "$TMP/boot" >/dev/null 2>&1

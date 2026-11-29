@@ -88,6 +88,8 @@ export global Sys {
     in property <bool> wifi-on: true;
     // Associated to a network (the status bar icon shows only then)
     in property <bool> wifi-connected: false;
+    // Signal bars 1..4 of the connected network
+    in property <int> wifi-level: 4;
     in property <bool> data-on: false;
     in property <bool> bt-on: false;
     in property <[NotifItem]> notifications;

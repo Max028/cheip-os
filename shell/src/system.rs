@@ -408,6 +408,32 @@ pub fn wifi_connected() -> bool {
     })
 }
 
+/// Signal bars 1..4 of the connected Wi-Fi network: the kernel's
+/// /proc/net/wireless level (dBm), else NetworkManager's 0..100 signal
+pub fn wifi_level() -> i32 {
+    if let Ok(t) = std::fs::read_to_string("/proc/net/wireless") {
+        for l in t.lines().skip(2) {
+            let f: Vec<&str> = l.split_whitespace().collect();
+            if f.len() > 3 && f[0].starts_with("wlan") {
+                if let Ok(dbm) = f[3].trim_end_matches('.').parse::<f32>() {
+                    if dbm < 0.0 && dbm > -110.0 {
+                        return if dbm >= -55.0 { 4 } else if dbm >= -65.0 { 3 } else if dbm >= -75.0 { 2 } else { 1 };
+                    }
+                }
+            }
+        }
+    }
+    let out = Command::new("nmcli").args(["-t", "-f", "IN-USE,SIGNAL", "device", "wifi", "list", "--rescan", "no"]).output();
+    if let Ok(o) = out {
+        for l in String::from_utf8_lossy(&o.stdout).lines() {
+            if let Some(v) = l.strip_prefix("*:").and_then(|v| v.trim().parse::<i32>().ok()) {
+                return if v >= 75 { 4 } else if v >= 50 { 3 } else if v >= 25 { 2 } else { 1 };
+            }
+        }
+    }
+    3
+}
+
 pub fn has_wifi() -> bool {
     class_dirs("net").iter().any(|d| d.join("wireless").exists() || d.join("phy80211").exists())
 }

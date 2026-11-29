@@ -584,6 +584,8 @@ pub fn push_clock(ui: &AppWindow, now: NaiveDateTime) {
 pub struct Hw {
     pub battery: Option<(i32, bool)>,
     pub has_wifi: bool,
+    pub wifi_connected: bool,
+    pub wifi_level: i32,
     pub has_cell: bool,
     pub diag: String,
     pub mem: (i32, i32),
@@ -654,6 +656,8 @@ fn read_hw(last_ticks: &mut Option<u64>, secs: f32, waydroid_tick: bool, prev: &
     Hw {
         battery: smooth_battery(sys::battery()),
         has_wifi: sys::has_wifi(),
+        wifi_connected: sys::wifi_connected(),
+        wifi_level: if sys::wifi_connected() { sys::wifi_level() } else { 0 },
         has_cell: sys::has_cell(),
         diag: sys::diag_line(cpu),
         mem: (used, total),
@@ -874,7 +878,8 @@ fn push_hw(ui: &AppWindow) {
         None => s.set_has_battery(false),
     }
     s.set_has_wifi(hw.has_wifi);
-    s.set_wifi_connected(hw.has_wifi && sys::wifi_connected());
+    s.set_wifi_connected(hw.has_wifi && hw.wifi_connected);
+    s.set_wifi_level(hw.wifi_level);
     s.set_disk_used(hw.disk.0.into());
     s.set_disk_frac(hw.disk.1);
     match &hw.weather {

@@ -24,8 +24,9 @@ pub struct Page {
     pub blocks: Vec<Block>,
 }
 
-const MAX_BYTES: u64 = 3 * 1024 * 1024;
-const MAX_BLOCKS: usize = 500;
+// 1 MB of HTML is plenty for reading mode and keeps the parse small on 1 GB
+const MAX_BYTES: u64 = 1024 * 1024;
+const MAX_BLOCKS: usize = 300;
 
 /// Testo digitato nella barra: indirizzo o ricerca
 pub fn resolve_input(input: &str) -> String {
