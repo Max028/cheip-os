@@ -178,6 +178,25 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
                 }
             }
         }
+        // Depth and stencil are scratch: tell the tiler not to write them back
+        // to memory at the end of the frame (only colour is shown)
+        {
+            thread_local! { static DISCARD: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) }; }
+            let f = DISCARD.with(|c| {
+                if c.get().is_none() {
+                    let mut p = gles_sym(c"glDiscardFramebufferEXT");
+                    if p == 0 { p = d.get_proc_address(c"glDiscardFramebufferEXT") as usize; }
+                    c.set(Some(p));
+                }
+                c.get().unwrap_or(0)
+            });
+            if f != 0 {
+                let discard: extern "C" fn(u32, i32, *const u32) = unsafe { std::mem::transmute(f) };
+                // GL_DEPTH_EXT, GL_STENCIL_EXT on the default framebuffer
+                let att = [0x1801u32, 0x1802u32];
+                discard(0x8D40, 2, att.as_ptr());
+            }
+        }
         let mut fenced = false;
         if let (Some(e), false) = (self.gbm_display.egl_sync.get(), create == 0) {
             type Create = unsafe extern "C" fn(*const std::ffi::c_void, u32, *const i32) -> *const std::ffi::c_void;
@@ -220,6 +239,55 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
 
     fn get_proc_address(&self, name: &std::ffi::CStr) -> *const std::ffi::c_void {
         self.glutin_context.display().get_proc_address(name)
+    }
+}
+
+/// GL entry points from libGLESv2, looked up once (the context is current on
+/// this thread from the first frame on; before that Mesa's no-op stubs answer)
+fn gles_sym(name: &std::ffi::CStr) -> usize {
+    use std::sync::OnceLock;
+    static LIB: OnceLock<usize> = OnceLock::new();
+    let lib = *LIB.get_or_init(|| unsafe {
+        nix::libc::dlopen(c"libGLESv2.so.2".as_ptr(), nix::libc::RTLD_NOW | nix::libc::RTLD_GLOBAL) as usize
+    });
+    if lib == 0 {
+        return 0;
+    }
+    unsafe { nix::libc::dlsym(lib as *mut _, name.as_ptr()) as usize }
+}
+
+struct ClearFns { disable: usize, mask_c: usize, mask_d: usize, mask_s: usize, cc: usize, cd: usize, cs: usize, clear: usize, bind: usize }
+
+fn gl_full_clear() {
+    thread_local! { static F: std::cell::Cell<Option<&'static ClearFns>> = const { std::cell::Cell::new(None) }; }
+    let f = F.with(|c| {
+        if c.get().is_none() {
+            let v = ClearFns {
+                disable: gles_sym(c"glDisable"), mask_c: gles_sym(c"glColorMask"), mask_d: gles_sym(c"glDepthMask"),
+                mask_s: gles_sym(c"glStencilMask"), cc: gles_sym(c"glClearColor"), cd: gles_sym(c"glClearDepthf"),
+                cs: gles_sym(c"glClearStencil"), clear: gles_sym(c"glClear"), bind: gles_sym(c"glBindFramebuffer"),
+            };
+            c.set(Some(Box::leak(Box::new(v))));
+        }
+        c.get().unwrap()
+    });
+    if f.clear == 0 || f.disable == 0 || f.bind == 0 {
+        return;
+    }
+    unsafe {
+        let disable: extern "C" fn(u32) = std::mem::transmute(f.disable);
+        let bind: extern "C" fn(u32, u32) = std::mem::transmute(f.bind);
+        let clear: extern "C" fn(u32) = std::mem::transmute(f.clear);
+        bind(0x8D40, 0); // GL_FRAMEBUFFER, the window surface
+        disable(0x0C11); // GL_SCISSOR_TEST
+        if f.mask_c != 0 { let m: extern "C" fn(u8, u8, u8, u8) = std::mem::transmute(f.mask_c); m(1, 1, 1, 1); }
+        if f.mask_d != 0 { let m: extern "C" fn(u8) = std::mem::transmute(f.mask_d); m(1); }
+        if f.mask_s != 0 { let m: extern "C" fn(u32) = std::mem::transmute(f.mask_s); m(0xff); }
+        if f.cc != 0 { let m: extern "C" fn(f32, f32, f32, f32) = std::mem::transmute(f.cc); m(0.0, 0.0, 0.0, 1.0); }
+        if f.cd != 0 { let m: extern "C" fn(f32) = std::mem::transmute(f.cd); m(1.0); }
+        if f.cs != 0 { let m: extern "C" fn(i32) = std::mem::transmute(f.cs); m(0); }
+        // COLOR | DEPTH | STENCIL
+        clear(0x4000 | 0x0100 | 0x0400);
     }
 }
 
@@ -285,6 +353,11 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for FemtoVGMdpRendererAd
         let t0 = std::time::Instant::now();
         let c0 = thread_cpu_ms();
         SWAP_MS.with(|s| s.set(0.0));
+        // Whole-target clear of colour, depth and stencil before Slint draws.
+        // femtovg only clears with the scissor on and never touches depth, so
+        // on Adreno (a tiler) every frame began by reloading the old frame
+        // into tile memory: GALLIUM_HUD showed one "restore" per batch
+        gl_full_clear();
         let outcome = self.renderer.render_transformed(
             rotation.degrees(),
             rotation.translation_after_rotation(self.size),
