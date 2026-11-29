@@ -16,10 +16,13 @@ partdev() {
 	done
 }
 
+# 0.4.57 copied Windows' qcwlan8626cfg.dat (10458 bytes) as the NV: the chip
+# refuses it (hal_load_nv err=5). The real one is DPP/QCOM/WLAN_CLPC.PROVISION
+[ -s "$NV" ] && [ "$(stat -c %s "$NV")" = 10458 ] && rm -f "$NV" && echo "removed the wrong NV file"
 if [ ! -s "$FW/wcnss.mbn" ] || [ ! -s "$NV" ]; then
 	modprobe ntfs3 2>/dev/null
 	modprobe vfat 2>/dev/null
-	mkdir -p /mnt/wp "$FW" "$(dirname "$NV")"
+	mkdir -p /mnt/wp "$FW" "$(dirname "$NV")" /var/lib/cheip
 	: > /tmp/cheip-fw.txt
 	# The Windows Phone partitions that can hold subsystem firmware
 	for part in MainOS PLAT EFIESP DPP; do
@@ -36,11 +39,17 @@ if [ ! -s "$FW/wcnss.mbn" ] || [ ! -s "$NV" ]; then
 		nv=$(grep -iE 'wlan[^/]*nv[^/]*\.bin$' /tmp/cheip-fw.txt | head -n 1)
 		# Windows keeps the same WLAN NV data (calibration and settings) as
 		# qcwlan8626cfg.dat next to the firmware
-		[ -n "$nv" ] || nv=$(grep -iE 'qcwlan[^/]*cfg[^/]*\.dat$' /tmp/cheip-fw.txt | head -n 1)
+		# Nokia keeps the WLAN NV (calibration, 29816 bytes like the Android
+		# WCNSS_qcom_wlan_nv.bin) in DPP as WLAN_CLPC.PROVISION
+		[ -n "$nv" ] || nv=$(find /mnt/wp -iname 'WLAN_CLPC.PROVISION' 2>/dev/null | head -n 1)
 		[ -n "$nv" ] && echo "NV candidate $nv: $(stat -c %s "$nv") bytes, head $(od -A n -t x1 -N 16 "$nv" | tr -s ' ')"
-		for p in $(find /mnt/wp -iname 'WLAN*.PROVISION' 2>/dev/null); do echo "provision $p: $(stat -c %s "$p") bytes"; done
+		for p in $(find /mnt/wp -iname 'WLAN*.PROVISION' 2>/dev/null); do
+			echo "provision $p: $(stat -c %s "$p") bytes, head $(od -A n -t x1 -N 16 "$p" | tr -s ' ')"
+			# WLAN.PROVISION (27 bytes) should hold the phone's own Wi-Fi MAC
+			case "$p" in *WLAN.PROVISION|*wlan.provision) cp "$p" /var/lib/cheip/wlan-mac.provision 2>/dev/null ;; esac
+		done
 		[ -n "$mbn" ] && [ ! -s "$FW/wcnss.mbn" ] && cp "$mbn" "$FW/wcnss.mbn" && echo "copied $mbn"
-		[ -n "$nv" ] && [ ! -s "$NV" ] && cp "$nv" "$NV" && echo "copied $nv"
+		[ -n "$nv" ] && [ ! -s "$NV" ] && cp "$nv" "$NV" && echo "copied $nv" && touch /tmp/cheip-nv-new
 		umount /mnt/wp
 	done
 	echo "candidates found: $(wc -l < /tmp/cheip-fw.txt)"
@@ -52,6 +61,10 @@ for r in /sys/class/remoteproc/remoteproc*; do
 	[ -e "$r/name" ] || continue
 	echo "remoteproc $(cat "$r/name"): $(cat "$r/state")"
 	if grep -q pronto "$r/name" 2>/dev/null || grep -qi wcnss "$r/firmware" 2>/dev/null; then
+		# Started before the new NV file was there: restart so it loads it
+		if [ -e /tmp/cheip-nv-new ] && [ "$(cat "$r/state")" = running ]; then
+			echo stop > "$r/state"; sleep 1; echo "restarting the Wi-Fi core with the new NV"
+		fi
 		[ "$(cat "$r/state")" = offline ] && echo start > "$r/state"
 	fi
 done

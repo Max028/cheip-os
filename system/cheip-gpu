@@ -26,6 +26,9 @@ else
 	rm -f "$DIR/dsi-trying"; sync
 fi
 chmod 644 /var/log/cheip-dsi.txt
+# A freeze during the screen test leaves both markers: the driver itself was
+# fine, so only that test is skipped next time
+[ -e "$DIR/flip-trying" ] && rm -f "$MARK"
 if [ -e "$MARK" ]; then
 	echo "skipped: the last attempt to start the GPU never finished" > "$LOG"
 	echo "to retry: rm $MARK and reboot" >> "$LOG"
@@ -52,6 +55,16 @@ touch "$MARK"; sync
 	if [ -e /dev/dri/renderD128 ]; then
 		echo "EGL test (surfaceless):"
 		EGL_PLATFORM=surfaceless timeout 20 eglinfo -B 2>&1 | grep -iE "vendor|renderer|version|error|fail|EGL API" | head -n 12 | cut -c1-110
+		# GPU straight to the screen: red, green, blue, a moving bar, then
+		# back to normal. Skipped for good if a previous try froze the phone
+		if [ -e "$DIR/flip-trying" ]; then
+			echo "GPU to screen test skipped: the last one never finished"
+		else
+			touch "$DIR/flip-trying"; sync
+			echo "GPU to screen test:"
+			timeout 20 /usr/libexec/cheip/cheip-gpuflip 2>&1 | grep -v XDG_RUNTIME | head -n 12
+			rm -f "$DIR/flip-trying"; sync
+		fi
 	else
 		echo "no render node: the GPU did not start"
 	fi
