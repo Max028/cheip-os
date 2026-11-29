@@ -252,14 +252,32 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for FemtoVGMdpRendererAd
         &self,
         rotation: RenderingRotation,
     ) -> Result<DrawOutcome, PlatformError> {
+        let t0 = std::time::Instant::now();
         let outcome = self.renderer.render_transformed(
             rotation.degrees(),
             rotation.translation_after_rotation(self.size),
             self.size,
         )?;
+        let t1 = std::time::Instant::now();
         if matches!(outcome, DrawOutcome::Success) {
             self.gbm_display.present()?;
         }
+        // Frame cost on the UI thread, every 120 frames: render (CPU side of
+        // femtovg + GL submit) and present (fence + queue to the flip thread)
+        thread_local! { static ACC: std::cell::Cell<(u32, f64, f64, f64)> = const { std::cell::Cell::new((0, 0.0, 0.0, 0.0)) }; }
+        let r = (t1 - t0).as_secs_f64() * 1000.0;
+        let p = t1.elapsed().as_secs_f64() * 1000.0;
+        ACC.with(|a| {
+            let (n, sr, sp, mx) = a.get();
+            let (n, sr, sp, mx) = (n + 1, sr + r, sp + p, mx.max(r + p));
+            if n >= 120 {
+                let line = format!("frames: render {:.1} ms, present {:.1} ms, worst {:.1} ms\n", sr / n as f64, sp / n as f64, mx);
+                let _ = std::fs::write("/run/cheip-frames.txt", &line);
+                a.set((0, 0.0, 0.0, 0.0));
+            } else {
+                a.set((n, sr, sp, mx));
+            }
+        });
         Ok(outcome)
     }
     fn size(&self) -> i_slint_core::api::PhysicalSize {
