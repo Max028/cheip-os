@@ -128,6 +128,14 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
     }
 
     fn swap_buffers(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        // The display pipe reads the buffer as soon as it is flipped in: the
+        // GPU must have finished drawing it, or half-drawn frames show up
+        // (flicker, animations seen twice)
+        let finish = self.glutin_context.display().get_proc_address(c"glFinish");
+        if !finish.is_null() {
+            let finish: extern "C" fn() = unsafe { std::mem::transmute(finish) };
+            finish();
+        }
         self.glutin_surface.swap_buffers(&self.glutin_context).map_err(
             |glutin_error| -> PlatformError {
                 format!("FemtoVG: Error swapping buffers: {glutin_error}").into()
