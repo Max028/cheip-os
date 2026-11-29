@@ -45,7 +45,126 @@ pub fn battery() -> Option<(i32, bool)> {
     // resting voltage: about 1 A through ~0.1 ohm (Nokia RBAT at 23 C)
     let ocv = if charging { mv - 90 } else { mv };
     let target = soc_from_ocv(ocv);
+    // Real fuel gauge when the PMIC current sensor answers: count the charge
+    // going in and out, anchored to Nokia's voltage table when it is reliable
+    if let Some(pct) = gauge_update(mv, target, plugged, charging) {
+        return Some((pct, plugged));
+    }
     Some((smooth_soc(target, charging, plugged), plugged))
+}
+
+/// BV-T5A nominal capacity (Lumia 735)
+const BATTERY_MAH: f64 = 2220.0;
+
+struct Gauge {
+    mah: f64,
+    last: web_time::Instant,
+    saved: web_time::Instant,
+    quiet_since: Option<web_time::Instant>,
+    /// IADC channel that measures the battery (0 internal, 1 external sense)
+    channel: Option<u8>,
+    /// +1 if a positive reading means discharge, -1 if charge, 0 not known yet
+    sign: f64,
+    last_ma: f64,
+}
+
+static GAUGE: std::sync::Mutex<Option<Gauge>> = std::sync::Mutex::new(None);
+
+fn gauge_file() -> Option<PathBuf> {
+    let home = std::env::var_os("HOME")?;
+    Some(PathBuf::from(home).join(".local/state/cheip-gauge"))
+}
+
+/// Battery current from the PMIC IADC, in mA, for one channel
+fn iadc_ma(ch: u8) -> Option<f64> {
+    for d in fs::read_dir("/sys/bus/iio/devices").ok()?.flatten() {
+        if read_trim(d.path().join("name")).map(|n| n.contains("iadc") || n.contains("adc@3600")).unwrap_or(false) {
+            let ua: f64 = read_trim(d.path().join(format!("in_current{ch}_raw")))?.parse().ok()?;
+            return Some(ua / 1000.0);
+        }
+    }
+    None
+}
+
+/// Last measured battery current in mA (positive = draining), for the Log
+pub fn battery_current_ma() -> Option<f64> {
+    let g = GAUGE.lock().ok()?;
+    g.as_ref().filter(|g| g.sign != 0.0).map(|g| g.last_ma)
+}
+
+fn gauge_update(mv: i32, ocv_pct: i32, plugged: bool, charging: bool) -> Option<i32> {
+    let mut lock = GAUGE.lock().unwrap_or_else(|e| e.into_inner());
+    let now = web_time::Instant::now();
+    if lock.is_none() {
+        // Resume from the saved state if it still agrees with the voltage,
+        // otherwise start from the voltage table
+        let ocv_mah = ocv_pct as f64 / 100.0 * BATTERY_MAH;
+        let saved: Option<(f64, u8, f64)> = gauge_file().and_then(|f| fs::read_to_string(f).ok()).and_then(|t| {
+            let v: Vec<&str> = t.split_whitespace().collect();
+            Some((v.first()?.parse().ok()?, v.get(1)?.parse().ok()?, v.get(2)?.parse().ok()?))
+        });
+        let (mah, channel, sign) = match saved {
+            Some((m, c, sg)) if (m - ocv_mah).abs() < BATTERY_MAH * 0.15 => (m, Some(c), sg),
+            Some((_, c, sg)) => (ocv_mah, Some(c), sg),
+            None => (ocv_mah, None, 0.0),
+        };
+        *lock = Some(Gauge { mah, last: now, saved: now, quiet_since: None, channel, sign, last_ma: 0.0 });
+    }
+    let g = lock.as_mut()?;
+    // Pick the sense channel: on battery alone the phone draws 30 mA..3 A
+    let channel = match g.channel {
+        Some(c) => c,
+        None => {
+            if plugged {
+                return None;
+            }
+            let c = [1u8, 0].into_iter().find(|&c| iadc_ma(c).map(|i| (30.0..3000.0).contains(&i.abs())).unwrap_or(false))?;
+            g.channel = Some(c);
+            c
+        }
+    };
+    let i = iadc_ma(channel)?;
+    if g.sign == 0.0 {
+        // Unplugged, the battery can only discharge: that tells the sign
+        if plugged || i.abs() < 30.0 {
+            return None;
+        }
+        g.sign = if i > 0.0 { 1.0 } else { -1.0 };
+    }
+    let drain = g.sign * i;
+    g.last_ma = drain;
+    let dt_h = now.duration_since(g.last).as_secs_f64() / 3600.0;
+    g.last = now;
+    if dt_h < 0.1 {
+        g.mah -= drain * dt_h;
+    }
+    // Long rest on battery: the voltage is the resting voltage, pull toward it
+    if !plugged && drain.abs() < 40.0 {
+        let since = *g.quiet_since.get_or_insert(now);
+        if now.duration_since(since).as_secs() > 15 * 60 {
+            g.mah = 0.7 * g.mah + 0.3 * (ocv_pct as f64 / 100.0 * BATTERY_MAH);
+            g.quiet_since = Some(now);
+        }
+    } else {
+        g.quiet_since = None;
+    }
+    // Charger finished (stops at 4.30 V with the current down): full
+    if plugged && !charging && mv >= 4250 && drain.abs() < 60.0 {
+        g.mah = BATTERY_MAH;
+    }
+    // Nearly empty under load: never show more than the voltage allows
+    if !plugged && mv < 3500 {
+        g.mah = g.mah.min(0.03 * BATTERY_MAH);
+    }
+    g.mah = g.mah.clamp(0.0, BATTERY_MAH);
+    if now.duration_since(g.saved).as_secs() > 60 {
+        g.saved = now;
+        if let Some(f) = gauge_file() {
+            let _ = fs::create_dir_all(f.parent().unwrap());
+            let _ = fs::write(f, format!("{:.1} {} {}\n", g.mah, channel, g.sign));
+        }
+    }
+    Some((g.mah / BATTERY_MAH * 100.0).round() as i32)
 }
 
 /// Is a charger cable connected? Cheap sysfs read, for the fast cable watcher

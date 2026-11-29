@@ -474,6 +474,14 @@ fn log_lines() -> Vec<LogSection> {
             battery.push("battery voltage: first reading in a minute".into());
         }
     }
+    match sys::battery_current_ma() {
+        Some(ma) => battery.push(format!(
+            "battery current {:.0} mA ({}), level from the charge counter",
+            ma.abs(),
+            if ma > 5.0 { "draining" } else if ma < -5.0 { "charging" } else { "idle" }
+        )),
+        None => battery.push("charge counter: waiting for a reading on battery (unplug once)".into()),
+    }
     tail("/var/log/cheip-charger.txt", 8, &mut battery);
     tail("/var/log/cheip-usb.txt", 12, &mut usb);
     tail("/var/log/cheip-firmware.txt", 14, &mut wifi);
