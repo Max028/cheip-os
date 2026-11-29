@@ -289,6 +289,115 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
   .step { grid-template-columns: 1fr; padding: 24px; }
   .art { display: none; }
 }
+
+@media (max-width: 700px) {
+  body { font-size: 15px; line-height: 1.5; }
+  .wrap { padding: 0 16px; }
+  section.wrap { padding-top: 48px; padding-bottom: 8px; }
+  h2 { font-size: 30px; letter-spacing: -.6px; margin-bottom: 8px; }
+  .kicker { font-size: 11px; margin-bottom: 6px; }
+  .lead { font-size: 15px; margin-bottom: 20px; }
+  header .wrap { height: 56px; }
+  .brand { font-size: 18px; }
+  header nav a.cta { padding: 7px 14px; font-size: 14px; }
+  header nav a[href="#shop"] { display: inline-block; font-size: 14px; padding: 7px 10px; }
+
+  .hero { padding: 22px 16px 0; gap: 0; }
+  .pill { margin-bottom: 14px; font-size: 12px; }
+  .hero h1 { font-size: 46px; letter-spacing: -1.6px; }
+  .hero p { font-size: 15px; margin: 12px 0 18px; }
+  .btns { gap: 8px; }
+  .btn { height: 48px; padding: 0 20px; font-size: 15px; }
+  .hero .btns .btn { flex: 1; justify-content: center; padding: 0 10px; font-size: 14px; }
+  .hero .btns .btn svg { display: none; }
+  .stats { gap: 0; margin-top: 18px; justify-content: space-between; }
+  .stats b { font-size: 20px; } .stats span { font-size: 11px; }
+  .stage { height: 330px; margin-top: 6px; }
+  .stage .l1, .stage .l2 { width: 118px; top: 70px; }
+  .stage .l3 { width: 158px; margin-left: -79px; top: 18px; }
+  .glow { width: 260px; height: 260px; margin: -130px 0 0 -130px; }
+
+  .shop { grid-template-columns: 128px 1fr; gap: 16px; padding: 18px; border-radius: 28px; align-items: start; }
+  .product { height: 250px; grid-row: 1 / 3; }
+  .shop h3.round, .price { grid-column: 2; }
+  .product .lumia { width: 118px; left: 0; margin-left: 0; top: 4px; transform: rotate(-4deg); }
+  .sd { width: 54px; right: -4px; bottom: 8px; border-radius: 4px 12px 4px 4px; }
+  .sd b { font-size: 18px; } .sd span { font-size: 6px; letter-spacing: 1px; }
+  .sd::before { top: 4px; left: 6px; right: 14px; height: 12px; background: repeating-linear-gradient(90deg, #d4b45c 0 3px, transparent 3px 5px); }
+  .shop h3.round { font-size: 20px !important; }
+  .price { margin: 6px 0 0; gap: 6px; flex-direction: column; }
+  .price b { font-size: 42px; letter-spacing: -1.5px; }
+  .price span { font-size: 12px; }
+  .incl { grid-column: 1 / -1; margin: 0; gap: 6px; font-size: 14px; }
+  .incl li::before { width: 18px; height: 18px; border-radius: 6px; background-size: 14px; }
+  .shop > div:last-child { display: contents; }
+  .shop > div:last-child > .btns { grid-column: 1 / -1; }
+  .shop > div:last-child > .btns .btn { flex: 1; justify-content: center; }
+  .fine { grid-column: 1 / -1; margin-top: 0; font-size: 12px; }
+
+  .marquee { padding: 30px 0 0; }
+  .marquee .row { gap: 12px; animation-duration: 45s; }
+  .marquee .lumia { width: 104px; padding: 3px; }
+
+  .custom { grid-template-columns: 132px 1fr; gap: 16px; align-items: start; }
+  .custom .lumia { width: 132px; padding: 3px; }
+  .picker h3 { font-size: 15px; margin: 0 0 6px; }
+  .picker p { display: none; }
+  .walls { gap: 5px; margin-bottom: 16px; flex-wrap: nowrap; }
+  .walls button { width: 36px; border-radius: 12px; border-width: 2px; }
+  .walls button.on { border-radius: 16px; }
+  .segs { padding: 3px; border-radius: 18px; gap: 2px; display: flex; margin: 0 0 6px !important; }
+  .segs { flex-wrap: nowrap; }
+  .segs button { padding: 7px 3px; font-size: 11.5px; border-radius: 14px; flex: 1; }
+  .wname { margin-top: 6px; font-size: 12px; }
+
+  .bento { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile, .tile:has(.shot) { min-height: 250px; padding: 16px; border-radius: 24px; }
+  .tile p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile h3 { font-size: 16px; margin-bottom: 4px; letter-spacing: 0; }
+  .tile p, .tile:has(.shot) p { font-size: 12.5px; line-height: 1.4; max-width: 100%; }
+  .tile .tag { font-size: 10px; padding: 2px 8px; margin-bottom: 8px; }
+  .tile .shot, .tile.t-sm .shot { width: 90px; padding: 3px; right: 50%; margin-right: -45px; bottom: -104px; }
+  .tile:hover .shot, .tile.t-sm:hover .shot { transform: none; }
+  .bars { height: 46px; gap: 4px; }
+
+  .status { gap: 10px; }
+  .scol { padding: 16px 18px; border-radius: 22px; }
+  .scol h3 { font-size: 16px; margin-bottom: 6px; }
+  .scol li { padding: 6px 0; font-size: 13.5px; }
+  .updated { font-size: 12px; }
+
+  .devices { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+  .dev { padding: 14px; border-radius: 20px; }
+  .dev .shape { width: 30px; height: 30px; margin-bottom: 6px; }
+  .dev h3 { font-size: 14px; } .dev .code { font-size: 11px; }
+  .chip { margin-top: 6px; font-size: 10px; padding: 2px 8px; }
+  .installer { padding: 10px; border-radius: 24px; }
+  .phone-status { top: 62px; padding: 12px 14px; gap: 12px; border-radius: 18px; }
+  .phone-status .t { font-size: 15px; } .phone-status .h { font-size: 12.5px; }
+  .roadmap { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; margin: 0 -10px 8px; padding: 0 10px; }
+  .roadmap li { flex: none; }
+  .roadmap a { flex-direction: row; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 18px; }
+  .roadmap b { width: 24px; height: 24px; font-size: 12px; }
+  .roadmap span { font-size: 13px; } .roadmap em { display: none; }
+  .roadmap-note { font-size: 13px; margin-bottom: 10px; }
+  .step { grid-template-columns: 36px 1fr; gap: 12px; padding: 16px 14px; }
+  .step:first-child { border-radius: 22px 22px 8px 8px; } .step:last-child { border-radius: 8px 8px 22px 22px; }
+  .num { width: 34px; height: 34px; font-size: 15px; }
+  .step.done .num { border-radius: 11px; }
+  .step h3 { font-size: 17px; margin: 4px 0 6px; }
+  .step p, .step li { font-size: 14px; }
+  .step ul, .step ol { padding-left: 18px; margin: 6px 0 10px; }
+  .step .note { font-size: 12.5px; }
+  .need > div { padding: 10px 12px; border-radius: 14px; gap: 10px; }
+  .need > div > b { width: 24px; height: 24px; border-radius: 8px; font-size: 13px; }
+  .need strong { font-size: 14px; } .need span { font-size: 12.5px; }
+  .usb { padding: 12px; border-radius: 16px; }
+  .btn.small { height: 40px; padding: 0 14px; font-size: 13px; }
+  .check { margin-top: 10px; font-size: 14px; }
+  .warn { font-size: 13px; padding: 10px 14px; }
+  footer { padding: 30px 0 40px; font-size: 12.5px; }
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
@@ -304,10 +413,10 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
     <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset=".5" stop-color="#ffb35c"/><stop offset="1" stop-color="#5fe0c8"/></linearGradient></defs><use href="#cookie" fill="url(#lg)"/></svg>
     <span class="brand round">Cheip OS</span>
     <nav>
+      <a href="#shop">Shop</a>
       <a href="#look">Design</a>
       <a href="#features">Features</a>
       <a href="#status">Status</a>
-      <a href="#shop">Shop</a>
       <a href="demo/" target="_blank" rel="noopener">Live demo</a>
       <a href="#install" class="cta">Install</a>
     </nav>
@@ -339,6 +448,34 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
       <div class="lumia grey l3"><div class="glass"><div class="screen" id="hero-screen"><img src="img/lock.webp" alt="Cheip OS lock screen"></div></div></div>
     </div>
   </div>
+
+  <section id="shop" class="wrap" style="padding-top:20px">
+    <span class="kicker">Shop</span>
+    <h2 class="round">Get one <em>ready to go.</em></h2>
+    <p class="lead">Don't want to unlock and flash it yourself? Get a Lumia 735 with Cheip OS already installed.</p>
+    <div class="shop reveal">
+      <div class="product">
+        <div class="lumia grey"><div class="glass"><div class="screen"><img src="img/wp4.webp" alt="Grey Lumia 735 with Cheip OS"></div></div></div>
+        <div class="sd"><b>32</b><span>GB microSD</span></div>
+      </div>
+      <div>
+        <h3 class="round" style="font-size:34px;font-weight:700;letter-spacing:-.6px">Lumia 735 · Cheip Edition</h3>
+        <div class="price"><b>€79</b><span>shipping included, worldwide</span></div>
+        <ul class="incl">
+          <li><span><b>Lumia 735, dark grey</b>, like new</span></li>
+          <li><span><b>32 GB microSD</b> with Cheip OS installed and ready</span></li>
+          <li><span><b>Bootloader unlocked</b>, boot menu set up</span></li>
+          <li><span><b>Windows Phone</b> still on board</span></li>
+          <li><span><b>Free updates</b> from this page</span></li>
+        </ul>
+        <div class="btns">
+          <a class="btn grad" href="mailto:cheipstudio@gmail.com?subject=Lumia%20735%20Cheip%20Edition&body=Hi%2C%20I%27d%20like%20to%20buy%20a%20Lumia%20735%20Cheip%20Edition.%0A%0AName%3A%0AShipping%20address%3A%0ACountry%3A">Order by email</a>
+          <a class="btn tonal" href="#status">What works today</a>
+        </div>
+        <p class="fine">Cheip OS is experimental: Wi-Fi, sound, calls and camera don't work yet in Cheip OS (see the status above). Windows Phone on the same phone still works as before. Limited units. We reply with payment and shipping details.</p>
+      </div>
+    </div>
+  </section>
 
   <div class="marquee" aria-hidden="true"><div class="row" id="marquee"></div></div>
 
@@ -452,33 +589,6 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
     <p class="updated">Updated for Cheip OS 0.4.61, November 29, 2026.</p>
   </section>
 
-  <section id="shop" class="wrap">
-    <span class="kicker">Shop</span>
-    <h2 class="round">Get one <em>ready to go.</em></h2>
-    <p class="lead">Don't want to unlock and flash it yourself? Get a Lumia 735 with Cheip OS already installed.</p>
-    <div class="shop reveal">
-      <div class="product">
-        <div class="lumia grey"><div class="glass"><div class="screen"><img src="img/wp4.webp" alt="Grey Lumia 735 with Cheip OS"></div></div></div>
-        <div class="sd"><b>32</b><span>GB microSD</span></div>
-      </div>
-      <div>
-        <h3 class="round" style="font-size:34px;font-weight:700;letter-spacing:-.6px">Lumia 735 · Cheip Edition</h3>
-        <div class="price"><b>€79</b><span>shipping included, worldwide</span></div>
-        <ul class="incl">
-          <li><span><b>Lumia 735, dark grey</b>, like new</span></li>
-          <li><span><b>32 GB microSD</b> with Cheip OS installed and ready</span></li>
-          <li><span><b>Bootloader unlocked</b>, boot menu set up</span></li>
-          <li><span><b>Windows Phone</b> still on board</span></li>
-          <li><span><b>Free updates</b> from this page</span></li>
-        </ul>
-        <div class="btns">
-          <a class="btn grad" href="mailto:cheipstudio@gmail.com?subject=Lumia%20735%20Cheip%20Edition&body=Hi%2C%20I%27d%20like%20to%20buy%20a%20Lumia%20735%20Cheip%20Edition.%0A%0AName%3A%0AShipping%20address%3A%0ACountry%3A">Order by email</a>
-          <a class="btn tonal" href="#status">What works today</a>
-        </div>
-        <p class="fine">Cheip OS is experimental: Wi-Fi, sound, calls and camera don't work yet in Cheip OS (see the status above). Windows Phone on the same phone still works as before. Limited units. We reply with payment and shipping details.</p>
-      </div>
-    </div>
-  </section>
 
   <section id="install" class="wrap">
     <span class="kicker">Installer</span>
