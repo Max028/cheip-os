@@ -248,6 +248,21 @@ fn main() {
         }
         return;
     }
+    // CHEIP_SWTEST: the app switcher and a password field
+    if std::env::var("CHEIP_SWTEST").is_ok() {
+        shell.invoke_unlock();
+        ctx.advance(900);
+        for a in ["clock", "files", "settings"] {
+            shell.invoke_open_app(a.into(), 100.0, 300.0, 56.0);
+            ctx.advance(600);
+            shell.invoke_close_app();
+            ctx.advance(500);
+        }
+        shell.set_screen(ScreenId::Switcher);
+        ctx.advance(900);
+        ctx.shot("switcher");
+        return;
+    }
     if std::env::var("CHEIP_SITE").is_ok() {
         let sys = ui.global::<cheip_shell::Sys>();
         sys.set_has_wifi(false);

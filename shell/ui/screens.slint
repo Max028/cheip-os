@@ -705,49 +705,61 @@ export component ControlsPanel inherits Rectangle {
 }
 
 // ---------- App recenti: schede orizzontali, su per chiudere ----------
+// One gesture handler for the whole strip: it decides the direction on the
+// first 12 px. Sideways moves the strip, up on a card throws that card away,
+// a tap opens it. (Before, each card had its own touch area inside a
+// Flickable, which took the vertical swipes for itself.)
 component RecentCard inherits Rectangle {
     in property <RecentItem> item;
-    callback open();
-    callback close();
-    property <length> dy: 0px;
-    property <bool> gone: false;
+    in property <float> dist;       // distance from the centre, in cards
+    in property <length> lift;      // finger drag upwards (<= 0)
+    in property <bool> gone;
+    in property <bool> lifting;
+    property <float> f: min(1, abs(root.dist));
     Rectangle {
-        y: root.gone ? -root.height * 1.3 : min(0px, root.dy);
+        y: root.gone ? -root.height * 1.4 : root.lift;
+        animate y { duration: root.lifting ? 0ms : 380ms; easing: Theme.ease; }
         width: root.width; height: root.height;
-        opacity: 1 - min(1, abs(self.y) / (root.height * 0.9));
-        animate y { duration: touch.pressed ? 0ms : 420ms; easing: spring(0.25); }
-        // intestazione: icona e nome
+        opacity: (1 - min(1, abs(self.y) / (root.height * 1.1))) * (1 - root.f * 0.35);
+        transform-scale: 1 - root.f * 0.08;
+        cache-rendering-hint: true;
+        // header: app icon and name, above the card
         HorizontalLayout {
-            y: 0; height: 40px; spacing: 10px; alignment: center;
+            y: 0; height: 44px; spacing: 10px; alignment: center;
             Rectangle {
-                width: 34px; height: 34px; y: 3px; border-radius: 17px; background: Theme.primary-container;
-                Icon { d: root.item.glyph; size: 20px; tint: Theme.on-primary-container; }
+                width: 36px; height: 36px; y: 4px; border-radius: 12px; background: Theme.primary;
+                Icon { d: root.item.glyph; size: 20px; tint: Theme.on-primary; }
             }
-            Text { text: root.item.name; color: Theme.on-surface; font-family: Theme.body; font-weight: 600; font-size: 16px; vertical-alignment: center; }
-            if root.item.android: Badge { y: 13px; }
+            Text { text: root.item.name; color: #ffffff; font-family: Theme.body; font-weight: 700; font-size: 17px; vertical-alignment: center; }
+            if root.item.android: Badge { y: 15px; }
         }
-        // anteprima
+        // card
         Rectangle {
-            y: 50px; height: parent.height - 50px;
-            border-radius: 28px;
-            background: touch.pressed && abs(root.dy) < 6px ? Theme.container-highest : Theme.container-high;
+            y: 56px; height: parent.height - 56px;
+            border-radius: 36px;
+            clip: true;
+            background: Theme.surface;
+            Rectangle { background: @linear-gradient(165deg, Theme.primary-container 0%, Theme.surface 70%); }
             Rectangle {
-                width: 112px; height: 112px; border-radius: 56px; background: Theme.secondary-container;
-                Icon { d: root.item.glyph; size: 56px; tint: Theme.on-secondary-container; }
+                x: parent.width - 150px; y: -40px; width: 230px; height: 230px; border-radius: 115px;
+                background: Theme.primary.with-alpha(0.14);
+            }
+            Rectangle {
+                y: parent.height * 0.30; width: 128px; height: 128px; border-radius: 44px; background: Theme.primary;
+                Icon { d: root.item.glyph; size: 64px; tint: Theme.on-primary; }
             }
             Text {
-                y: parent.height - 48px; width: parent.width;
-                text: root.item.mem > 0 ? root.item.mem + " MB · " + root.item.state : root.item.state;
-                color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px; horizontal-alignment: center;
+                y: parent.height * 0.30 + 148px; width: parent.width;
+                text: root.item.name; color: Theme.on-primary-container;
+                font-family: Theme.display; font-size: 24px; font-weight: 700; horizontal-alignment: center;
             }
-        }
-        touch := TouchArea {
-            moved => { root.dy = self.mouse-y - self.pressed-y; }
-            pointer-event(ev) => {
-                if (ev.kind == PointerEventKind.up) {
-                    if (root.dy < -120px) { root.gone = true; root.close(); }
-                    else if (abs(root.dy) < 6px) { root.open(); }
-                    root.dy = root.gone ? root.dy : 0px;
+            Rectangle {
+                y: parent.height - 58px; height: 34px; width: min(parent.width - 40px, 220px);
+                border-radius: 17px; background: Theme.surface.with-alpha(0.55);
+                Text {
+                    text: root.item.mem > 0 ? root.item.mem + " MB · " + root.item.state : root.item.state;
+                    color: Theme.on-surface-variant; font-family: Theme.body; font-size: 13px;
+                    horizontal-alignment: center; vertical-alignment: center;
                 }
             }
         }
@@ -755,30 +767,118 @@ component RecentCard inherits Rectangle {
 }
 
 export component SwitcherScreen inherits Rectangle {
-    property <length> card-w: root.width * 0.72;
-    property <length> card-h: root.height * 0.66;
-    property <length> step: root.card-w + 16px;
-    Wallpaper { dim: 0.55; }
+    in property <length> bottom-pad: 0px;
+    property <length> card-w: root.width * 0.70;
+    property <length> card-h: root.height - root.bottom-pad - root.cards-y - 56px - 104px;
+    property <length> cards-y: 96px;
+    property <length> step: root.card-w + 18px;
+    property <int> n: Shell.recents.length;
+    property <bool> open: Shell.screen == ScreenId.switcher;
+    // strip position, in cards (0 = first card centred)
+    property <float> pos: 0;
+    property <bool> dragging: false;
+    animate pos { duration: root.dragging ? 0ms : 420ms; easing: Theme.ease; }
+    property <int> axis: 0;          // 0 undecided, 1 sideways, 2 up
+    property <int> hit: -1;          // card under the finger
+    property <length> lift: 0px;
+    property <int> gone-i: -1;
+    property <bool> clearing: false;
+    property <float> start-pos: 0;
+    changed open => {
+        if (root.open) { root.pos = 0; root.gone-i = -1; root.clearing = false; root.lift = 0px; }
+    }
+
+    Wallpaper { dim: 0.72; }
+    // tap on the empty background: back to the home screen
+    TouchArea { clicked => { Shell.screen = ScreenId.home; } }
     StatusBar { y: 0; width: parent.width; fg: #ffffff; }
-    Flickable {
-        y: 70px; width: parent.width; height: root.card-h + 20px;
-        content-width: max(self.width, Shell.recents.length * root.step + (root.width - root.card-w) - 16px);
-        for r[i] in Shell.recents: RecentCard {
-            x: (root.width - root.card-w) / 2 + i * root.step;
-            width: root.card-w; height: root.card-h;
-            item: r;
-            animate x { duration: 420ms; easing: spring(0.3); }
-            open => { Shell.screen = ScreenId.home; Shell.open-app(r.id, (root.width - 56px) / 2, root.height / 2, 56px); }
-            close => { Shell.close-recent(r.id); }
+
+    for r[i] in Shell.recents: RecentCard {
+        x: (root.width - root.card-w) / 2 + (i - root.pos) * root.step;
+        y: root.cards-y;
+        width: root.card-w; height: root.card-h + 56px;
+        item: r;
+        dist: i - root.pos;
+        lift: i == root.hit && root.axis == 2 ? root.lift : 0px;
+        lifting: i == root.hit && root.axis == 2 && strip.pressed;
+        gone: root.clearing || i == root.gone-i;
+    }
+
+    strip := TouchArea {
+        y: root.cards-y; height: root.card-h + 56px;
+        enabled: root.n > 0;
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down) {
+                root.axis = 0;
+                root.lift = 0px;
+                root.start-pos = root.pos;
+                root.hit = round(root.pos + (self.mouse-x - root.width / 2) / root.step);
+            }
+            if (ev.kind == PointerEventKind.up || ev.kind == PointerEventKind.cancel) {
+                if (root.axis == 1) {
+                    root.dragging = false;
+                    root.pos = max(0, min(root.n - 1, round(root.pos)));
+                } else if (root.axis == 2) {
+                    if (root.lift < -110px && root.hit >= 0 && root.hit < root.n) {
+                        root.gone-i = root.hit;
+                    } else {
+                        root.lift = 0px;
+                    }
+                } else if (ev.kind == PointerEventKind.up && root.hit >= 0 && root.hit < root.n) {
+                    if (abs(root.hit - root.pos) < 0.5) {
+                        Shell.screen = ScreenId.home;
+                        Shell.open-app(Shell.recents[root.hit].id, (root.width - 96px) / 2, root.cards-y + root.card-h / 2, 96px);
+                    } else {
+                        root.pos = root.hit;
+                    }
+                }
+                root.axis = 0;
+            }
+        }
+        moved => {
+            if (root.axis == 0) {
+                if (abs(self.mouse-x - self.pressed-x) > 12px && abs(self.mouse-x - self.pressed-x) > abs(self.mouse-y - self.pressed-y)) {
+                    root.axis = 1;
+                    root.dragging = true;
+                } else if (self.pressed-y - self.mouse-y > 12px) {
+                    root.axis = 2;
+                }
+            }
+            if (root.axis == 1) {
+                root.pos = max(-0.35, min(root.n - 0.65, root.start-pos - (self.mouse-x - self.pressed-x) / root.step));
+            }
+            if (root.axis == 2) {
+                root.lift = min(0px, self.mouse-y - self.pressed-y);
+            }
         }
     }
-    if Shell.recents.length == 0: Text {
+
+    // the card thrown away leaves after its animation
+    Timer {
+        interval: 300ms;
+        running: root.gone-i >= 0;
+        triggered => {
+            if (root.gone-i >= 0 && root.gone-i < root.n) {
+                Shell.close-recent(Shell.recents[root.gone-i].id);
+            }
+            root.gone-i = -1;
+            root.lift = 0px;
+            root.pos = max(0, min(root.n - 1, root.pos));
+        }
+    }
+    Timer {
+        interval: 320ms;
+        running: root.clearing;
+        triggered => { root.clearing = false; Shell.close-all(); Shell.screen = ScreenId.home; }
+    }
+
+    if root.n == 0: Text {
         y: root.height * 0.42; width: root.width;
         text: "No recent apps"; color: #ffffffcc; font-family: Theme.body; font-size: 16px; horizontal-alignment: center;
     }
-    if Shell.recents.length > 0: PillButton {
-        x: (root.width - self.width) / 2; y: root.height - 96px; height: 48px;
+    if root.n > 0: PillButton {
+        x: (root.width - self.width) / 2; y: root.height - root.bottom-pad - 76px; height: 52px;
         label: "Clear all"; icon: Icons.close; active: true;
-        clicked => { Shell.close-all(); }
+        clicked => { root.clearing = true; }
     }
 }

@@ -170,7 +170,9 @@ export component AppWindow inherits Window {
     }
 
     switcher := SwitcherScreen {
-        width: root.width; height: root.height - root.bottom-h;
+        // full screen: the dim layer also goes under the navigation bar
+        width: root.width; height: root.height;
+        bottom-pad: root.bottom-h;
         y: Shell.screen == ScreenId.switcher ? 0px : root.height;
         animate y { duration: Theme.slow; easing: Theme.ease; }
     }
@@ -191,6 +193,44 @@ export component AppWindow inherits Window {
                 if (Shell.controls-drag > 110px) { Shell.controls-open = true; }
                 Shell.controls-drag = 0px;
             }
+        }
+    }
+
+    // Back: one step back inside the app first (a page, a folder, a viewer,
+    // the previous web page); the app closes only from its first screen
+    function go-back() {
+        if (Shell.controls-open) { Shell.controls-open = false; return; }
+        if (Shell.app-open) {
+            if (Shell.app-id == "settings" && Settings.page != "") { Settings.back(); return; }
+            if (Shell.app-id == "files") {
+                if (Files.apk-shown) { Files.apk-shown = false; return; }
+                if (Files.viewer != "") { Files.close-viewer(); return; }
+                if (Files.audio-full) { Files.audio-full = false; return; }
+                if (Files.view == "folder" && Files.can-up) { Files.up(); return; }
+                if (Files.view != "home") { Files.open-home(); return; }
+            }
+            if (Shell.app-id == "browser" && Web.can-back) { Web.back(); return; }
+            if (Shell.app-id == "messages" && Msg.open-number != "") { Msg.close-thread(); return; }
+            Shell.close-app();
+            Shell.screen = ScreenId.home;
+            return;
+        }
+        if (Shell.screen == ScreenId.switcher) { Shell.screen = ScreenId.home; return; }
+        if (Shell.searching || Shell.edit-mode) { Shell.searching = false; Shell.edit-mode = false; return; }
+        Shell.screen = ScreenId.home;
+    }
+
+    // Gesture mode: swipe in from the left or right edge = back
+    if root.unlocked && !root.kb-open && !Sys.nav-buttons: TouchArea {
+        x: 0; width: 18px; y: 60px; height: root.height - 120px;
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.up && self.mouse-x - self.pressed-x > 70px) { root.go-back(); }
+        }
+    }
+    if root.unlocked && !root.kb-open && !Sys.nav-buttons: TouchArea {
+        x: root.width - 18px; width: 18px; y: 60px; height: root.height - 120px;
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.up && self.pressed-x - self.mouse-x > 70px) { root.go-back(); }
         }
     }
 
@@ -238,13 +278,7 @@ export component AppWindow inherits Window {
             NavKey {
                 kind: 0;
                 tint: Shell.app-open || Shell.controls-open ? Theme.on-surface : Style.wp-ink;
-                tap => {
-                    if (Shell.controls-open) { Shell.controls-open = false; }
-                    else if (Shell.app-open && Shell.app-id == "settings" && Settings.page != "") { Settings.page = ""; }
-                    else if (Shell.app-open) { Shell.close-app(); Shell.screen = ScreenId.home; }
-                    else if (Shell.searching || Shell.edit-mode) { Shell.searching = false; Shell.edit-mode = false; }
-                    else { Shell.screen = ScreenId.home; }
-                }
+                tap => { root.go-back(); }
             }
             NavKey {
                 kind: 1;
