@@ -12,63 +12,65 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght,ROND@6..144,300..800,0..100&display=swap" rel="stylesheet">
 <style>
+/* Material 3 Expressive, light tonal scheme from the Cheip teal seed */
 :root {
-  --bg: #08090c; --c1: #12141a; --c2: #1a1d25; --c3: #262a35; --line: #ffffff14;
-  --on: #eef0f6; --on2: #a3a9b8; --on3: #6f7585;
-  --pink: #ff8fb8; --teal: #5fe0c8; --sun: #ffb35c; --violet: #a78bfa; --sky: #7cc4ff;
-  --primary: #9be8d8; --on-primary: #00231d;
-  --error: #ffb4ab;
-  --spring: cubic-bezier(.34,1.56,.64,1); --ease: cubic-bezier(.2,0,0,1);
-  --font: "Google Sans Flex", system-ui, sans-serif;
-  --l-green: #45b649; --l-orange: #f26b21; --l-white: #ecefee; --l-grey: #4a4f55;
+  --bg: #f5fbf8; --c1: #eef5f2; --c2: #e7efeb; --c3: #dbe5e1; --c4: #cfdad6; --line: #c3cdc9;
+  --on: #121a18; --on2: #3d4946; --on3: #6b7773;
+  --primary: #006b5f; --on-primary: #ffffff; --pc: #9ff2e2; --on-pc: #00201c;
+  --sc: #cde8e1; --on-sc: #06201b;
+  --pink: #ffd9e3; --on-pink: #3e0021; --pink-a: #b3266b;
+  --yellow: #ffe17d; --on-yellow: #231b00; --yellow-a: #7a5900;
+  --violet: #e8ddff; --on-violet: #21005e; --violet-a: #6a4fbf;
+  --orange: #ffdbca; --on-orange: #351000; --orange-a: #a1410f;
+  --sky: #d3e4ff; --on-sky: #001c38; --sky-a: #2b5ea7;
+  --mint: #b9f1c9; --on-mint: #002110; --mint-a: #1f6b3c;
+  --teal: #006b5f; --error: #ba1a1a;
+  --spring: cubic-bezier(.34,1.56,.64,1); --spring-soft: cubic-bezier(.22,1.3,.36,1); --ease: cubic-bezier(.2,0,0,1);
+  --font: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
+  --l-green: #45b649; --l-orange: #f26b21; --l-white: #f4f6f5; --l-grey: #4a4f55;
 }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 html, body { overflow-x: clip; }
-body { background: var(--bg); color: var(--on); font: 400 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-a { color: var(--primary); text-decoration: none; }
-.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+body { background: var(--bg); color: var(--on); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; font-variation-settings: "ROND" 60; }
+a { color: var(--primary); text-decoration: none; font-weight: 600; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
 .round { font-variation-settings: "ROND" 100; }
-h2 { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; font-weight: 600; letter-spacing: -1.2px; margin-bottom: 14px; }
-h2 em { font-style: normal; background: linear-gradient(90deg, var(--pink), var(--sun) 50%, var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--on2); margin-bottom: 14px; }
-.lead { color: var(--on2); font-size: 18px; max-width: 680px; margin-bottom: 40px; }
+svg.i { width: 24px; height: 24px; fill: currentColor; flex: none; }
+h2 { font-size: clamp(38px, 5.6vw, 72px); line-height: 1.02; font-weight: 600; letter-spacing: -1.8px; margin-bottom: 18px; font-variation-settings: "ROND" 100, "wdth" 105; }
+h2 em { font-style: normal; color: var(--primary); }
+.kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; letter-spacing: .4px; color: var(--primary); background: var(--pc); padding: 6px 14px; border-radius: 20px; margin-bottom: 18px; }
+.lead { color: var(--on2); font-size: 20px; max-width: 720px; margin-bottom: 44px; }
 section { position: relative; }
-section.wrap { padding-top: 90px; padding-bottom: 50px; }
+section.wrap { padding-top: 110px; padding-bottom: 20px; }
 
-/* aurora */
-.aurora { position: absolute; inset: 0 0 auto; overflow: hidden; height: 1100px; z-index: -1; filter: blur(90px); opacity: .55; pointer-events: none; }
-.aurora i { position: absolute; border-radius: 50%; animation: drift 22s ease-in-out infinite alternate; }
-.aurora i:nth-child(1) { width: 620px; height: 620px; left: 5%; top: 8%; background: #c2185b; }
-.aurora i:nth-child(2) { width: 560px; height: 560px; right: 2%; top: 0; background: #1a8f7d; animation-delay: -6s; }
-.aurora i:nth-child(3) { width: 480px; height: 480px; left: 38%; top: 35%; background: #5b3fc4; animation-delay: -12s; }
-@keyframes drift { to { transform: translate(60px, 80px) scale(1.15); } }
-
-header { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(18px) saturate(1.4); background: #08090cb0; border-bottom: 1px solid var(--line); }
-header .wrap { display: flex; align-items: center; gap: 12px; height: 66px; }
-.logo { width: 34px; height: 34px; }
-.brand { font-weight: 700; font-size: 20px; }
+header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(20px) saturate(1.5); }
+header .wrap { display: flex; align-items: center; gap: 12px; height: 72px; }
+.logo { width: 38px; height: 38px; animation: spin 24s linear infinite; }
+.brand { font-weight: 700; font-size: 22px; letter-spacing: -.3px; }
 header nav { margin-left: auto; display: flex; gap: 2px; align-items: center; }
-header nav a { color: var(--on2); padding: 8px 14px; border-radius: 20px; font-size: 15px; transition: background .2s, color .2s; }
-header nav a:hover { background: var(--c2); color: var(--on); }
-header nav a.cta { background: var(--on); color: #000; font-weight: 700; margin-left: 6px; }
+header nav a { color: var(--on2); padding: 10px 16px; border-radius: 22px; font-size: 15px; font-weight: 600; transition: background .25s, color .2s, border-radius .4s var(--spring); }
+header nav a:hover { background: var(--c2); color: var(--on); border-radius: 12px; }
+header nav a.cta { background: var(--primary); color: var(--on-primary); margin-left: 8px; }
+header nav a.cta:hover { background: #00574d; }
 
 .btns { display: flex; gap: 12px; flex-wrap: wrap; }
-.btn { display: inline-flex; align-items: center; gap: 10px; height: 58px; padding: 0 30px; border-radius: 29px; border: 0; font: 700 16px var(--font); cursor: pointer; text-decoration: none;
-  transition: border-radius .35s var(--spring), transform .35s var(--spring), background .2s, box-shadow .3s; }
-.btn:hover { transform: translateY(-2px); }
-.btn:active { border-radius: 16px; transform: scale(.97); }
-.btn.fill { background: var(--on); color: #000; box-shadow: 0 10px 40px #ffffff22; }
-.btn.grad { background: linear-gradient(100deg, var(--pink), var(--sun)); color: #2a0b12; box-shadow: 0 12px 40px #ff8fb855; }
-.btn.tonal { background: #ffffff12; color: var(--on); border: 1px solid var(--line); }
-.btn.small { height: 44px; padding: 0 20px; font-size: 14px; }
-.btn[disabled] { opacity: .4; pointer-events: none; }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 60px; padding: 0 30px; border-radius: 30px; border: 0; font: 700 17px var(--font); cursor: pointer; text-decoration: none;
+  transition: border-radius .45s var(--spring), transform .45s var(--spring), background .25s, box-shadow .3s; }
+.btn:hover { border-radius: 18px; }
+.btn:active { border-radius: 12px; transform: scale(.96); }
+.btn.fill { background: var(--primary); color: var(--on-primary); }
+.btn.grad { background: var(--on); color: var(--bg); }
+.btn.tonal { background: var(--sc); color: var(--on-sc); }
+.btn.small { height: 46px; padding: 0 22px; font-size: 15px; }
+.btn[disabled] { opacity: .38; pointer-events: none; }
 .btn svg { width: 22px; height: 22px; fill: currentColor; }
 
-/* Lumia 735 drawn in CSS: 134.7 x 68.7 mm body */
+/* Lumia 735, drawn in CSS */
 .lumia { --c: var(--l-green); position: relative; width: 240px; aspect-ratio: 68.7 / 134.7; border-radius: 11% / 5.6%; background: var(--c);
-  padding: 6px; box-shadow: inset 0 0 0 1px #ffffff30, inset -6px -8px 18px #00000030, 0 40px 80px #000c; }
-.lumia.mini { padding: 3px; }
+  padding: 6px; box-shadow: inset 0 0 0 1px #ffffff40, inset -6px -8px 18px #00000026, 0 30px 60px #00302a33, 0 8px 18px #00302a22; }
+.lumia.mini { width: 120px; padding: 3px; }
+main { overflow-x: clip; }
 .lumia.orange { --c: var(--l-orange); } .lumia.white { --c: var(--l-white); } .lumia.grey { --c: var(--l-grey); }
 .lumia .glass { position: relative; width: 100%; height: 100%; border-radius: 9.5% / 4.9%; background: linear-gradient(160deg, #1b1d1f, #050607 60%); overflow: hidden; }
 .lumia .glass::before { content: ""; position: absolute; left: 50%; top: 4.6%; width: 21%; height: 1%; transform: translateX(-50%); border-radius: 9px; background: #2a2d30; }
@@ -76,367 +78,366 @@ header nav a.cta { background: var(--on); color: #000; font-weight: 700; margin-
 .lumia .screen { position: absolute; left: 4.6%; right: 4.6%; top: 11.2%; bottom: 10.2%; overflow: hidden; background: #000; border-radius: 2px; }
 .lumia .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .5s var(--ease); }
 .lumia .glass > .screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(125deg, #ffffff1c 0%, transparent 36%); pointer-events: none; }
-.lumia .glass > i.nokia { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font: normal 700 8px var(--font); letter-spacing: 2px; color: #ffffff30; }
 
 /* hero */
-.hero { padding: 70px 24px 40px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 30px; align-items: center; min-height: calc(100vh - 66px); }
-.pill { display: inline-flex; gap: 8px; align-items: center; padding: 7px 14px 7px 8px; border-radius: 20px; background: #ffffff10; border: 1px solid var(--line); color: var(--on); font-size: 14px; font-weight: 600; margin-bottom: 26px; }
-.pill b { background: var(--teal); color: #00231d; border-radius: 12px; padding: 2px 10px; font-size: 12px; }
-.hero h1 { font-size: clamp(52px, 8vw, 104px); line-height: .95; font-weight: 700; letter-spacing: -3px; }
-.hero h1 em { font-style: normal; background: linear-gradient(95deg, var(--pink) 10%, var(--sun) 45%, var(--teal) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.hero p { color: var(--on2); font-size: 20px; margin: 26px 0 36px; max-width: 540px; }
-.stats { display: flex; gap: 34px; margin-top: 42px; flex-wrap: wrap; }
-.stats div { display: flex; flex-direction: column; }
-.stats b { font-size: 30px; font-weight: 700; }
-.stats span { color: var(--on3); font-size: 14px; }
-.stage { position: relative; height: 640px; perspective: 1400px; overflow: clip; overflow-clip-margin: 60px; }
-.stage .lumia { position: absolute; transition: transform .9s var(--spring); }
-.stage .l1 { width: 220px; left: 0; top: 120px; transform: rotateY(18deg) rotate(-10deg); }
-.stage .l2 { width: 220px; right: 0; top: 90px; transform: rotateY(-18deg) rotate(9deg); }
-.stage .l3 { width: 280px; left: 50%; top: 30px; margin-left: -140px; z-index: 2; animation: float 6s ease-in-out infinite; }
-@keyframes float { 50% { transform: translateY(-14px); } }
-.stage:hover .l1 { transform: rotateY(8deg) rotate(-14deg) translateX(-20px); }
-.stage:hover .l2 { transform: rotateY(-8deg) rotate(13deg) translateX(20px); }
-.glow { position: absolute; left: 50%; top: 52%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: conic-gradient(from 0deg, var(--pink), var(--sun), var(--teal), var(--violet), var(--pink)); filter: blur(80px); opacity: .35; animation: spin 18s linear infinite; z-index: -1; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.hero { padding: 56px 28px 30px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 30px; align-items: center; min-height: calc(100vh - 72px); }
+.pill { display: inline-flex; gap: 10px; align-items: center; padding: 6px 16px 6px 6px; border-radius: 24px; background: var(--c2); color: var(--on); font-size: 15px; font-weight: 600; margin-bottom: 28px; }
+.pill b { background: var(--primary); color: var(--on-primary); border-radius: 18px; padding: 4px 12px; font-size: 13px; }
+.hero h1 { font-size: clamp(60px, 9vw, 128px); line-height: .92; font-weight: 700; letter-spacing: -4px; font-variation-settings: "ROND" 100, "wdth" 110; }
+.hero h1 .w { display: inline-block; opacity: 0; transform: translateY(60%) rotate(4deg); animation: rise .9s var(--spring-soft) forwards; }
+.hero h1 em { font-style: normal; color: var(--primary); }
+@keyframes rise { to { opacity: 1; transform: none; } }
+.hero p { color: var(--on2); font-size: 21px; margin: 28px 0 38px; max-width: 560px; }
+.stats { display: flex; gap: 12px; margin-top: 40px; flex-wrap: wrap; }
+.stats div { display: flex; flex-direction: column; padding: 16px 22px; border-radius: 26px; min-width: 130px; transition: border-radius .5s var(--spring), transform .5s var(--spring); }
+.stats div:nth-child(1) { background: var(--pink); color: var(--on-pink); }
+.stats div:nth-child(2) { background: var(--yellow); color: var(--on-yellow); }
+.stats div:nth-child(3) { background: var(--violet); color: var(--on-violet); }
+.stats div:hover { border-radius: 44px; transform: rotate(-2deg) scale(1.04); }
+.stats b { font-size: 32px; font-weight: 800; line-height: 1.1; }
+.stats span { font-size: 14px; opacity: .8; }
+.stage { position: relative; height: 680px; }
+.stage .morph { position: absolute; left: 50%; top: 50%; width: 820px; height: 820px; margin: -410px 0 0 -410px; z-index: 0; }
+.stage .morph.m2 { width: 210px; height: 210px; left: 8%; top: 74%; margin: 0; }
+.stage .morph.m3 { width: 150px; height: 150px; left: 80%; top: 6%; margin: 0; }
+.stage .lumia { position: absolute; z-index: 1; will-change: transform; }
+.stage .l1 { width: 214px; left: 2%; top: 150px; --r: -11deg; }
+.stage .l2 { width: 214px; right: 2%; top: 120px; --r: 10deg; }
+.stage .l3 { width: 280px; left: 50%; top: 50px; margin-left: -140px; z-index: 2; --r: 0deg; }
+.stage .lumia { transform: translateY(var(--py, 0px)) rotate(var(--r)); }
 
 /* marquee */
-.marquee { overflow: hidden; padding: 30px 0 10px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marquee .row { display: flex; gap: 26px; width: max-content; animation: slide 60s linear infinite; }
+.marquee { overflow: hidden; padding: 70px 0 10px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee .row { display: flex; gap: 26px; width: max-content; animation: slide 60s linear infinite; padding: 20px 0 40px; }
 .marquee:hover .row { animation-play-state: paused; }
-.marquee .lumia { width: 170px; }
+.marquee .lumia { width: 170px; transition: transform .5s var(--spring); }
+.marquee .lumia:hover { transform: translateY(-14px) rotate(-3deg) scale(1.04); }
 @keyframes slide { to { transform: translateX(-50%); } }
 
+/* why */
+.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.why > div { border-radius: 40px; padding: 30px; display: flex; flex-direction: column; gap: 8px; transition: border-radius .6s var(--spring), transform .6s var(--spring); }
+.why > div:hover { border-radius: 64px; transform: translateY(-6px); }
+.why b { font-size: 24px; font-weight: 700; letter-spacing: -.3px; margin-top: 10px; }
+.why span { font-size: 16px; opacity: .85; }
+.why .w1 { background: var(--sky); color: var(--on-sky); --a: var(--sky-a); }
+.why .w2 { background: var(--mint); color: var(--on-mint); --a: var(--mint-a); }
+.why .w3 { background: var(--yellow); color: var(--on-yellow); --a: var(--yellow-a); }
+.why .w4 { background: var(--violet); color: var(--on-violet); --a: var(--violet-a); }
+.why .w5 { background: var(--pc); color: var(--on-pc); --a: var(--primary); }
+.why .w6 { background: var(--pink); color: var(--on-pink); --a: var(--pink-a); }
+.ico { position: relative; width: 72px; height: 72px; display: grid; place-items: center; flex: none; }
+.ico > svg.sh { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--a, var(--primary)); transition: transform .8s var(--spring); }
+.ico > svg.i { position: relative; width: 34px; height: 34px; fill: #fff; }
+*:hover > .ico > svg.sh { transform: rotate(60deg) scale(1.08); }
+
 /* customize */
-.custom { display: grid; grid-template-columns: 380px 1fr; gap: 60px; align-items: center; }
-.custom .lumia { width: 330px; margin: 0 auto; }
-.picker h3 { font-size: 22px; font-weight: 700; margin: 0 0 6px; }
+.custom { display: grid; grid-template-columns: 420px 1fr; gap: 60px; align-items: center; background: var(--c1); border-radius: 48px; padding: 50px; }
+.custom .lumia { width: 320px; margin: 0 auto; }
+.picker h3 { font-size: 24px; font-weight: 700; margin: 0 0 4px; }
 .picker p { color: var(--on2); margin-bottom: 18px; }
-.walls { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 44px; }
-.walls button { width: 84px; aspect-ratio: 9/16; border-radius: 22px; border: 3px solid transparent; padding: 0; cursor: pointer; overflow: hidden; background: #000; transition: border-radius .4s var(--spring), transform .4s var(--spring), border-color .2s; }
+.walls { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 40px; }
+.walls button { width: 84px; aspect-ratio: 9/16; border-radius: 42px; border: 4px solid transparent; padding: 0; cursor: pointer; overflow: hidden; background: #000; transition: border-radius .5s var(--spring), transform .5s var(--spring), border-color .2s; }
 .walls button img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.walls button:hover { transform: translateY(-4px); }
-.walls button.on { border-color: var(--on); border-radius: 30px; }
-.walls figcaption { display: none; }
-.segs { display: inline-flex; background: var(--c1); border: 1px solid var(--line); border-radius: 30px; padding: 5px; gap: 4px; flex-wrap: wrap; }
-.segs button { border: 0; background: none; color: var(--on2); font: 600 15px var(--font); padding: 11px 20px; border-radius: 24px; cursor: pointer; transition: background .3s var(--ease), color .2s; }
-.segs button.on { background: var(--on); color: #000; }
-.wname { margin-top: 18px; color: var(--on3); font-size: 14px; }
+.walls button:hover { transform: translateY(-5px); border-radius: 24px; }
+.walls button.on { border-color: var(--primary); border-radius: 18px; }
+.segs { display: inline-flex; background: var(--c3); border-radius: 30px; padding: 5px; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.segs button { border: 0; background: none; color: var(--on2); font: 700 15px var(--font); padding: 12px 20px; border-radius: 24px; cursor: pointer; transition: background .3s var(--ease), color .2s, border-radius .4s var(--spring); }
+.segs button.on { background: var(--primary); color: var(--on-primary); border-radius: 12px; }
+.wname { margin-top: 16px; color: var(--on3); font-size: 14px; }
 
 /* bento */
 .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
-.tile { position: relative; overflow: hidden; background: var(--c1); border: 1px solid var(--line); border-radius: 34px; padding: 30px; min-height: 340px; display: flex; flex-direction: column; }
-.tile h3 { font-size: 24px; font-weight: 700; margin-bottom: 8px; letter-spacing: -.3px; }
-.tile p { color: var(--on2); max-width: 420px; position: relative; z-index: 1; }
+.tile { position: relative; overflow: hidden; border-radius: 44px; padding: 34px; min-height: 360px; display: flex; flex-direction: column; transition: border-radius .6s var(--spring); }
+.tile:hover { border-radius: 28px; }
+.tile h3 { font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -.5px; position: relative; z-index: 1; }
+.tile p { opacity: .85; max-width: 420px; position: relative; z-index: 1; }
 .tile:has(.shot) p, .tile:has(.shot) h3 { max-width: 58%; }
 .t-sm:has(.shot) p, .t-sm:has(.shot) h3 { max-width: 100%; }
+.tile .tag { align-self: flex-start; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 12px; margin-bottom: 16px; background: #ffffff99; }
+.t-big { grid-column: span 4; } .t-sm { grid-column: span 2; } .t-md { grid-column: span 3; }
+.tile .shot { position: absolute; right: 30px; bottom: -150px; width: 210px; transition: transform .7s var(--spring); }
+.tile:hover .shot { transform: translateY(-34px) rotate(-4deg); }
 .tile.t-sm .shot { width: 170px; right: 50%; margin-right: -85px; bottom: -215px; }
-.tile.t-sm:hover .shot { transform: translateY(-40px); }
-.tile .tag { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 10px; margin-bottom: 14px; }
-.tag.ok { background: #5fe0c826; color: var(--teal); }
-.tag.wip { background: #ffb35c26; color: var(--sun); }
-.tag.soon { background: #a78bfa26; color: var(--violet); }
-.t-big { grid-column: span 4; }
-.t-sm { grid-column: span 2; }
-.t-md { grid-column: span 3; }
-.tile .shot { position: absolute; right: 30px; bottom: -150px; width: 210px; transition: transform .6s var(--spring); }
-.tile:hover .shot { transform: translateY(-30px) rotate(-3deg); }
-.tile .big-num { font-size: 72px; font-weight: 800; line-height: 1; margin-top: auto; letter-spacing: -3px; }
-.g1 { background: radial-gradient(120% 120% at 100% 100%, #5b3fc455, transparent 60%), var(--c1); }
-.g2 { background: radial-gradient(120% 120% at 0% 100%, #1a8f7d55, transparent 60%), var(--c1); }
-.g3 { background: radial-gradient(120% 120% at 100% 0%, #c2185b4d, transparent 60%), var(--c1); }
-.g4 { background: radial-gradient(120% 120% at 50% 120%, #ffb35c40, transparent 60%), var(--c1); }
-.bars { display: flex; gap: 6px; align-items: flex-end; height: 70px; margin-top: auto; }
-.bars i { flex: 1; border-radius: 8px; background: linear-gradient(var(--teal), #1a8f7d); animation: bar 1.6s ease-in-out infinite alternate; }
+.tile.t-sm:hover .shot { transform: translateY(-44px); }
+.g1 { background: var(--violet); color: var(--on-violet); }
+.g2 { background: var(--pc); color: var(--on-pc); }
+.g3 { background: var(--pink); color: var(--on-pink); }
+.g4 { background: var(--yellow); color: var(--on-yellow); }
+.bars { display: flex; gap: 8px; align-items: flex-end; height: 90px; margin-top: auto; }
+.bars i { flex: 1; border-radius: 30px; background: var(--primary); animation: bar 1.4s var(--spring) infinite alternate; }
 .bars i:nth-child(2n) { animation-delay: -.5s; } .bars i:nth-child(3n) { animation-delay: -1s; }
-@keyframes bar { from { height: 30%; } to { height: 100%; } }
+@keyframes bar { from { height: 30%; border-radius: 30px; } to { height: 100%; border-radius: 12px; } }
 
 /* status */
 .status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.scol { background: var(--c1); border: 1px solid var(--line); border-radius: 30px; padding: 28px; }
-.scol h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin-bottom: 16px; }
-.scol h3 i { width: 12px; height: 12px; border-radius: 50%; }
-.scol.ok h3 i { background: var(--teal); box-shadow: 0 0 0 6px #5fe0c826; }
-.scol.wip h3 i { background: var(--sun); box-shadow: 0 0 0 6px #ffb35c26; }
-.scol.no h3 i { background: var(--violet); box-shadow: 0 0 0 6px #a78bfa26; }
+.scol { background: var(--c1); border-radius: 36px; padding: 30px; }
+.scol h3 { display: flex; align-items: center; gap: 12px; font-size: 21px; margin-bottom: 14px; }
+.scol h3 i { width: 18px; height: 18px; border-radius: 6px; transform: rotate(45deg); }
+.scol.ok h3 i { background: var(--primary); }
+.scol.wip h3 i { background: var(--yellow-a); border-radius: 50%; }
+.scol.no h3 i { background: var(--violet-a); border-radius: 3px; }
 .scol ul { list-style: none; padding: 0; }
-.scol li { padding: 10px 0; border-top: 1px solid var(--line); color: var(--on2); font-size: 15px; }
-.scol li b { color: var(--on); font-weight: 600; }
+.scol li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--on2); font-size: 16px; }
+.scol li b { color: var(--on); font-weight: 700; }
 .updated { color: var(--on3); font-size: 14px; margin-top: 16px; }
 
 /* shop */
-.shop { position: relative; overflow: hidden; border-radius: 44px; border: 1px solid var(--line); padding: 56px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center;
-  background: radial-gradient(80% 100% at 0% 0%, #5b3fc433, transparent 60%), radial-gradient(80% 100% at 100% 100%, #c2185b33, transparent 60%), var(--c1); }
+.shop { position: relative; overflow: hidden; border-radius: 56px; padding: 60px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; background: var(--on); color: var(--bg); }
+.shop .morph { position: absolute; width: 560px; height: 560px; left: -80px; top: -60px; opacity: 1; }
 .product { position: relative; height: 520px; }
-.product .lumia { position: absolute; width: 250px; left: 50%; margin-left: -150px; top: 10px; transform: rotate(-6deg); }
-.sd { position: absolute; right: 8%; bottom: 40px; width: 110px; aspect-ratio: 11/15; background: linear-gradient(160deg, #2b2f3a, #14161c); border-radius: 6px 26px 6px 6px; box-shadow: 0 30px 50px #000a, inset 0 0 0 1px #ffffff20; transform: rotate(10deg); display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--on); font-weight: 800; }
+.product .lumia { position: absolute; width: 250px; left: 50%; margin-left: -150px; top: 10px; transform: rotate(-6deg); box-shadow: 0 40px 80px #0008; }
+.sd { position: absolute; right: 8%; bottom: 40px; width: 110px; aspect-ratio: 11/15; background: linear-gradient(160deg, #2b2f3a, #14161c); border-radius: 6px 26px 6px 6px; box-shadow: 0 30px 50px #000a, inset 0 0 0 1px #ffffff20; transform: rotate(10deg); display: flex; flex-direction: column; justify-content: center; align-items: center; color: #eef0f6; font-weight: 800; }
 .sd b { font-size: 34px; letter-spacing: -1px; }
-.sd span { font-size: 11px; color: var(--on2); letter-spacing: 2px; }
+.sd span { font-size: 11px; color: #a3a9b8; letter-spacing: 2px; }
 .sd::before { content: ""; position: absolute; top: 8px; left: 12px; right: 30px; height: 26px; background: repeating-linear-gradient(90deg, #d4b45c 0 7px, transparent 7px 11px); opacity: .8; border-radius: 2px; }
-.price { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 6px; }
-.price b { font-size: 76px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
-.price span { color: var(--on2); }
+.price { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 6px; flex-wrap: wrap; }
+.price b { font-size: 84px; font-weight: 800; letter-spacing: -3px; line-height: 1; color: var(--pc); }
+.price span { color: #c9d3cf; }
 .incl { list-style: none; padding: 0; margin: 22px 0 28px; display: grid; gap: 10px; }
-.incl li { display: flex; gap: 12px; align-items: flex-start; color: var(--on2); }
-.incl li::before { content: ""; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 8px; background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9.5 16.2-4-4 1.4-1.4 2.6 2.6 6.6-6.6 1.4 1.4z' fill='%2300231d'/%3E%3C/svg%3E") center/18px no-repeat; }
-.incl li b { color: var(--on); }
-.fine { font-size: 13px; color: var(--on3); margin-top: 18px; max-width: 520px; }
+.incl li { display: flex; gap: 12px; align-items: flex-start; color: #c9d3cf; }
+.incl li::before { content: ""; flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 9px; background: var(--pc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9.5 16.2-4-4 1.4-1.4 2.6 2.6 6.6-6.6 1.4 1.4z' fill='%2300201c'/%3E%3C/svg%3E") center/18px no-repeat; }
+.incl li b { color: #fff; }
+.shop .btn.grad { background: var(--pc); color: var(--on-pc); }
+.shop .btn.tonal { background: #ffffff1f; color: #fff; }
+.fine { font-size: 13px; color: #9aa6a2; margin-top: 18px; max-width: 520px; }
+.soon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.soonc { display: flex; gap: 16px; align-items: center; background: var(--c1); border-radius: 30px; padding: 16px; overflow: hidden; transition: border-radius .5s var(--spring), background .2s; }
+.soonc:hover { border-radius: 18px; background: var(--c2); }
+.soonc .lumia { width: 58px; flex: none; padding: 2px; box-shadow: 0 6px 14px #00302a33; }
+.soonc div:last-child, .soonc.ask { display: flex; flex-direction: column; }
+.soonc b { font-size: 16px; color: var(--on); }
+.soonc span { font-size: 13px; color: var(--on2); font-weight: 400; }
+.soonc.ask { justify-content: center; background: var(--pc); }
 
-/* install (kept from the installer) */
+/* devices and installer */
 .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 40px; }
-.dev { background: var(--c1); border: 2px solid var(--line); border-radius: 28px; padding: 22px; cursor: pointer; transition: border-radius .4s var(--spring), background .2s, border-color .2s; }
-.dev:hover { background: var(--c2); }
-.dev.sel { border-color: var(--teal); border-radius: 18px; background: var(--c2); }
-.dev.soon { cursor: default; opacity: .55; }
+.dev { background: var(--c1); border: 3px solid transparent; border-radius: 32px; padding: 22px; cursor: pointer; transition: border-radius .5s var(--spring), background .2s, border-color .2s; }
+.dev:hover { background: var(--c2); border-radius: 20px; }
+.dev.sel { border-color: var(--primary); border-radius: 20px; background: var(--pc); }
+.dev.soon { cursor: default; }
 .dev .shape { width: 48px; height: 48px; margin-bottom: 12px; }
+.dev:hover .shape { animation: spin 3s linear infinite; }
 .dev h3 { font-size: 18px; font-weight: 700; }
 .dev .code { color: var(--on2); font-size: 13px; }
-.chip { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; }
-.chip.ok { background: #5fe0c826; color: var(--teal); }
+.chip { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+.chip.ok { background: var(--primary); color: var(--on-primary); }
 .chip.soon { background: var(--c3); color: var(--on2); }
-.installer { border-radius: 44px; padding: 44px; background: linear-gradient(180deg, #12141a, #0c0d11); border: 1px solid var(--line); }
+.installer { border-radius: 48px; padding: 44px; background: var(--c1); }
 .roadmap { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0 10px; padding: 0; }
-.roadmap a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 22px; background: var(--c2); color: var(--on); text-decoration: none; height: 100%; transition: background .2s, transform .3s var(--spring); }
-.roadmap a:hover { background: var(--c3); transform: translateY(-3px); }
-.roadmap b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--on); color: #000; font-size: 15px; }
+.roadmap a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 26px; background: var(--bg); color: var(--on); text-decoration: none; height: 100%; transition: border-radius .5s var(--spring), transform .5s var(--spring); }
+.roadmap a:hover { border-radius: 14px; transform: translateY(-3px); }
+.roadmap b { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); font-size: 15px; }
 .roadmap span { font-weight: 700; font-size: 16px; }
-.roadmap em { font-style: normal; font-size: 13px; color: var(--on2); }
+.roadmap em { font-style: normal; font-size: 13px; color: var(--on2); font-weight: 400; }
 .roadmap-note { color: var(--on2); margin: 0 0 18px; }
 .steps { display: flex; flex-direction: column; gap: 6px; }
-.step { scroll-margin-top: 190px; background: var(--c2); padding: 30px 32px; display: grid; grid-template-columns: 56px 1fr 150px; gap: 24px; border-radius: 10px; align-items: start; }
-.step:first-child { border-radius: 32px 32px 10px 10px; }
-.step:last-child { border-radius: 10px 10px 32px 32px; }
-.num { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--c3); font-weight: 700; font-size: 18px; transition: border-radius .4s var(--spring), background .3s; }
-.step.done .num { background: var(--teal); color: #00231d; border-radius: 16px; }
-.step h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.step { scroll-margin-top: 190px; background: var(--bg); padding: 30px 32px; display: grid; grid-template-columns: 56px 1fr 150px; gap: 24px; border-radius: 12px; align-items: start; }
+.step:first-child { border-radius: 36px 36px 12px 12px; }
+.step:last-child { border-radius: 12px 12px 36px 36px; }
+.num { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--c3); font-weight: 700; font-size: 18px; transition: border-radius .5s var(--spring), background .3s, transform .5s var(--spring); }
+.step.done .num { background: var(--primary); color: var(--on-primary); border-radius: 16px; transform: rotate(45deg); }
+.step.done .num > * , .step.done .num { }
+.step h3 { font-size: 23px; font-weight: 700; margin-bottom: 8px; }
 .step p, .step li { color: var(--on2); }
 .step b { color: var(--on); }
 .step ul, .step ol { padding-left: 22px; margin: 8px 0 14px; }
 .step li { margin: 5px 0; }
 .step .note { font-size: 14px; margin-top: 12px; }
 .need { display: grid; gap: 8px; margin: 16px 0 6px; }
-.need > div { display: flex; gap: 14px; align-items: flex-start; background: var(--c1); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; }
-.need > div > b { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--pink), var(--sun)); color: #2a0b12; }
+.need > div { display: flex; gap: 14px; align-items: flex-start; background: var(--c1); border-radius: 22px; padding: 14px 16px; }
+.need > div > b { flex: none; width: 32px; height: 32px; border-radius: 12px; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); }
 .need span { color: var(--on2); font-size: 14px; }
 .need strong { display: block; color: var(--on); font-size: 15px; }
 .art { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .art .cap { font-size: 13px; color: var(--on2); }
-.lumia.mini { width: 120px; box-shadow: inset 0 0 0 1px #ffffff30, 0 14px 30px #0008; }
-.screen.sd2, .screen.pc { display: grid; place-content: center; justify-items: center; gap: 6px; background: #0e1513; color: var(--on2); font-size: 10px; text-align: center; line-height: 1.3; }
-.screen.sd2 svg, .screen.pc svg { width: 34px; height: 34px; fill: var(--teal); }
+.screen.sd2, .screen.pc { display: grid; place-content: center; justify-items: center; gap: 6px; background: #0e1513; color: #a9b8b4; font-size: 10px; text-align: center; line-height: 1.3; }
+.screen.sd2 svg, .screen.pc svg { width: 34px; height: 34px; fill: #9ff2e2; }
 .screen.flash { display: grid; place-items: center; background: #000; }
 .screen.flash svg { width: 46px; fill: #fff; }
 .screen.lk { background: #000; padding: 14% 10%; display: flex; flex-direction: column; gap: 7px; }
 .screen.lk i { display: block; height: 5px; width: 90%; border-radius: 3px; background: #c9d3d0; opacity: .75; }
 .screen.lk i.s { width: 55%; }
-.warn { background: #3b2a12; color: #ffddb6; border-radius: 18px; padding: 14px 18px; margin-top: 14px; font-size: 14px; }
-.check { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--on); cursor: pointer; user-select: none; }
-.check input { width: 22px; height: 22px; accent-color: var(--teal); }
+.warn { background: var(--yellow); color: var(--on-yellow); border-radius: 20px; padding: 14px 18px; margin-top: 14px; font-size: 14px; }
+.check { display: flex; align-items: center; gap: 10px; margin-top: 16px; color: var(--on); cursor: pointer; user-select: none; font-weight: 600; }
+.check input { width: 22px; height: 22px; accent-color: var(--primary); }
 details { margin-top: 12px; font-size: 14px; }
+details summary { cursor: pointer; font-weight: 600; }
 details .check { margin-top: 10px; }
 details .btns { margin-top: 10px; }
 code { background: var(--c3); padding: 2px 8px; border-radius: 6px; font-size: 14px; }
-.phone-status { position: sticky; top: 76px; z-index: 5; display: flex; gap: 16px; align-items: center; background: #1a1d25ee; backdrop-filter: blur(10px); border: 2px solid var(--c3); border-radius: 26px; padding: 16px 22px; margin-bottom: 18px; box-shadow: 0 10px 30px #0008; }
-.phone-status .big-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--c3); }
-.phone-status[data-kind="ok"] { border-color: var(--teal); }
-.phone-status[data-kind="ok"] .big-dot { background: var(--teal); box-shadow: 0 0 0 8px #5fe0c826; }
-.phone-status[data-kind="busy"] .big-dot { background: var(--sun); animation: pulse 1s infinite alternate; }
+.phone-status { position: sticky; top: 80px; z-index: 5; display: flex; gap: 16px; align-items: center; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border: 2px solid var(--c3); border-radius: 30px; padding: 16px 22px; margin-bottom: 18px; box-shadow: 0 12px 30px #00302a1a; transition: border-radius .5s var(--spring), border-color .3s; }
+.phone-status .big-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--c4); transition: border-radius .5s var(--spring); }
+.phone-status[data-kind="ok"] { border-color: var(--primary); border-radius: 18px; }
+.phone-status[data-kind="ok"] .big-dot { background: var(--primary); border-radius: 6px; transform: rotate(45deg); }
+.phone-status[data-kind="busy"] .big-dot { background: var(--yellow-a); animation: spin 1.2s linear infinite; border-radius: 6px; }
 .phone-status[data-kind="error"] { border-color: var(--error); }
 .phone-status[data-kind="error"] .big-dot { background: var(--error); }
-@keyframes pulse { from { opacity: .4 } to { opacity: 1 } }
 .phone-status .t { font-weight: 700; font-size: 18px; }
 .phone-status .h { color: var(--on2); font-size: 14px; margin-top: 2px; }
 .phone-status .ps-text { flex: 1; min-width: 0; }
-.ps-bar { height: 8px; border-radius: 4px; background: var(--c3); overflow: hidden; margin-top: 10px; display: none; }
-.ps-bar > i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .2s; }
+.ps-bar { height: 10px; border-radius: 5px; background: var(--c3); overflow: hidden; margin-top: 10px; display: none; }
+.ps-bar > i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 5px; transition: width .3s var(--ease); }
 .ps-pct { font-size: 13px; color: var(--on2); margin-top: 4px; font-variant-numeric: tabular-nums; }
-.usb { background: var(--c1); border: 1px solid var(--line); border-radius: 22px; padding: 18px; margin-top: 16px; }
-.usb .state { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-bottom: 12px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c3); }
-.dot.on { background: var(--teal); box-shadow: 0 0 0 6px #5fe0c826; }
+.usb { background: var(--c1); border-radius: 24px; padding: 18px; margin-top: 16px; }
+.usb .state { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 12px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c4); }
+.dot.on { background: var(--primary); border-radius: 4px; transform: rotate(45deg); }
 .bar { height: 10px; border-radius: 5px; background: var(--c3); overflow: hidden; margin-top: 12px; display: none; }
-.bar > i { display: block; height: 100%; width: 0; background: var(--teal); border-radius: 5px; transition: width .2s; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 5px; transition: width .3s; }
 pre.log { margin-top: 12px; max-height: 160px; overflow: auto; font-size: 12px; color: var(--on2); white-space: pre-wrap; }
 pre.log:empty { display: none; }
 
-footer { color: var(--on3); font-size: 14px; padding: 50px 0 70px; border-top: 1px solid var(--line); margin-top: 40px; }
+footer { color: var(--on2); font-size: 14px; padding: 60px 0 80px; margin-top: 80px; background: var(--c1); border-radius: 56px 56px 0 0; }
 footer p { margin-bottom: 8px; }
-footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); font-weight: 700; font-size: 18px; margin-bottom: 16px; }
+footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); font-weight: 700; font-size: 20px; margin-bottom: 16px; }
 
-.reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+/* reveal: spring rise, staggered by --d */
+.reveal { opacity: 0; transform: translateY(60px) scale(.96); transition: opacity .7s var(--ease), transform 1s var(--spring-soft); transition-delay: var(--d, 0s); }
 .reveal.in { opacity: 1; transform: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+dialog#preorder { margin: auto; box-sizing: border-box; border: 0; border-radius: 40px; padding: 0; background: var(--bg); color: var(--on); width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 30px 80px #0005; }
+dialog#preorder[open] { animation: pop .6s var(--spring); }
+@keyframes pop { from { transform: scale(.85) translateY(30px); opacity: 0; border-radius: 80px; } }
+dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
+#po-form { padding: 30px; display: flex; flex-direction: column; gap: 12px; }
+#po-form h3 { font-size: 24px; }
+.po-sub { color: var(--on2); font-size: 15px; }
+.po-fine { font-size: 12.5px; color: var(--on3); }
+#po-form label { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--on2); flex: 1; }
+#po-form input { width: 100%; min-width: 0; font: 16px var(--font); color: var(--on); background: var(--c2); border: 2px solid transparent; border-radius: 16px; padding: 12px 14px; outline: none; transition: border-color .2s, border-radius .4s var(--spring); }
+#po-form input:focus { border-color: var(--primary); border-radius: 10px; }
+.po-row { display: flex; gap: 10px; }
+.po-done { color: var(--primary); font-size: 14px; font-weight: 600; }
+#po-form .btn.grad { background: var(--primary); color: var(--on-primary); }
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 40px; }
+  .hero { grid-template-columns: 1fr; min-height: 0; }
   .stage { height: 520px; overflow: hidden; }
-  .glow { width: 320px; height: 320px; margin: -160px 0 0 -160px; }
   .stage .l1, .stage .l2 { width: 160px; }
   .stage .l3 { width: 220px; margin-left: -110px; }
+  .stage .morph { width: 420px; height: 420px; margin: -210px 0 0 -210px; }
   header nav a:not(.cta) { display: none; }
   .custom { grid-template-columns: 1fr; gap: 30px; }
-  .custom .lumia { width: 260px; }
   .bento { grid-template-columns: 1fr; }
   .t-big, .t-sm, .t-md { grid-column: auto; }
   .status { grid-template-columns: 1fr; }
   .shop { grid-template-columns: 1fr; padding: 30px 22px; }
-  .product { height: 470px; }
-  .product .lumia { width: 210px; margin-left: -120px; }
-  .tile:has(.shot) { min-height: 470px; }
-  .tile:has(.shot) p, .tile:has(.shot) h3 { max-width: 100%; }
-  .tile .shot, .tile.t-sm .shot { width: 180px; right: 50%; margin-right: -90px; bottom: -190px; }
-  .installer { padding: 20px; border-radius: 30px; }
+  .why { grid-template-columns: 1fr 1fr; } .soon-grid { grid-template-columns: 1fr 1fr; }
   .roadmap { grid-template-columns: 1fr 1fr; }
   .step { grid-template-columns: 1fr; padding: 24px; }
   .art { display: none; }
 }
-
 @media (max-width: 700px) {
   body { font-size: 15px; line-height: 1.5; }
-  .wrap { padding: 0 16px; }
-  section.wrap { padding-top: 48px; padding-bottom: 8px; }
-  h2 { font-size: 30px; letter-spacing: -.6px; margin-bottom: 8px; }
-  .kicker { font-size: 11px; margin-bottom: 6px; }
-  .lead { font-size: 15px; margin-bottom: 20px; }
-  header .wrap { height: 56px; }
-  .brand { font-size: 18px; }
-  header nav a.cta { padding: 7px 14px; font-size: 14px; }
-  header nav a[href="#shop"] { display: inline-block; font-size: 14px; padding: 7px 10px; }
-
-  .hero { padding: 22px 16px 0; gap: 0; }
-  .pill { margin-bottom: 14px; font-size: 12px; }
-  .hero h1 { font-size: 46px; letter-spacing: -1.6px; }
-  .hero p { font-size: 15px; margin: 12px 0 18px; }
+  .wrap { padding: 0 14px; }
+  section.wrap { padding-top: 60px; padding-bottom: 6px; }
+  h2 { font-size: 34px; letter-spacing: -.8px; margin-bottom: 10px; }
+  .kicker { font-size: 12px; padding: 4px 11px; margin-bottom: 10px; }
+  .lead { font-size: 15.5px; margin-bottom: 22px; }
+  header .wrap { height: 58px; } .logo { width: 30px; height: 30px; } .brand { font-size: 18px; }
+  header nav a.cta { padding: 8px 16px; font-size: 14px; }
+  header nav a[href="#shop"] { display: inline-block; font-size: 14px; padding: 8px 10px; }
+  .hero { padding: 22px 14px 0; gap: 0; }
+  .pill { margin-bottom: 16px; font-size: 12.5px; }
+  .hero h1 { font-size: 56px; letter-spacing: -2px; }
+  .hero p { font-size: 15.5px; margin: 14px 0 20px; }
   .btns { gap: 8px; }
-  .btn { height: 48px; padding: 0 20px; font-size: 15px; }
-  .hero .btns .btn { flex: 1; justify-content: center; padding: 0 10px; font-size: 14px; }
+  .btn { height: 50px; padding: 0 20px; font-size: 15px; }
+  .hero .btns .btn { flex: 1; justify-content: center; padding: 0 10px; font-size: 14.5px; }
   .hero .btns .btn svg { display: none; }
-  .stats { gap: 0; margin-top: 18px; justify-content: space-between; }
-  .stats b { font-size: 20px; } .stats span { font-size: 11px; }
-  .stage { height: 330px; margin-top: 6px; }
-  .stage .l1, .stage .l2 { width: 118px; top: 70px; }
-  .stage .l3 { width: 158px; margin-left: -79px; top: 18px; }
-  .glow { width: 260px; height: 260px; margin: -130px 0 0 -130px; }
-
-  .shop { grid-template-columns: 128px 1fr; gap: 16px; padding: 18px; border-radius: 28px; align-items: start; }
+  .stats { gap: 6px; margin-top: 16px; flex-wrap: nowrap; }
+  .stats div { min-width: 0; flex: 1; padding: 10px 12px; border-radius: 20px; }
+  .stats b { font-size: 21px; } .stats span { font-size: 11px; line-height: 1.25; }
+  .stage { height: 360px; margin-top: 10px; }
+  .stage .l1, .stage .l2 { width: 118px; top: 80px; }
+  .stage .l3 { width: 160px; margin-left: -80px; top: 24px; }
+  .stage .morph { width: 330px; height: 330px; margin: -165px 0 0 -165px; }
+  .stage .morph.m2 { width: 110px; height: 110px; } .stage .morph.m3 { width: 80px; height: 80px; }
+  .why { gap: 8px; } .why > div { padding: 16px; border-radius: 28px; gap: 4px; }
+  .ico { width: 48px; height: 48px; } .ico > svg.i { width: 24px; height: 24px; }
+  .why b { font-size: 16px; margin-top: 6px; } .why span { font-size: 12.5px; line-height: 1.4; }
+  .shop { grid-template-columns: 128px 1fr; gap: 14px; padding: 20px 18px; border-radius: 34px; align-items: start; }
+  .shop .morph { width: 300px; height: 300px; left: -90px; top: -70px; }
   .product { height: 250px; grid-row: 1 / 3; }
   .shop h3.round, .price { grid-column: 2; }
   .product .lumia { width: 118px; left: 0; margin-left: 0; top: 4px; transform: rotate(-4deg); }
   .sd { width: 54px; right: -4px; bottom: 8px; border-radius: 4px 12px 4px 4px; }
   .sd b { font-size: 18px; } .sd span { font-size: 6px; letter-spacing: 1px; }
   .sd::before { top: 4px; left: 6px; right: 14px; height: 12px; background: repeating-linear-gradient(90deg, #d4b45c 0 3px, transparent 3px 5px); }
-  .shop h3.round { font-size: 20px !important; }
-  .price { margin: 6px 0 0; gap: 6px; flex-direction: column; }
-  .price b { font-size: 42px; letter-spacing: -1.5px; }
+  .shop h3.round { font-size: 21px !important; }
+  .price { margin: 6px 0 0; gap: 4px; flex-direction: column; }
+  .price b { font-size: 46px; letter-spacing: -1.5px; }
   .price span { font-size: 12px; }
   .incl { grid-column: 1 / -1; margin: 0; gap: 6px; font-size: 14px; }
-  .incl li::before { width: 18px; height: 18px; border-radius: 6px; background-size: 14px; }
+  .incl li::before { width: 20px; height: 20px; border-radius: 7px; background-size: 15px; }
   .shop > div:last-child { display: contents; }
   .shop > div:last-child > .btns { grid-column: 1 / -1; }
   .shop > div:last-child > .btns .btn { flex: 1; justify-content: center; }
   .fine { grid-column: 1 / -1; margin-top: 0; font-size: 12px; }
-
-  .marquee { padding: 30px 0 0; }
-  .marquee .row { gap: 12px; animation-duration: 45s; }
+  .soon-grid { gap: 8px; margin-top: 10px; } .soonc { padding: 10px; gap: 10px; border-radius: 22px; } .soonc .lumia { width: 38px; }
+  .soonc b { font-size: 13.5px; } .soonc span { font-size: 11.5px; }
+  .marquee { padding: 40px 0 0; }
+  .marquee .row { gap: 12px; animation-duration: 45s; padding: 10px 0 20px; }
   .marquee .lumia { width: 104px; padding: 3px; }
-
-  .custom { grid-template-columns: 132px 1fr; gap: 16px; align-items: start; }
+  .custom { grid-template-columns: 132px 1fr; gap: 16px; align-items: start; padding: 16px; border-radius: 32px; }
   .custom .lumia { width: 132px; padding: 3px; }
   .picker h3 { font-size: 15px; margin: 0 0 6px; }
   .picker p { display: none; }
   .walls { gap: 5px; margin-bottom: 16px; flex-wrap: nowrap; }
-  .walls button { width: 36px; border-radius: 12px; border-width: 2px; }
-  .walls button.on { border-radius: 16px; }
-  .segs { padding: 3px; border-radius: 18px; gap: 2px; display: flex; margin: 0 0 6px !important; }
-  .segs { flex-wrap: nowrap; }
-  .segs button { padding: 7px 3px; font-size: 11.5px; border-radius: 14px; flex: 1; }
+  .walls button { width: 34px; border-radius: 17px; border-width: 2px; }
+  .walls button.on { border-radius: 10px; }
+  .segs { padding: 3px; border-radius: 18px; gap: 2px; display: flex; flex-wrap: nowrap; margin: 0 0 6px !important; }
+  .segs button { padding: 8px 3px; font-size: 11.5px; border-radius: 14px; flex: 1; }
   .wname { margin-top: 6px; font-size: 12px; }
-
-  .bento { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .tile, .tile:has(.shot) { min-height: 250px; padding: 16px; border-radius: 24px; }
-  .tile p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bento { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile, .tile:has(.shot) { min-height: 250px; padding: 16px; border-radius: 28px; }
   .tile h3 { font-size: 16px; margin-bottom: 4px; letter-spacing: 0; }
-  .tile p, .tile:has(.shot) p { font-size: 12.5px; line-height: 1.4; max-width: 100%; }
+  .tile p, .tile:has(.shot) p { font-size: 12.5px; line-height: 1.4; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tile:has(.shot) h3 { max-width: 100%; }
   .tile .tag { font-size: 10px; padding: 2px 8px; margin-bottom: 8px; }
   .tile .shot, .tile.t-sm .shot { width: 90px; padding: 3px; right: 50%; margin-right: -45px; bottom: -104px; }
   .tile:hover .shot, .tile.t-sm:hover .shot { transform: none; }
-  .bars { height: 46px; gap: 4px; }
-
-  .status { gap: 10px; }
-  .scol { padding: 16px 18px; border-radius: 22px; }
+  .bars { height: 50px; gap: 4px; }
+  .status { gap: 8px; }
+  .scol { padding: 18px; border-radius: 26px; }
   .scol h3 { font-size: 16px; margin-bottom: 6px; }
-  .scol li { padding: 6px 0; font-size: 13.5px; }
+  .scol li { padding: 7px 0; font-size: 13.5px; }
   .updated { font-size: 12px; }
-
   .devices { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
-  .dev { padding: 14px; border-radius: 20px; }
+  .dev { padding: 14px; border-radius: 22px; }
   .dev .shape { width: 30px; height: 30px; margin-bottom: 6px; }
   .dev h3 { font-size: 14px; } .dev .code { font-size: 11px; }
   .chip { margin-top: 6px; font-size: 10px; padding: 2px 8px; }
-  .installer { padding: 10px; border-radius: 24px; }
-  .phone-status { top: 62px; padding: 12px 14px; gap: 12px; border-radius: 18px; }
+  .installer { padding: 10px; border-radius: 28px; }
+  .phone-status { top: 64px; padding: 12px 14px; gap: 12px; border-radius: 20px; }
   .phone-status .t { font-size: 15px; } .phone-status .h { font-size: 12.5px; }
   .roadmap { display: flex; overflow-x: auto; gap: 6px; scrollbar-width: none; margin: 0 -10px 8px; padding: 0 10px; }
   .roadmap li { flex: none; }
-  .roadmap a { flex-direction: row; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 18px; }
-  .roadmap b { width: 24px; height: 24px; font-size: 12px; }
+  .roadmap a { flex-direction: row; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 20px; }
+  .roadmap b { width: 26px; height: 26px; font-size: 12px; }
   .roadmap span { font-size: 13px; } .roadmap em { display: none; }
   .roadmap-note { font-size: 13px; margin-bottom: 10px; }
   .step { grid-template-columns: 36px 1fr; gap: 12px; padding: 16px 14px; }
-  .step:first-child { border-radius: 22px 22px 8px 8px; } .step:last-child { border-radius: 8px 8px 22px 22px; }
+  .step:first-child { border-radius: 24px 24px 8px 8px; } .step:last-child { border-radius: 8px 8px 24px 24px; }
   .num { width: 34px; height: 34px; font-size: 15px; }
   .step.done .num { border-radius: 11px; }
   .step h3 { font-size: 17px; margin: 4px 0 6px; }
   .step p, .step li { font-size: 14px; }
   .step ul, .step ol { padding-left: 18px; margin: 6px 0 10px; }
   .step .note { font-size: 12.5px; }
-  .need > div { padding: 10px 12px; border-radius: 14px; gap: 10px; }
-  .need > div > b { width: 24px; height: 24px; border-radius: 8px; font-size: 13px; }
+  .need > div { padding: 10px 12px; border-radius: 16px; gap: 10px; }
+  .need > div > b { width: 26px; height: 26px; border-radius: 9px; font-size: 13px; }
   .need strong { font-size: 14px; } .need span { font-size: 12.5px; }
-  .usb { padding: 12px; border-radius: 16px; }
-  .btn.small { height: 40px; padding: 0 14px; font-size: 13px; }
+  .usb { padding: 12px; border-radius: 18px; }
+  .btn.small { height: 42px; padding: 0 14px; font-size: 13px; }
   .check { margin-top: 10px; font-size: 14px; }
   .warn { font-size: 13px; padding: 10px 14px; }
-  footer { padding: 30px 0 40px; font-size: 12.5px; }
+  footer { padding: 34px 0 44px; font-size: 12.5px; border-radius: 34px 34px 0 0; margin-top: 50px; }
+  #po-form { padding: 20px; gap: 9px; } #po-form .btns .btn { flex: 1; justify-content: center; }
 }
-
-.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.why > div { background: var(--c1); border: 1px solid var(--line); border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
-.why b { font-size: 18px; }
-.why i { font-style: normal; font-size: 26px; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; background: #ffffff0d; margin-bottom: 6px; }
-.why .w1 { background: radial-gradient(120% 120% at 0% 0%, #7cc4ff22, transparent 60%), var(--c1); }
-.why .w2 { background: radial-gradient(120% 120% at 0% 0%, #5fe0c822, transparent 60%), var(--c1); }
-.why .w3 { background: radial-gradient(120% 120% at 0% 0%, #ffb35c22, transparent 60%), var(--c1); }
-.why .w4 { background: radial-gradient(120% 120% at 0% 0%, #a78bfa22, transparent 60%), var(--c1); }
-.why .w5 { background: radial-gradient(120% 120% at 0% 0%, #86efac22, transparent 60%), var(--c1); }
-.why .w6 { background: radial-gradient(120% 120% at 0% 0%, #ff8fb822, transparent 60%), var(--c1); }
-.why span { color: var(--on2); font-size: 15px; }
-.soon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
-.soonc { display: flex; gap: 16px; align-items: center; background: var(--c1); border: 1px solid var(--line); border-radius: 24px; padding: 16px; overflow: hidden; }
-.soonc .lumia { width: 58px; flex: none; padding: 2px; box-shadow: none; }
-.soonc div:last-child, .soonc.ask { display: flex; flex-direction: column; }
-.soonc b { font-size: 16px; color: var(--on); }
-.soonc span { font-size: 13px; color: var(--on2); }
-.soonc.ask { justify-content: center; background: linear-gradient(135deg, #ff8fb822, #5fe0c822); text-decoration: none; }
-@media (max-width: 900px) { .why { grid-template-columns: 1fr 1fr; } .soon-grid { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 700px) {
-  .why { gap: 8px; } .why > div { padding: 14px; border-radius: 18px; } .why i { width: 38px; height: 38px; font-size: 20px; border-radius: 12px; } .why b { font-size: 15px; } .why span { font-size: 12.5px; line-height: 1.4; }
-  .soon-grid { gap: 8px; margin-top: 10px; } .soonc { padding: 10px; gap: 10px; border-radius: 18px; } .soonc .lumia { width: 38px; }
-  .soonc b { font-size: 13.5px; } .soonc span { font-size: 11.5px; }
-}
-
-dialog#preorder { margin: auto; box-sizing: border-box; border: 1px solid var(--line); border-radius: 30px; padding: 0; background: var(--c1); color: var(--on); width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
-dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
-#po-form { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
-#po-form h3 { font-size: 22px; }
-.po-sub, .po-fine { color: var(--on2); font-size: 14px; }
-.po-fine { font-size: 12.5px; color: var(--on3); }
-#po-form label { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--on2); flex: 1; }
-#po-form input { width: 100%; min-width: 0; font: 16px var(--font); color: var(--on); background: var(--c2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; outline: none; }
-#po-form input:focus { border-color: var(--teal); }
-.po-row { display: flex; gap: 10px; }
-.po-done { color: var(--teal); font-size: 14px; }
-@media (max-width: 700px) { #po-form { padding: 20px; gap: 9px; } #po-form .btns .btn { flex: 1; justify-content: center; } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } .reveal { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } .hero h1 .w { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -448,7 +449,7 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
 
 <header>
   <div class="wrap">
-    <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset=".5" stop-color="#ffb35c"/><stop offset="1" stop-color="#5fe0c8"/></linearGradient></defs><use href="#cookie" fill="url(#lg)"/></svg>
+    <svg class="logo" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset=".5" stop-color="#ffb35c"/><stop offset="1" stop-color="#5fe0c8"/></linearGradient></defs><use href="#cookie" fill="#006b5f"/></svg>
     <span class="brand round">Cheip OS</span>
     <nav>
       <a href="#shop">Shop</a>
@@ -462,13 +463,12 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
   </div>
 </header>
 
-<div class="aurora"><i></i><i></i><i></i></div>
 
 <main>
   <div class="wrap hero">
     <div>
       <span class="pill"><b>FREE</b> Private · Open source · No ads</span>
-      <h1 class="round">Old device.<br><em>New life.</em></h1>
+      <h1 class="round"><span class="w" style="animation-delay:.05s">Old</span> <span class="w" style="animation-delay:.15s">device.</span><br><em><span class="w" style="animation-delay:.3s">New</span> <span class="w" style="animation-delay:.42s">life.</span></em></h1>
       <p>Your old phone isn't slow. Its software is. Cheip OS is a free, private and calm system that brings old phones and tablets back to life: no ads, no tracking, no clutter, smooth on 1 GB of RAM. Think ChromeOS Flex, for your pocket. Available now on the Lumia 735, old Android phones next.</p>
       <div class="btns">
         <a class="btn fill" href="#install"><svg viewBox="0 -960 960 960"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Install Cheip OS</a>
@@ -481,7 +481,9 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
       </div>
     </div>
     <div class="stage">
-      <div class="glow"></div>
+      <svg class="morph m1" viewBox="0 0 100 100"><path fill="var(--pc)" d="M50.00 4.00 L51.60 4.19 L53.17 4.72 L54.67 5.57 L56.09 6.64 L57.43 7.86 L58.69 9.11 L59.90 10.31 L61.08 11.36 L62.28 12.21 L63.54 12.81 L64.89 13.16 L66.35 13.28 L67.93 13.24 L69.62 13.09 L71.40 12.94 L73.20 12.87 L74.98 12.96 L76.68 13.28 L78.22 13.88 L79.57 14.76 L80.67 15.93 L81.53 17.35 L82.14 18.96 L82.54 20.70 L82.78 22.49 L82.94 24.27 L83.09 25.96 L83.32 27.52 L83.70 28.94 L84.28 30.21 L85.09 31.34 L86.13 32.38 L87.37 33.36 L88.76 34.34 L90.21 35.36 L91.64 36.47 L92.95 37.69 L94.04 39.02 L94.84 40.47 L95.30 42.01 L95.40 43.62 L95.14 45.26 L94.57 46.88 L93.76 48.47 L92.79 50.00 L91.77 51.46 L90.80 52.85 L89.97 54.20 L89.35 55.53 L88.98 56.87 L88.87 58.26 L89.00 59.72 L89.32 61.27 L89.75 62.92 L90.21 64.64 L90.59 66.40 L90.81 68.17 L90.79 69.90 L90.48 71.52 L89.84 73.00 L88.88 74.29 L87.63 75.38 L86.14 76.26 L84.50 76.96 L82.78 77.51 L81.06 77.97 L79.42 78.41 L77.92 78.91 L76.59 79.53 L75.44 80.32 L74.47 81.31 L73.63 82.52 L72.87 83.91 L72.15 85.45 L71.40 87.06 L70.55 88.66 L69.59 90.16 L68.46 91.46 L67.17 92.50 L65.73 93.23 L64.17 93.60 L62.51 93.63 L60.81 93.35 L59.10 92.83 L57.43 92.14 L55.82 91.39 L54.28 90.68 L52.80 90.10 L51.39 89.71 L50.00 89.58 L48.61 89.71 L47.20 90.10 L45.72 90.68 L44.18 91.39 L42.57 92.14 L40.90 92.83 L39.19 93.35 L37.49 93.63 L35.83 93.60 L34.27 93.23 L32.83 92.50 L31.54 91.46 L30.41 90.16 L29.45 88.66 L28.60 87.06 L27.85 85.45 L27.13 83.91 L26.37 82.52 L25.53 81.31 L24.56 80.32 L23.41 79.53 L22.08 78.91 L20.58 78.41 L18.94 77.97 L17.22 77.51 L15.50 76.96 L13.86 76.26 L12.37 75.38 L11.12 74.29 L10.16 73.00 L9.52 71.52 L9.21 69.90 L9.19 68.17 L9.41 66.40 L9.79 64.64 L10.25 62.92 L10.68 61.27 L11.00 59.72 L11.13 58.26 L11.02 56.87 L10.65 55.53 L10.03 54.20 L9.20 52.85 L8.23 51.46 L7.21 50.00 L6.24 48.47 L5.43 46.88 L4.86 45.26 L4.60 43.62 L4.70 42.01 L5.16 40.47 L5.96 39.02 L7.05 37.69 L8.36 36.47 L9.79 35.36 L11.24 34.34 L12.63 33.36 L13.87 32.38 L14.91 31.34 L15.72 30.21 L16.30 28.94 L16.68 27.52 L16.91 25.96 L17.06 24.27 L17.22 22.49 L17.46 20.70 L17.86 18.96 L18.47 17.35 L19.33 15.93 L20.43 14.76 L21.78 13.88 L23.32 13.28 L25.02 12.96 L26.80 12.87 L28.60 12.94 L30.38 13.09 L32.07 13.24 L33.65 13.28 L35.11 13.16 L36.46 12.81 L37.72 12.21 L38.92 11.36 L40.10 10.31 L41.31 9.11 L42.57 7.86 L43.91 6.64 L45.33 5.57 L46.83 4.72 L48.40 4.19 Z" data-seq="cookie,flower,sunny,clover,puffy"/></svg>
+      <svg class="morph m2" viewBox="0 0 100 100"><path fill="var(--pink)" d="M50.00 4.00 L51.60 4.11 L53.19 4.43 L54.73 4.97 L56.23 5.70 L57.65 6.61 L58.99 7.69 L60.24 8.91 L61.40 10.26 L62.44 11.70 L63.39 13.22 L64.23 14.77 L64.98 16.35 L65.65 17.91 L66.24 19.45 L66.78 20.94 L67.27 22.36 L67.75 23.69 L68.22 24.93 L68.70 26.06 L69.23 27.09 L69.80 28.01 L70.44 28.83 L71.17 29.56 L71.99 30.20 L72.91 30.77 L73.94 31.30 L75.07 31.78 L76.31 32.25 L77.64 32.73 L79.06 33.22 L80.55 33.76 L82.09 34.35 L83.65 35.02 L85.23 35.77 L86.78 36.61 L88.30 37.56 L89.74 38.60 L91.09 39.76 L92.31 41.01 L93.39 42.35 L94.30 43.77 L95.03 45.27 L95.57 46.81 L95.89 48.40 L96.00 50.00 L95.89 51.60 L95.57 53.19 L95.03 54.73 L94.30 56.23 L93.39 57.65 L92.31 58.99 L91.09 60.24 L89.74 61.40 L88.30 62.44 L86.78 63.39 L85.23 64.23 L83.65 64.98 L82.09 65.65 L80.55 66.24 L79.06 66.78 L77.64 67.27 L76.31 67.75 L75.07 68.22 L73.94 68.70 L72.91 69.23 L71.99 69.80 L71.17 70.44 L70.44 71.17 L69.80 71.99 L69.23 72.91 L68.70 73.94 L68.22 75.07 L67.75 76.31 L67.27 77.64 L66.78 79.06 L66.24 80.55 L65.65 82.09 L64.98 83.65 L64.23 85.23 L63.39 86.78 L62.44 88.30 L61.40 89.74 L60.24 91.09 L58.99 92.31 L57.65 93.39 L56.23 94.30 L54.73 95.03 L53.19 95.57 L51.60 95.89 L50.00 96.00 L48.40 95.89 L46.81 95.57 L45.27 95.03 L43.77 94.30 L42.35 93.39 L41.01 92.31 L39.76 91.09 L38.60 89.74 L37.56 88.30 L36.61 86.78 L35.77 85.23 L35.02 83.65 L34.35 82.09 L33.76 80.55 L33.22 79.06 L32.73 77.64 L32.25 76.31 L31.78 75.07 L31.30 73.94 L30.77 72.91 L30.20 71.99 L29.56 71.17 L28.83 70.44 L28.01 69.80 L27.09 69.23 L26.06 68.70 L24.93 68.22 L23.69 67.75 L22.36 67.27 L20.94 66.78 L19.45 66.24 L17.91 65.65 L16.35 64.98 L14.77 64.23 L13.22 63.39 L11.70 62.44 L10.26 61.40 L8.91 60.24 L7.69 58.99 L6.61 57.65 L5.70 56.23 L4.97 54.73 L4.43 53.19 L4.11 51.60 L4.00 50.00 L4.11 48.40 L4.43 46.81 L4.97 45.27 L5.70 43.77 L6.61 42.35 L7.69 41.01 L8.91 39.76 L10.26 38.60 L11.70 37.56 L13.22 36.61 L14.77 35.77 L16.35 35.02 L17.91 34.35 L19.45 33.76 L20.94 33.22 L22.36 32.73 L23.69 32.25 L24.93 31.78 L26.06 31.30 L27.09 30.77 L28.01 30.20 L28.83 29.56 L29.56 28.83 L30.20 28.01 L30.77 27.09 L31.30 26.06 L31.78 24.93 L32.25 23.69 L32.73 22.36 L33.22 20.94 L33.76 19.45 L34.35 17.91 L35.02 16.35 L35.77 14.77 L36.61 13.22 L37.56 11.70 L38.60 10.26 L39.76 8.91 L41.01 7.69 L42.35 6.61 L43.77 5.70 L45.27 4.97 L46.81 4.43 L48.40 4.11 Z" data-seq="clover,cookie,puffy,sunny"/></svg>
+      <svg class="morph m3" viewBox="0 0 100 100"><path fill="var(--yellow)" d="M50.00 4.00 L51.60 4.20 L53.16 4.80 L54.65 5.75 L56.05 6.98 L57.33 8.41 L58.52 9.93 L59.61 11.45 L60.65 12.86 L61.67 14.09 L62.71 15.08 L63.82 15.79 L65.04 16.21 L66.40 16.37 L67.92 16.30 L69.58 16.08 L71.38 15.79 L73.26 15.51 L75.19 15.33 L77.08 15.33 L78.88 15.58 L80.52 16.11 L81.92 16.94 L83.06 18.08 L83.89 19.48 L84.42 21.12 L84.67 22.92 L84.67 24.81 L84.49 26.74 L84.21 28.62 L83.92 30.42 L83.70 32.08 L83.63 33.60 L83.79 34.96 L84.21 36.18 L84.92 37.29 L85.91 38.33 L87.14 39.35 L88.55 40.39 L90.07 41.48 L91.59 42.67 L93.02 43.95 L94.25 45.35 L95.20 46.84 L95.80 48.40 L96.00 50.00 L95.80 51.60 L95.20 53.16 L94.25 54.65 L93.02 56.05 L91.59 57.33 L90.07 58.52 L88.55 59.61 L87.14 60.65 L85.91 61.67 L84.92 62.71 L84.21 63.82 L83.79 65.04 L83.63 66.40 L83.70 67.92 L83.92 69.58 L84.21 71.38 L84.49 73.26 L84.67 75.19 L84.67 77.08 L84.42 78.88 L83.89 80.52 L83.06 81.92 L81.92 83.06 L80.52 83.89 L78.88 84.42 L77.08 84.67 L75.19 84.67 L73.26 84.49 L71.38 84.21 L69.58 83.92 L67.92 83.70 L66.40 83.63 L65.04 83.79 L63.82 84.21 L62.71 84.92 L61.67 85.91 L60.65 87.14 L59.61 88.55 L58.52 90.07 L57.33 91.59 L56.05 93.02 L54.65 94.25 L53.16 95.20 L51.60 95.80 L50.00 96.00 L48.40 95.80 L46.84 95.20 L45.35 94.25 L43.95 93.02 L42.67 91.59 L41.48 90.07 L40.39 88.55 L39.35 87.14 L38.33 85.91 L37.29 84.92 L36.18 84.21 L34.96 83.79 L33.60 83.63 L32.08 83.70 L30.42 83.92 L28.62 84.21 L26.74 84.49 L24.81 84.67 L22.92 84.67 L21.12 84.42 L19.48 83.89 L18.08 83.06 L16.94 81.92 L16.11 80.52 L15.58 78.88 L15.33 77.08 L15.33 75.19 L15.51 73.26 L15.79 71.38 L16.08 69.58 L16.30 67.92 L16.37 66.40 L16.21 65.04 L15.79 63.82 L15.08 62.71 L14.09 61.67 L12.86 60.65 L11.45 59.61 L9.93 58.52 L8.41 57.33 L6.98 56.05 L5.75 54.65 L4.80 53.16 L4.20 51.60 L4.00 50.00 L4.20 48.40 L4.80 46.84 L5.75 45.35 L6.98 43.95 L8.41 42.67 L9.93 41.48 L11.45 40.39 L12.86 39.35 L14.09 38.33 L15.08 37.29 L15.79 36.18 L16.21 34.96 L16.37 33.60 L16.30 32.08 L16.08 30.42 L15.79 28.62 L15.51 26.74 L15.33 24.81 L15.33 22.92 L15.58 21.12 L16.11 19.48 L16.94 18.08 L18.08 16.94 L19.48 16.11 L21.12 15.58 L22.92 15.33 L24.81 15.33 L26.74 15.51 L28.62 15.79 L30.42 16.08 L32.08 16.30 L33.60 16.37 L34.96 16.21 L36.18 15.79 L37.29 15.08 L38.33 14.09 L39.35 12.86 L40.39 11.45 L41.48 9.93 L42.67 8.41 L43.95 6.98 L45.35 5.75 L46.84 4.80 L48.40 4.20 Z" data-seq="sunny,clover,flower,cookie"/></svg>
       <div class="lumia orange l1"><div class="glass"><div class="screen"><img src="img/wp3.webp" alt="Cheip OS home, Bloom wallpaper"></div></div></div>
       <div class="lumia white l2"><div class="glass"><div class="screen"><img src="img/light-home.webp" alt="Cheip OS light theme"></div></div></div>
       <div class="lumia grey l3"><div class="glass"><div class="screen" id="hero-screen"><img src="img/lock.webp" alt="Cheip OS lock screen"></div></div></div>
@@ -492,13 +494,13 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     <span class="kicker">Why Cheip OS</span>
     <h2 class="round">Your old phone isn't slow. <em>Its software is.</em></h2>
     <p class="lead">Millions of phones sit in drawers, crushed by bloated updates, ads and apps they can't run anymore. The hardware is fine. Cheip OS gives it a light, private, calm system again.</p>
-    <div class="why reveal">
-      <div class="w1"><i>🔒</i><b>Private by design</b><span>No account, no ads, no trackers, no data sent anywhere. Your phone works for you, not for someone else.</span></div>
-      <div class="w2"><i>🌿</i><b>Digital detox</b><span>A calm home with only what you need. No endless feeds, no notification storms, no apps fighting for your attention.</span></div>
-      <div class="w3"><i>⚡</i><b>Smooth on old hardware</b><span>Mainline Linux, a native interface in Rust and the GPU doing the drawing. Built to fly on 1 GB of RAM.</span></div>
-      <div class="w4"><i>🛡️</i><b>Stable and simple</b><span>One clean system, signed updates and nothing running behind your back. Your original system stays installed.</span></div>
-      <div class="w5"><i>♻️</i><b>Save a phone</b><span>Every revived phone is one less in the landfill. Give the drawer phone to a kid, a grandparent, or keep it as your focus phone.</span></div>
-      <div class="w6"><i>💚</i><b>Free and open</b><span>GPL licensed, built in the open on GitHub. Free today, free forever.</span></div>
+    <div class="why">
+      <div class="w1"><span class="ico"><svg class="sh" viewBox="0 0 100 100"><path d="M50.00 4.00 L51.60 4.19 L53.17 4.72 L54.67 5.57 L56.09 6.64 L57.43 7.86 L58.69 9.11 L59.90 10.31 L61.08 11.36 L62.28 12.21 L63.54 12.81 L64.89 13.16 L66.35 13.28 L67.93 13.24 L69.62 13.09 L71.40 12.94 L73.20 12.87 L74.98 12.96 L76.68 13.28 L78.22 13.88 L79.57 14.76 L80.67 15.93 L81.53 17.35 L82.14 18.96 L82.54 20.70 L82.78 22.49 L82.94 24.27 L83.09 25.96 L83.32 27.52 L83.70 28.94 L84.28 30.21 L85.09 31.34 L86.13 32.38 L87.37 33.36 L88.76 34.34 L90.21 35.36 L91.64 36.47 L92.95 37.69 L94.04 39.02 L94.84 40.47 L95.30 42.01 L95.40 43.62 L95.14 45.26 L94.57 46.88 L93.76 48.47 L92.79 50.00 L91.77 51.46 L90.80 52.85 L89.97 54.20 L89.35 55.53 L88.98 56.87 L88.87 58.26 L89.00 59.72 L89.32 61.27 L89.75 62.92 L90.21 64.64 L90.59 66.40 L90.81 68.17 L90.79 69.90 L90.48 71.52 L89.84 73.00 L88.88 74.29 L87.63 75.38 L86.14 76.26 L84.50 76.96 L82.78 77.51 L81.06 77.97 L79.42 78.41 L77.92 78.91 L76.59 79.53 L75.44 80.32 L74.47 81.31 L73.63 82.52 L72.87 83.91 L72.15 85.45 L71.40 87.06 L70.55 88.66 L69.59 90.16 L68.46 91.46 L67.17 92.50 L65.73 93.23 L64.17 93.60 L62.51 93.63 L60.81 93.35 L59.10 92.83 L57.43 92.14 L55.82 91.39 L54.28 90.68 L52.80 90.10 L51.39 89.71 L50.00 89.58 L48.61 89.71 L47.20 90.10 L45.72 90.68 L44.18 91.39 L42.57 92.14 L40.90 92.83 L39.19 93.35 L37.49 93.63 L35.83 93.60 L34.27 93.23 L32.83 92.50 L31.54 91.46 L30.41 90.16 L29.45 88.66 L28.60 87.06 L27.85 85.45 L27.13 83.91 L26.37 82.52 L25.53 81.31 L24.56 80.32 L23.41 79.53 L22.08 78.91 L20.58 78.41 L18.94 77.97 L17.22 77.51 L15.50 76.96 L13.86 76.26 L12.37 75.38 L11.12 74.29 L10.16 73.00 L9.52 71.52 L9.21 69.90 L9.19 68.17 L9.41 66.40 L9.79 64.64 L10.25 62.92 L10.68 61.27 L11.00 59.72 L11.13 58.26 L11.02 56.87 L10.65 55.53 L10.03 54.20 L9.20 52.85 L8.23 51.46 L7.21 50.00 L6.24 48.47 L5.43 46.88 L4.86 45.26 L4.60 43.62 L4.70 42.01 L5.16 40.47 L5.96 39.02 L7.05 37.69 L8.36 36.47 L9.79 35.36 L11.24 34.34 L12.63 33.36 L13.87 32.38 L14.91 31.34 L15.72 30.21 L16.30 28.94 L16.68 27.52 L16.91 25.96 L17.06 24.27 L17.22 22.49 L17.46 20.70 L17.86 18.96 L18.47 17.35 L19.33 15.93 L20.43 14.76 L21.78 13.88 L23.32 13.28 L25.02 12.96 L26.80 12.87 L28.60 12.94 L30.38 13.09 L32.07 13.24 L33.65 13.28 L35.11 13.16 L36.46 12.81 L37.72 12.21 L38.92 11.36 L40.10 10.31 L41.31 9.11 L42.57 7.86 L43.91 6.64 L45.33 5.57 L46.83 4.72 L48.40 4.19 Z"/></svg><svg class="i" viewBox="0 -960 960 960"><path d="M480-280q17 0 28.5-11.5T520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm0-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 516q-7 0-13-1t-12-3q-135-45-215-166.5T160-516v-189q0-25 14.5-45t37.5-29l240-90q14-5 28-5t28 5l240 90q23 9 37.5 29t14.5 45v189q0 140-80 261.5T505-88q-6 2-12 3t-13 1Z"/></svg></span><b>Private by design</b><span>No account, no ads, no trackers, no data sent anywhere. Your phone works for you, not for someone else.</span></div>
+      <div class="w2"><span class="ico"><svg class="sh" viewBox="0 0 100 100"><path d="M50.00 4.00 L51.60 4.11 L53.19 4.43 L54.73 4.97 L56.23 5.70 L57.65 6.61 L58.99 7.69 L60.24 8.91 L61.40 10.26 L62.44 11.70 L63.39 13.22 L64.23 14.77 L64.98 16.35 L65.65 17.91 L66.24 19.45 L66.78 20.94 L67.27 22.36 L67.75 23.69 L68.22 24.93 L68.70 26.06 L69.23 27.09 L69.80 28.01 L70.44 28.83 L71.17 29.56 L71.99 30.20 L72.91 30.77 L73.94 31.30 L75.07 31.78 L76.31 32.25 L77.64 32.73 L79.06 33.22 L80.55 33.76 L82.09 34.35 L83.65 35.02 L85.23 35.77 L86.78 36.61 L88.30 37.56 L89.74 38.60 L91.09 39.76 L92.31 41.01 L93.39 42.35 L94.30 43.77 L95.03 45.27 L95.57 46.81 L95.89 48.40 L96.00 50.00 L95.89 51.60 L95.57 53.19 L95.03 54.73 L94.30 56.23 L93.39 57.65 L92.31 58.99 L91.09 60.24 L89.74 61.40 L88.30 62.44 L86.78 63.39 L85.23 64.23 L83.65 64.98 L82.09 65.65 L80.55 66.24 L79.06 66.78 L77.64 67.27 L76.31 67.75 L75.07 68.22 L73.94 68.70 L72.91 69.23 L71.99 69.80 L71.17 70.44 L70.44 71.17 L69.80 71.99 L69.23 72.91 L68.70 73.94 L68.22 75.07 L67.75 76.31 L67.27 77.64 L66.78 79.06 L66.24 80.55 L65.65 82.09 L64.98 83.65 L64.23 85.23 L63.39 86.78 L62.44 88.30 L61.40 89.74 L60.24 91.09 L58.99 92.31 L57.65 93.39 L56.23 94.30 L54.73 95.03 L53.19 95.57 L51.60 95.89 L50.00 96.00 L48.40 95.89 L46.81 95.57 L45.27 95.03 L43.77 94.30 L42.35 93.39 L41.01 92.31 L39.76 91.09 L38.60 89.74 L37.56 88.30 L36.61 86.78 L35.77 85.23 L35.02 83.65 L34.35 82.09 L33.76 80.55 L33.22 79.06 L32.73 77.64 L32.25 76.31 L31.78 75.07 L31.30 73.94 L30.77 72.91 L30.20 71.99 L29.56 71.17 L28.83 70.44 L28.01 69.80 L27.09 69.23 L26.06 68.70 L24.93 68.22 L23.69 67.75 L22.36 67.27 L20.94 66.78 L19.45 66.24 L17.91 65.65 L16.35 64.98 L14.77 64.23 L13.22 63.39 L11.70 62.44 L10.26 61.40 L8.91 60.24 L7.69 58.99 L6.61 57.65 L5.70 56.23 L4.97 54.73 L4.43 53.19 L4.11 51.60 L4.00 50.00 L4.11 48.40 L4.43 46.81 L4.97 45.27 L5.70 43.77 L6.61 42.35 L7.69 41.01 L8.91 39.76 L10.26 38.60 L11.70 37.56 L13.22 36.61 L14.77 35.77 L16.35 35.02 L17.91 34.35 L19.45 33.76 L20.94 33.22 L22.36 32.73 L23.69 32.25 L24.93 31.78 L26.06 31.30 L27.09 30.77 L28.01 30.20 L28.83 29.56 L29.56 28.83 L30.20 28.01 L30.77 27.09 L31.30 26.06 L31.78 24.93 L32.25 23.69 L32.73 22.36 L33.22 20.94 L33.76 19.45 L34.35 17.91 L35.02 16.35 L35.77 14.77 L36.61 13.22 L37.56 11.70 L38.60 10.26 L39.76 8.91 L41.01 7.69 L42.35 6.61 L43.77 5.70 L45.27 4.97 L46.81 4.43 L48.40 4.11 Z"/></svg><svg class="i" viewBox="0 -960 960 960"><path d="M524-40q-84 0-157.5-32t-128-86.5Q184-213 152-286.5T120-444q0-128 72-232t193-146q22-8 41 5.5t18 36.5q-3 85 27 162t90 137q60 60 137 90t162 27q26-1 38.5 17.5T903-305q-44 120-147.5 192.5T524-40Z"/></svg></span><b>Digital detox</b><span>A calm home with only what you need. No endless feeds, no notification storms, no apps fighting for your attention.</span></div>
+      <div class="w3"><span class="ico"><svg class="sh" viewBox="0 0 100 100"><path d="M50.00 4.00 L51.60 4.20 L53.16 4.80 L54.65 5.75 L56.05 6.98 L57.33 8.41 L58.52 9.93 L59.61 11.45 L60.65 12.86 L61.67 14.09 L62.71 15.08 L63.82 15.79 L65.04 16.21 L66.40 16.37 L67.92 16.30 L69.58 16.08 L71.38 15.79 L73.26 15.51 L75.19 15.33 L77.08 15.33 L78.88 15.58 L80.52 16.11 L81.92 16.94 L83.06 18.08 L83.89 19.48 L84.42 21.12 L84.67 22.92 L84.67 24.81 L84.49 26.74 L84.21 28.62 L83.92 30.42 L83.70 32.08 L83.63 33.60 L83.79 34.96 L84.21 36.18 L84.92 37.29 L85.91 38.33 L87.14 39.35 L88.55 40.39 L90.07 41.48 L91.59 42.67 L93.02 43.95 L94.25 45.35 L95.20 46.84 L95.80 48.40 L96.00 50.00 L95.80 51.60 L95.20 53.16 L94.25 54.65 L93.02 56.05 L91.59 57.33 L90.07 58.52 L88.55 59.61 L87.14 60.65 L85.91 61.67 L84.92 62.71 L84.21 63.82 L83.79 65.04 L83.63 66.40 L83.70 67.92 L83.92 69.58 L84.21 71.38 L84.49 73.26 L84.67 75.19 L84.67 77.08 L84.42 78.88 L83.89 80.52 L83.06 81.92 L81.92 83.06 L80.52 83.89 L78.88 84.42 L77.08 84.67 L75.19 84.67 L73.26 84.49 L71.38 84.21 L69.58 83.92 L67.92 83.70 L66.40 83.63 L65.04 83.79 L63.82 84.21 L62.71 84.92 L61.67 85.91 L60.65 87.14 L59.61 88.55 L58.52 90.07 L57.33 91.59 L56.05 93.02 L54.65 94.25 L53.16 95.20 L51.60 95.80 L50.00 96.00 L48.40 95.80 L46.84 95.20 L45.35 94.25 L43.95 93.02 L42.67 91.59 L41.48 90.07 L40.39 88.55 L39.35 87.14 L38.33 85.91 L37.29 84.92 L36.18 84.21 L34.96 83.79 L33.60 83.63 L32.08 83.70 L30.42 83.92 L28.62 84.21 L26.74 84.49 L24.81 84.67 L22.92 84.67 L21.12 84.42 L19.48 83.89 L18.08 83.06 L16.94 81.92 L16.11 80.52 L15.58 78.88 L15.33 77.08 L15.33 75.19 L15.51 73.26 L15.79 71.38 L16.08 69.58 L16.30 67.92 L16.37 66.40 L16.21 65.04 L15.79 63.82 L15.08 62.71 L14.09 61.67 L12.86 60.65 L11.45 59.61 L9.93 58.52 L8.41 57.33 L6.98 56.05 L5.75 54.65 L4.80 53.16 L4.20 51.60 L4.00 50.00 L4.20 48.40 L4.80 46.84 L5.75 45.35 L6.98 43.95 L8.41 42.67 L9.93 41.48 L11.45 40.39 L12.86 39.35 L14.09 38.33 L15.08 37.29 L15.79 36.18 L16.21 34.96 L16.37 33.60 L16.30 32.08 L16.08 30.42 L15.79 28.62 L15.51 26.74 L15.33 24.81 L15.33 22.92 L15.58 21.12 L16.11 19.48 L16.94 18.08 L18.08 16.94 L19.48 16.11 L21.12 15.58 L22.92 15.33 L24.81 15.33 L26.74 15.51 L28.62 15.79 L30.42 16.08 L32.08 16.30 L33.60 16.37 L34.96 16.21 L36.18 15.79 L37.29 15.08 L38.33 14.09 L39.35 12.86 L40.39 11.45 L41.48 9.93 L42.67 8.41 L43.95 6.98 L45.35 5.75 L46.84 4.80 L48.40 4.20 Z"/></svg><svg class="i" viewBox="0 -960 960 960"><path d="M360-360H236q-24 0-35.5-21.5T203-423l299-430q10-14 26-19.5t33 .5q17 6 25 21t6 32l-32 259h155q26 0 36.5 23t-6.5 43L416-100q-11 13-27 17t-31-3q-15-7-23.5-21.5T328-139l32-221Z"/></svg></span><b>Smooth on old hardware</b><span>Mainline Linux, a native interface in Rust and the GPU doing the drawing. Built to fly on 1 GB of RAM.</span></div>
+      <div class="w4"><span class="ico"><svg class="sh" viewBox="0 0 100 100"><path d="M50.00 4.00 L51.60 4.17 L53.17 4.66 L54.68 5.46 L56.11 6.53 L57.44 7.82 L58.65 9.29 L59.75 10.88 L60.75 12.52 L61.65 14.15 L62.48 15.72 L63.26 17.17 L64.04 18.46 L64.84 19.57 L65.70 20.47 L66.66 21.15 L67.73 21.63 L68.93 21.93 L70.29 22.07 L71.80 22.10 L73.45 22.05 L75.22 21.99 L77.09 21.95 L79.00 21.99 L80.93 22.15 L82.81 22.47 L84.59 22.97 L86.23 23.67 L87.68 24.58 L88.89 25.70 L89.84 27.00 L90.49 28.47 L90.85 30.08 L90.92 31.78 L90.70 33.55 L90.24 35.35 L89.58 37.14 L88.76 38.89 L87.83 40.57 L86.87 42.16 L85.93 43.66 L85.07 45.07 L84.33 46.39 L83.78 47.64 L83.43 48.83 L83.31 50.00 L83.43 51.17 L83.78 52.36 L84.33 53.61 L85.07 54.93 L85.93 56.34 L86.87 57.84 L87.83 59.43 L88.76 61.11 L89.58 62.86 L90.24 64.65 L90.70 66.45 L90.92 68.22 L90.85 69.92 L90.49 71.53 L89.84 73.00 L88.89 74.30 L87.68 75.42 L86.23 76.33 L84.59 77.03 L82.81 77.53 L80.93 77.85 L79.00 78.01 L77.09 78.05 L75.22 78.01 L73.45 77.95 L71.80 77.90 L70.29 77.93 L68.93 78.07 L67.73 78.37 L66.66 78.85 L65.70 79.53 L64.84 80.43 L64.04 81.54 L63.26 82.83 L62.48 84.28 L61.65 85.85 L60.75 87.48 L59.75 89.12 L58.65 90.71 L57.44 92.18 L56.11 93.47 L54.68 94.54 L53.17 95.34 L51.60 95.83 L50.00 96.00 L48.40 95.83 L46.83 95.34 L45.32 94.54 L43.89 93.47 L42.56 92.18 L41.35 90.71 L40.25 89.12 L39.25 87.48 L38.35 85.85 L37.52 84.28 L36.74 82.83 L35.96 81.54 L35.16 80.43 L34.30 79.53 L33.34 78.85 L32.27 78.37 L31.07 78.07 L29.71 77.93 L28.20 77.90 L26.55 77.95 L24.78 78.01 L22.91 78.05 L21.00 78.01 L19.07 77.85 L17.19 77.53 L15.41 77.03 L13.77 76.33 L12.32 75.42 L11.11 74.30 L10.16 73.00 L9.51 71.53 L9.15 69.92 L9.08 68.22 L9.30 66.45 L9.76 64.65 L10.42 62.86 L11.24 61.11 L12.17 59.43 L13.13 57.84 L14.07 56.34 L14.93 54.93 L15.67 53.61 L16.22 52.36 L16.57 51.17 L16.69 50.00 L16.57 48.83 L16.22 47.64 L15.67 46.39 L14.93 45.07 L14.07 43.66 L13.13 42.16 L12.17 40.57 L11.24 38.89 L10.42 37.14 L9.76 35.35 L9.30 33.55 L9.08 31.78 L9.15 30.08 L9.51 28.47 L10.16 27.00 L11.11 25.70 L12.32 24.58 L13.77 23.67 L15.41 22.97 L17.19 22.47 L19.07 22.15 L21.00 21.99 L22.91 21.95 L24.78 21.99 L26.55 22.05 L28.20 22.10 L29.71 22.07 L31.07 21.93 L32.27 21.63 L33.34 21.15 L34.30 20.47 L35.16 19.57 L35.96 18.46 L36.74 17.17 L37.52 15.72 L38.35 14.15 L39.25 12.52 L40.25 10.88 L41.35 9.29 L42.56 7.82 L43.89 6.53 L45.32 5.46 L46.83 4.66 L48.40 4.17 Z"/></svg><svg class="i" viewBox="0 -960 960 960"><path d="M480-84q-7 0-13-1t-12-3q-135-45-215-166.5T160-516v-189q0-25 14.5-45t37.5-29l240-90q14-5 28-5t28 5l240 90q23 9 37.5 29t14.5 45v189q0 140-80 261.5T505-88q-6 2-12 3t-13 1Z"/></svg></span><b>Stable and simple</b><span>One clean system, signed updates and nothing running behind your back. Your original system stays installed.</span></div>
+      <div class="w5"><span class="ico"><svg class="sh" viewBox="0 0 100 100"><path d="M50.00 4.00 L51.60 4.10 L53.19 4.41 L54.74 4.91 L56.24 5.59 L57.68 6.43 L59.05 7.42 L60.34 8.51 L61.56 9.70 L62.69 10.94 L63.75 12.21 L64.75 13.48 L65.70 14.73 L66.62 15.93 L67.51 17.07 L68.40 18.13 L69.31 19.10 L70.25 19.97 L71.24 20.76 L72.30 21.46 L73.42 22.09 L74.63 22.65 L75.91 23.17 L77.27 23.67 L78.69 24.17 L80.17 24.68 L81.69 25.24 L83.23 25.86 L84.76 26.55 L86.26 27.34 L87.70 28.23 L89.06 29.23 L90.31 30.34 L91.42 31.56 L92.37 32.88 L93.16 34.29 L93.75 35.79 L94.15 37.34 L94.35 38.94 L94.35 40.57 L94.17 42.21 L93.81 43.84 L93.30 45.45 L92.65 47.02 L91.90 48.54 L91.07 50.00 L90.19 51.40 L89.29 52.75 L88.40 54.04 L87.53 55.28 L86.73 56.48 L86.00 57.65 L85.36 58.82 L84.81 59.98 L84.37 61.17 L84.03 62.39 L83.79 63.65 L83.62 64.97 L83.52 66.35 L83.47 67.79 L83.43 69.30 L83.40 70.87 L83.34 72.49 L83.23 74.14 L83.04 75.81 L82.75 77.48 L82.35 79.13 L81.82 80.73 L81.15 82.26 L80.34 83.69 L79.38 85.01 L78.27 86.19 L77.04 87.21 L75.68 88.07 L74.22 88.76 L72.67 89.27 L71.05 89.60 L69.39 89.76 L67.71 89.77 L66.02 89.64 L64.34 89.40 L62.69 89.06 L61.08 88.66 L59.53 88.22 L58.03 87.76 L56.58 87.33 L55.19 86.93 L53.85 86.60 L52.54 86.35 L51.26 86.20 L50.00 86.14 L48.74 86.20 L47.46 86.35 L46.15 86.60 L44.81 86.93 L43.42 87.33 L41.97 87.76 L40.47 88.22 L38.92 88.66 L37.31 89.06 L35.66 89.40 L33.98 89.64 L32.29 89.77 L30.61 89.76 L28.95 89.60 L27.33 89.27 L25.78 88.76 L24.32 88.07 L22.96 87.21 L21.73 86.19 L20.62 85.01 L19.66 83.69 L18.85 82.26 L18.18 80.73 L17.65 79.13 L17.25 77.48 L16.96 75.81 L16.77 74.14 L16.66 72.49 L16.60 70.87 L16.57 69.30 L16.53 67.79 L16.48 66.35 L16.38 64.97 L16.21 63.65 L15.97 62.39 L15.63 61.17 L15.19 59.98 L14.64 58.82 L14.00 57.65 L13.27 56.48 L12.47 55.28 L11.60 54.04 L10.71 52.75 L9.81 51.40 L8.93 50.00 L8.10 48.54 L7.35 47.02 L6.70 45.45 L6.19 43.84 L5.83 42.21 L5.65 40.57 L5.65 38.94 L5.85 37.34 L6.25 35.79 L6.84 34.29 L7.63 32.88 L8.58 31.56 L9.69 30.34 L10.94 29.23 L12.30 28.23 L13.74 27.34 L15.24 26.55 L16.77 25.86 L18.31 25.24 L19.83 24.68 L21.31 24.17 L22.73 23.67 L24.09 23.17 L25.37 22.65 L26.58 22.09 L27.70 21.46 L28.76 20.76 L29.75 19.97 L30.69 19.10 L31.60 18.13 L32.49 17.07 L33.38 15.93 L34.30 14.73 L35.25 13.48 L36.25 12.21 L37.31 10.94 L38.44 9.70 L39.66 8.51 L40.95 7.42 L42.32 6.43 L43.76 5.59 L45.26 4.91 L46.81 4.41 L48.40 4.10 Z"/></svg><svg class="i" viewBox="0 -960 960 960"><path d="m433-307 184-164q9-8 5-19t-16-13l-144-14 86-119q3-5 3.5-9.5T548-654q-4-5-10-4.5t-11 4.5L344-490q-9 8-5 19t16 13l144 14-87 119q-3 5-3 9.5t4 8.5q4 4 9.5 4t10.5-4Zm47 147q-56 0-105.5-17.5T284-227l-55 55q-6 6-13.5 9t-15.5 3q-17 0-28.5-11.5T160-200q0-8 3-15.5t9-13.5l55-55q-32-41-49.5-90.5T160-480q0-134 93-227t227-93h240q33 0 56.5 23.5T800-720v240q0 134-93 227t-227 93Z"/></svg></span><b>Save a phone</b><span>Every revived phone is one less in the landfill. Give the drawer phone to a kid, a grandparent, or keep it as your focus phone.</span></div>
+      <div class="w6"><span class="ico"><svg class="sh" viewBox="0 0 100 100"><path d="M50.00 4.00 L51.60 4.19 L53.17 4.72 L54.67 5.57 L56.09 6.64 L57.43 7.86 L58.69 9.11 L59.90 10.31 L61.08 11.36 L62.28 12.21 L63.54 12.81 L64.89 13.16 L66.35 13.28 L67.93 13.24 L69.62 13.09 L71.40 12.94 L73.20 12.87 L74.98 12.96 L76.68 13.28 L78.22 13.88 L79.57 14.76 L80.67 15.93 L81.53 17.35 L82.14 18.96 L82.54 20.70 L82.78 22.49 L82.94 24.27 L83.09 25.96 L83.32 27.52 L83.70 28.94 L84.28 30.21 L85.09 31.34 L86.13 32.38 L87.37 33.36 L88.76 34.34 L90.21 35.36 L91.64 36.47 L92.95 37.69 L94.04 39.02 L94.84 40.47 L95.30 42.01 L95.40 43.62 L95.14 45.26 L94.57 46.88 L93.76 48.47 L92.79 50.00 L91.77 51.46 L90.80 52.85 L89.97 54.20 L89.35 55.53 L88.98 56.87 L88.87 58.26 L89.00 59.72 L89.32 61.27 L89.75 62.92 L90.21 64.64 L90.59 66.40 L90.81 68.17 L90.79 69.90 L90.48 71.52 L89.84 73.00 L88.88 74.29 L87.63 75.38 L86.14 76.26 L84.50 76.96 L82.78 77.51 L81.06 77.97 L79.42 78.41 L77.92 78.91 L76.59 79.53 L75.44 80.32 L74.47 81.31 L73.63 82.52 L72.87 83.91 L72.15 85.45 L71.40 87.06 L70.55 88.66 L69.59 90.16 L68.46 91.46 L67.17 92.50 L65.73 93.23 L64.17 93.60 L62.51 93.63 L60.81 93.35 L59.10 92.83 L57.43 92.14 L55.82 91.39 L54.28 90.68 L52.80 90.10 L51.39 89.71 L50.00 89.58 L48.61 89.71 L47.20 90.10 L45.72 90.68 L44.18 91.39 L42.57 92.14 L40.90 92.83 L39.19 93.35 L37.49 93.63 L35.83 93.60 L34.27 93.23 L32.83 92.50 L31.54 91.46 L30.41 90.16 L29.45 88.66 L28.60 87.06 L27.85 85.45 L27.13 83.91 L26.37 82.52 L25.53 81.31 L24.56 80.32 L23.41 79.53 L22.08 78.91 L20.58 78.41 L18.94 77.97 L17.22 77.51 L15.50 76.96 L13.86 76.26 L12.37 75.38 L11.12 74.29 L10.16 73.00 L9.52 71.52 L9.21 69.90 L9.19 68.17 L9.41 66.40 L9.79 64.64 L10.25 62.92 L10.68 61.27 L11.00 59.72 L11.13 58.26 L11.02 56.87 L10.65 55.53 L10.03 54.20 L9.20 52.85 L8.23 51.46 L7.21 50.00 L6.24 48.47 L5.43 46.88 L4.86 45.26 L4.60 43.62 L4.70 42.01 L5.16 40.47 L5.96 39.02 L7.05 37.69 L8.36 36.47 L9.79 35.36 L11.24 34.34 L12.63 33.36 L13.87 32.38 L14.91 31.34 L15.72 30.21 L16.30 28.94 L16.68 27.52 L16.91 25.96 L17.06 24.27 L17.22 22.49 L17.46 20.70 L17.86 18.96 L18.47 17.35 L19.33 15.93 L20.43 14.76 L21.78 13.88 L23.32 13.28 L25.02 12.96 L26.80 12.87 L28.60 12.94 L30.38 13.09 L32.07 13.24 L33.65 13.28 L35.11 13.16 L36.46 12.81 L37.72 12.21 L38.92 11.36 L40.10 10.31 L41.31 9.11 L42.57 7.86 L43.91 6.64 L45.33 5.57 L46.83 4.72 L48.40 4.19 Z"/></svg><svg class="i" viewBox="0 -960 960 960"><path d="m193-479 155 155q11 11 11 28t-11 28q-11 11-28 11t-28-11L108-452q-6-6-8.5-13T97-480q0-8 2.5-15t8.5-13l184-184q12-12 28.5-12t28.5 12q12 12 12 28.5T349-635L193-479Zm574-2L612-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L668-268q-12 12-28 11.5T612-269q-12-12-12-28.5t12-28.5l155-155Z"/></svg></span><b>Free and open</b><span>GPL licensed, built in the open on GitHub. Free today, free forever.</span></div>
     </div>
   </section>
 
@@ -506,7 +508,7 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     <span class="kicker">Shop</span>
     <h2 class="round">Get one <em>ready to go.</em></h2>
     <p class="lead">Don't want to unlock and flash it yourself? Get a device with Cheip OS already installed.</p>
-    <div class="shop reveal">
+    <div class="shop reveal"><svg class="morph" viewBox="0 0 100 100"><path fill="#9ff2e214" d="M50.00 4.00 L51.60 4.17 L53.17 4.66 L54.68 5.46 L56.11 6.53 L57.44 7.82 L58.65 9.29 L59.75 10.88 L60.75 12.52 L61.65 14.15 L62.48 15.72 L63.26 17.17 L64.04 18.46 L64.84 19.57 L65.70 20.47 L66.66 21.15 L67.73 21.63 L68.93 21.93 L70.29 22.07 L71.80 22.10 L73.45 22.05 L75.22 21.99 L77.09 21.95 L79.00 21.99 L80.93 22.15 L82.81 22.47 L84.59 22.97 L86.23 23.67 L87.68 24.58 L88.89 25.70 L89.84 27.00 L90.49 28.47 L90.85 30.08 L90.92 31.78 L90.70 33.55 L90.24 35.35 L89.58 37.14 L88.76 38.89 L87.83 40.57 L86.87 42.16 L85.93 43.66 L85.07 45.07 L84.33 46.39 L83.78 47.64 L83.43 48.83 L83.31 50.00 L83.43 51.17 L83.78 52.36 L84.33 53.61 L85.07 54.93 L85.93 56.34 L86.87 57.84 L87.83 59.43 L88.76 61.11 L89.58 62.86 L90.24 64.65 L90.70 66.45 L90.92 68.22 L90.85 69.92 L90.49 71.53 L89.84 73.00 L88.89 74.30 L87.68 75.42 L86.23 76.33 L84.59 77.03 L82.81 77.53 L80.93 77.85 L79.00 78.01 L77.09 78.05 L75.22 78.01 L73.45 77.95 L71.80 77.90 L70.29 77.93 L68.93 78.07 L67.73 78.37 L66.66 78.85 L65.70 79.53 L64.84 80.43 L64.04 81.54 L63.26 82.83 L62.48 84.28 L61.65 85.85 L60.75 87.48 L59.75 89.12 L58.65 90.71 L57.44 92.18 L56.11 93.47 L54.68 94.54 L53.17 95.34 L51.60 95.83 L50.00 96.00 L48.40 95.83 L46.83 95.34 L45.32 94.54 L43.89 93.47 L42.56 92.18 L41.35 90.71 L40.25 89.12 L39.25 87.48 L38.35 85.85 L37.52 84.28 L36.74 82.83 L35.96 81.54 L35.16 80.43 L34.30 79.53 L33.34 78.85 L32.27 78.37 L31.07 78.07 L29.71 77.93 L28.20 77.90 L26.55 77.95 L24.78 78.01 L22.91 78.05 L21.00 78.01 L19.07 77.85 L17.19 77.53 L15.41 77.03 L13.77 76.33 L12.32 75.42 L11.11 74.30 L10.16 73.00 L9.51 71.53 L9.15 69.92 L9.08 68.22 L9.30 66.45 L9.76 64.65 L10.42 62.86 L11.24 61.11 L12.17 59.43 L13.13 57.84 L14.07 56.34 L14.93 54.93 L15.67 53.61 L16.22 52.36 L16.57 51.17 L16.69 50.00 L16.57 48.83 L16.22 47.64 L15.67 46.39 L14.93 45.07 L14.07 43.66 L13.13 42.16 L12.17 40.57 L11.24 38.89 L10.42 37.14 L9.76 35.35 L9.30 33.55 L9.08 31.78 L9.15 30.08 L9.51 28.47 L10.16 27.00 L11.11 25.70 L12.32 24.58 L13.77 23.67 L15.41 22.97 L17.19 22.47 L19.07 22.15 L21.00 21.99 L22.91 21.95 L24.78 21.99 L26.55 22.05 L28.20 22.10 L29.71 22.07 L31.07 21.93 L32.27 21.63 L33.34 21.15 L34.30 20.47 L35.16 19.57 L35.96 18.46 L36.74 17.17 L37.52 15.72 L38.35 14.15 L39.25 12.52 L40.25 10.88 L41.35 9.29 L42.56 7.82 L43.89 6.53 L45.32 5.46 L46.83 4.66 L48.40 4.17 Z" data-seq="flower,cookie,clover,sunny"/></svg>
       <div class="product">
         <div class="lumia grey"><div class="glass"><div class="screen"><img src="img/wp4.webp" alt="Grey Lumia 735 with Cheip OS"></div></div></div>
         <div class="sd"><b>32</b><span>GB microSD</span></div>
@@ -528,7 +530,7 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
         <p class="fine">Cheip OS is experimental: Wi-Fi, sound, calls and camera don't work yet in Cheip OS (see the status above). Windows Phone on the same phone still works as before. Limited units. After your preorder we email you the payment details; the phone ships within about 15 days of payment.</p>
       </div>
     </div>
-    <div class="soon-grid reveal">
+    <div class="soon-grid">
       <div class="soonc"><div class="lumia green"><div class="glass"><div class="screen"><img src="img/wp0.webp" alt=""></div></div></div><div><b>Lumia 830</b><span>Coming to the shop</span></div></div>
       <div class="soonc"><div class="lumia white"><div class="glass"><div class="screen"><img src="img/wp2.webp" alt=""></div></div></div><div><b>Lumia 630 / 635</b><span>Coming to the shop</span></div></div>
       <div class="soonc"><div class="lumia grey"><div class="glass"><div class="screen"><img src="img/wp3.webp" alt=""></div></div></div><div><b>Moto G (2013 / 2014)</b><span>Coming to the shop</span></div></div>
@@ -571,37 +573,37 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     <h2 class="round">Everything a phone needs. <em>Nothing it doesn't.</em></h2>
     <p class="lead">Built from scratch in Rust, on mainline Linux. Light enough for 1 GB of RAM.</p>
     <div class="bento">
-      <div class="tile t-big g1 reveal">
+      <div class="tile t-big g1">
         <span class="tag ok">Working</span>
         <h3>Drawn by the GPU</h3>
         <p>The Adreno 305 renders the whole interface straight to the screen, with all four CPU cores free for your apps.</p>
         <div class="lumia white shot"><div class="glass"><div class="screen"><img src="img/controls.webp" alt="Quick settings"></div></div></div>
       </div>
-      <div class="tile t-sm g2 reveal">
+      <div class="tile t-sm g2">
         <span class="tag ok">Working</span>
         <h3>Light on memory</h3>
         <p>No Android underneath. The whole system idles in a fraction of the 1 GB.</p>
         <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
-      <div class="tile t-sm g3 reveal">
+      <div class="tile t-sm g3">
         <span class="tag ok">Working</span>
         <h3>Settings with search</h3>
         <p>Type a word, land on the right switch.</p>
         <div class="lumia orange shot"><div class="glass"><div class="screen"><img src="img/settings.webp" alt="Settings"></div></div></div>
       </div>
-      <div class="tile t-big g4 reveal">
+      <div class="tile t-big g4">
         <span class="tag ok">Working</span>
         <h3>Files, gallery and music</h3>
         <p>Photos, videos, music with covers, PDF and Word documents, all in one Files app.</p>
         <div class="lumia green shot"><div class="glass"><div class="screen"><img src="img/gallery.webp" alt="Gallery"></div></div></div>
       </div>
-      <div class="tile t-md g2 reveal">
+      <div class="tile t-md g2">
         <span class="tag ok">Working</span>
         <h3>The daily apps</h3>
         <p>Clock with alarms, timer and stopwatch. Calendar, notes, calculator.</p>
         <div class="lumia grey shot"><div class="glass"><div class="screen"><img src="img/clock.webp" alt="Clock"></div></div></div>
       </div>
-      <div class="tile t-md g1 reveal">
+      <div class="tile t-md g1">
         <span class="tag soon">Coming</span>
         <h3>Android apps</h3>
         <p>Open an APK from Files, check that it fits your phone, install. The Android layer behind it is still in the works.</p>
@@ -614,7 +616,7 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     <span class="kicker">Honest status</span>
     <h2 class="round">What works <em>today.</em></h2>
     <p class="lead">Tested on the Lumia 735, the first supported phone. Only what we have seen on real hardware counts as working.</p>
-    <div class="status reveal">
+    <div class="status">
       <div class="scol ok">
         <h3><i></i>Working</h3>
         <ul>
@@ -793,7 +795,7 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
 
 <footer>
   <div class="wrap">
-    <div class="fb"><svg class="logo" viewBox="0 0 100 100"><use href="#cookie" fill="url(#lg)"/></svg>Cheip OS</div>
+    <div class="fb"><svg class="logo" viewBox="0 0 100 100"><use href="#cookie" fill="#006b5f"/></svg>Cheip OS</div>
     <p>Made by <a href="https://cheipstudio.org">Cheip Studio</a> · <a href="https://github.com/cheipstudio-cmyk/cheip-os">Source on GitHub</a> · GPL-3.0-or-later · <a href="mailto:cheipstudio@gmail.com">cheipstudio@gmail.com</a></p>
     <p>Built on postmarketOS and mainline Linux. Boot chain: <a href="https://github.com/imbushuo/boot-shim">BootShim</a> and <a href="https://github.com/msm8916-mainline/lk2nd">lk2nd</a>. Unlock: <a href="https://github.com/ReneLergner/WPinternals">WPInternals</a>. USB: <a href="https://github.com/kdrag0n/fastboot.js">fastboot.js</a> (MIT).</p>
     <p>Not affiliated with Microsoft or Nokia. Lumia is a trademark of its owner. Experimental software, use it at your own risk.</p>
@@ -886,6 +888,44 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     const body = `Preorder: Lumia 735 Cheip Edition (EUR 99, shipping included)\n\nName: ${f.get("name")}\nEmail: ${f.get("email")}\nAddress: ${f.get("address")}\nCity: ${f.get("city")}\nPostal code: ${f.get("zip")}\nCountry: ${f.get("country")}\n`;
     location.href = "mailto:cheipstudio@gmail.com?subject=" + encodeURIComponent("Preorder Lumia 735 Cheip Edition") + "&body=" + encodeURIComponent(body);
     document.getElementById("po-done").hidden = false;
+  });
+
+
+  // Material 3 Expressive shape morphing: every shape has the same 180 points,
+  // so one can flow into the next with a spring and a slow turn
+  const SH = {"cookie": "M50.00 4.00 L51.60 4.19 L53.17 4.72 L54.67 5.57 L56.09 6.64 L57.43 7.86 L58.69 9.11 L59.90 10.31 L61.08 11.36 L62.28 12.21 L63.54 12.81 L64.89 13.16 L66.35 13.28 L67.93 13.24 L69.62 13.09 L71.40 12.94 L73.20 12.87 L74.98 12.96 L76.68 13.28 L78.22 13.88 L79.57 14.76 L80.67 15.93 L81.53 17.35 L82.14 18.96 L82.54 20.70 L82.78 22.49 L82.94 24.27 L83.09 25.96 L83.32 27.52 L83.70 28.94 L84.28 30.21 L85.09 31.34 L86.13 32.38 L87.37 33.36 L88.76 34.34 L90.21 35.36 L91.64 36.47 L92.95 37.69 L94.04 39.02 L94.84 40.47 L95.30 42.01 L95.40 43.62 L95.14 45.26 L94.57 46.88 L93.76 48.47 L92.79 50.00 L91.77 51.46 L90.80 52.85 L89.97 54.20 L89.35 55.53 L88.98 56.87 L88.87 58.26 L89.00 59.72 L89.32 61.27 L89.75 62.92 L90.21 64.64 L90.59 66.40 L90.81 68.17 L90.79 69.90 L90.48 71.52 L89.84 73.00 L88.88 74.29 L87.63 75.38 L86.14 76.26 L84.50 76.96 L82.78 77.51 L81.06 77.97 L79.42 78.41 L77.92 78.91 L76.59 79.53 L75.44 80.32 L74.47 81.31 L73.63 82.52 L72.87 83.91 L72.15 85.45 L71.40 87.06 L70.55 88.66 L69.59 90.16 L68.46 91.46 L67.17 92.50 L65.73 93.23 L64.17 93.60 L62.51 93.63 L60.81 93.35 L59.10 92.83 L57.43 92.14 L55.82 91.39 L54.28 90.68 L52.80 90.10 L51.39 89.71 L50.00 89.58 L48.61 89.71 L47.20 90.10 L45.72 90.68 L44.18 91.39 L42.57 92.14 L40.90 92.83 L39.19 93.35 L37.49 93.63 L35.83 93.60 L34.27 93.23 L32.83 92.50 L31.54 91.46 L30.41 90.16 L29.45 88.66 L28.60 87.06 L27.85 85.45 L27.13 83.91 L26.37 82.52 L25.53 81.31 L24.56 80.32 L23.41 79.53 L22.08 78.91 L20.58 78.41 L18.94 77.97 L17.22 77.51 L15.50 76.96 L13.86 76.26 L12.37 75.38 L11.12 74.29 L10.16 73.00 L9.52 71.52 L9.21 69.90 L9.19 68.17 L9.41 66.40 L9.79 64.64 L10.25 62.92 L10.68 61.27 L11.00 59.72 L11.13 58.26 L11.02 56.87 L10.65 55.53 L10.03 54.20 L9.20 52.85 L8.23 51.46 L7.21 50.00 L6.24 48.47 L5.43 46.88 L4.86 45.26 L4.60 43.62 L4.70 42.01 L5.16 40.47 L5.96 39.02 L7.05 37.69 L8.36 36.47 L9.79 35.36 L11.24 34.34 L12.63 33.36 L13.87 32.38 L14.91 31.34 L15.72 30.21 L16.30 28.94 L16.68 27.52 L16.91 25.96 L17.06 24.27 L17.22 22.49 L17.46 20.70 L17.86 18.96 L18.47 17.35 L19.33 15.93 L20.43 14.76 L21.78 13.88 L23.32 13.28 L25.02 12.96 L26.80 12.87 L28.60 12.94 L30.38 13.09 L32.07 13.24 L33.65 13.28 L35.11 13.16 L36.46 12.81 L37.72 12.21 L38.92 11.36 L40.10 10.31 L41.31 9.11 L42.57 7.86 L43.91 6.64 L45.33 5.57 L46.83 4.72 L48.40 4.19 Z", "clover": "M50.00 4.00 L51.60 4.11 L53.19 4.43 L54.73 4.97 L56.23 5.70 L57.65 6.61 L58.99 7.69 L60.24 8.91 L61.40 10.26 L62.44 11.70 L63.39 13.22 L64.23 14.77 L64.98 16.35 L65.65 17.91 L66.24 19.45 L66.78 20.94 L67.27 22.36 L67.75 23.69 L68.22 24.93 L68.70 26.06 L69.23 27.09 L69.80 28.01 L70.44 28.83 L71.17 29.56 L71.99 30.20 L72.91 30.77 L73.94 31.30 L75.07 31.78 L76.31 32.25 L77.64 32.73 L79.06 33.22 L80.55 33.76 L82.09 34.35 L83.65 35.02 L85.23 35.77 L86.78 36.61 L88.30 37.56 L89.74 38.60 L91.09 39.76 L92.31 41.01 L93.39 42.35 L94.30 43.77 L95.03 45.27 L95.57 46.81 L95.89 48.40 L96.00 50.00 L95.89 51.60 L95.57 53.19 L95.03 54.73 L94.30 56.23 L93.39 57.65 L92.31 58.99 L91.09 60.24 L89.74 61.40 L88.30 62.44 L86.78 63.39 L85.23 64.23 L83.65 64.98 L82.09 65.65 L80.55 66.24 L79.06 66.78 L77.64 67.27 L76.31 67.75 L75.07 68.22 L73.94 68.70 L72.91 69.23 L71.99 69.80 L71.17 70.44 L70.44 71.17 L69.80 71.99 L69.23 72.91 L68.70 73.94 L68.22 75.07 L67.75 76.31 L67.27 77.64 L66.78 79.06 L66.24 80.55 L65.65 82.09 L64.98 83.65 L64.23 85.23 L63.39 86.78 L62.44 88.30 L61.40 89.74 L60.24 91.09 L58.99 92.31 L57.65 93.39 L56.23 94.30 L54.73 95.03 L53.19 95.57 L51.60 95.89 L50.00 96.00 L48.40 95.89 L46.81 95.57 L45.27 95.03 L43.77 94.30 L42.35 93.39 L41.01 92.31 L39.76 91.09 L38.60 89.74 L37.56 88.30 L36.61 86.78 L35.77 85.23 L35.02 83.65 L34.35 82.09 L33.76 80.55 L33.22 79.06 L32.73 77.64 L32.25 76.31 L31.78 75.07 L31.30 73.94 L30.77 72.91 L30.20 71.99 L29.56 71.17 L28.83 70.44 L28.01 69.80 L27.09 69.23 L26.06 68.70 L24.93 68.22 L23.69 67.75 L22.36 67.27 L20.94 66.78 L19.45 66.24 L17.91 65.65 L16.35 64.98 L14.77 64.23 L13.22 63.39 L11.70 62.44 L10.26 61.40 L8.91 60.24 L7.69 58.99 L6.61 57.65 L5.70 56.23 L4.97 54.73 L4.43 53.19 L4.11 51.60 L4.00 50.00 L4.11 48.40 L4.43 46.81 L4.97 45.27 L5.70 43.77 L6.61 42.35 L7.69 41.01 L8.91 39.76 L10.26 38.60 L11.70 37.56 L13.22 36.61 L14.77 35.77 L16.35 35.02 L17.91 34.35 L19.45 33.76 L20.94 33.22 L22.36 32.73 L23.69 32.25 L24.93 31.78 L26.06 31.30 L27.09 30.77 L28.01 30.20 L28.83 29.56 L29.56 28.83 L30.20 28.01 L30.77 27.09 L31.30 26.06 L31.78 24.93 L32.25 23.69 L32.73 22.36 L33.22 20.94 L33.76 19.45 L34.35 17.91 L35.02 16.35 L35.77 14.77 L36.61 13.22 L37.56 11.70 L38.60 10.26 L39.76 8.91 L41.01 7.69 L42.35 6.61 L43.77 5.70 L45.27 4.97 L46.81 4.43 L48.40 4.11 Z", "sunny": "M50.00 4.00 L51.60 4.20 L53.16 4.80 L54.65 5.75 L56.05 6.98 L57.33 8.41 L58.52 9.93 L59.61 11.45 L60.65 12.86 L61.67 14.09 L62.71 15.08 L63.82 15.79 L65.04 16.21 L66.40 16.37 L67.92 16.30 L69.58 16.08 L71.38 15.79 L73.26 15.51 L75.19 15.33 L77.08 15.33 L78.88 15.58 L80.52 16.11 L81.92 16.94 L83.06 18.08 L83.89 19.48 L84.42 21.12 L84.67 22.92 L84.67 24.81 L84.49 26.74 L84.21 28.62 L83.92 30.42 L83.70 32.08 L83.63 33.60 L83.79 34.96 L84.21 36.18 L84.92 37.29 L85.91 38.33 L87.14 39.35 L88.55 40.39 L90.07 41.48 L91.59 42.67 L93.02 43.95 L94.25 45.35 L95.20 46.84 L95.80 48.40 L96.00 50.00 L95.80 51.60 L95.20 53.16 L94.25 54.65 L93.02 56.05 L91.59 57.33 L90.07 58.52 L88.55 59.61 L87.14 60.65 L85.91 61.67 L84.92 62.71 L84.21 63.82 L83.79 65.04 L83.63 66.40 L83.70 67.92 L83.92 69.58 L84.21 71.38 L84.49 73.26 L84.67 75.19 L84.67 77.08 L84.42 78.88 L83.89 80.52 L83.06 81.92 L81.92 83.06 L80.52 83.89 L78.88 84.42 L77.08 84.67 L75.19 84.67 L73.26 84.49 L71.38 84.21 L69.58 83.92 L67.92 83.70 L66.40 83.63 L65.04 83.79 L63.82 84.21 L62.71 84.92 L61.67 85.91 L60.65 87.14 L59.61 88.55 L58.52 90.07 L57.33 91.59 L56.05 93.02 L54.65 94.25 L53.16 95.20 L51.60 95.80 L50.00 96.00 L48.40 95.80 L46.84 95.20 L45.35 94.25 L43.95 93.02 L42.67 91.59 L41.48 90.07 L40.39 88.55 L39.35 87.14 L38.33 85.91 L37.29 84.92 L36.18 84.21 L34.96 83.79 L33.60 83.63 L32.08 83.70 L30.42 83.92 L28.62 84.21 L26.74 84.49 L24.81 84.67 L22.92 84.67 L21.12 84.42 L19.48 83.89 L18.08 83.06 L16.94 81.92 L16.11 80.52 L15.58 78.88 L15.33 77.08 L15.33 75.19 L15.51 73.26 L15.79 71.38 L16.08 69.58 L16.30 67.92 L16.37 66.40 L16.21 65.04 L15.79 63.82 L15.08 62.71 L14.09 61.67 L12.86 60.65 L11.45 59.61 L9.93 58.52 L8.41 57.33 L6.98 56.05 L5.75 54.65 L4.80 53.16 L4.20 51.60 L4.00 50.00 L4.20 48.40 L4.80 46.84 L5.75 45.35 L6.98 43.95 L8.41 42.67 L9.93 41.48 L11.45 40.39 L12.86 39.35 L14.09 38.33 L15.08 37.29 L15.79 36.18 L16.21 34.96 L16.37 33.60 L16.30 32.08 L16.08 30.42 L15.79 28.62 L15.51 26.74 L15.33 24.81 L15.33 22.92 L15.58 21.12 L16.11 19.48 L16.94 18.08 L18.08 16.94 L19.48 16.11 L21.12 15.58 L22.92 15.33 L24.81 15.33 L26.74 15.51 L28.62 15.79 L30.42 16.08 L32.08 16.30 L33.60 16.37 L34.96 16.21 L36.18 15.79 L37.29 15.08 L38.33 14.09 L39.35 12.86 L40.39 11.45 L41.48 9.93 L42.67 8.41 L43.95 6.98 L45.35 5.75 L46.84 4.80 L48.40 4.20 Z", "flower": "M50.00 4.00 L51.60 4.17 L53.17 4.66 L54.68 5.46 L56.11 6.53 L57.44 7.82 L58.65 9.29 L59.75 10.88 L60.75 12.52 L61.65 14.15 L62.48 15.72 L63.26 17.17 L64.04 18.46 L64.84 19.57 L65.70 20.47 L66.66 21.15 L67.73 21.63 L68.93 21.93 L70.29 22.07 L71.80 22.10 L73.45 22.05 L75.22 21.99 L77.09 21.95 L79.00 21.99 L80.93 22.15 L82.81 22.47 L84.59 22.97 L86.23 23.67 L87.68 24.58 L88.89 25.70 L89.84 27.00 L90.49 28.47 L90.85 30.08 L90.92 31.78 L90.70 33.55 L90.24 35.35 L89.58 37.14 L88.76 38.89 L87.83 40.57 L86.87 42.16 L85.93 43.66 L85.07 45.07 L84.33 46.39 L83.78 47.64 L83.43 48.83 L83.31 50.00 L83.43 51.17 L83.78 52.36 L84.33 53.61 L85.07 54.93 L85.93 56.34 L86.87 57.84 L87.83 59.43 L88.76 61.11 L89.58 62.86 L90.24 64.65 L90.70 66.45 L90.92 68.22 L90.85 69.92 L90.49 71.53 L89.84 73.00 L88.89 74.30 L87.68 75.42 L86.23 76.33 L84.59 77.03 L82.81 77.53 L80.93 77.85 L79.00 78.01 L77.09 78.05 L75.22 78.01 L73.45 77.95 L71.80 77.90 L70.29 77.93 L68.93 78.07 L67.73 78.37 L66.66 78.85 L65.70 79.53 L64.84 80.43 L64.04 81.54 L63.26 82.83 L62.48 84.28 L61.65 85.85 L60.75 87.48 L59.75 89.12 L58.65 90.71 L57.44 92.18 L56.11 93.47 L54.68 94.54 L53.17 95.34 L51.60 95.83 L50.00 96.00 L48.40 95.83 L46.83 95.34 L45.32 94.54 L43.89 93.47 L42.56 92.18 L41.35 90.71 L40.25 89.12 L39.25 87.48 L38.35 85.85 L37.52 84.28 L36.74 82.83 L35.96 81.54 L35.16 80.43 L34.30 79.53 L33.34 78.85 L32.27 78.37 L31.07 78.07 L29.71 77.93 L28.20 77.90 L26.55 77.95 L24.78 78.01 L22.91 78.05 L21.00 78.01 L19.07 77.85 L17.19 77.53 L15.41 77.03 L13.77 76.33 L12.32 75.42 L11.11 74.30 L10.16 73.00 L9.51 71.53 L9.15 69.92 L9.08 68.22 L9.30 66.45 L9.76 64.65 L10.42 62.86 L11.24 61.11 L12.17 59.43 L13.13 57.84 L14.07 56.34 L14.93 54.93 L15.67 53.61 L16.22 52.36 L16.57 51.17 L16.69 50.00 L16.57 48.83 L16.22 47.64 L15.67 46.39 L14.93 45.07 L14.07 43.66 L13.13 42.16 L12.17 40.57 L11.24 38.89 L10.42 37.14 L9.76 35.35 L9.30 33.55 L9.08 31.78 L9.15 30.08 L9.51 28.47 L10.16 27.00 L11.11 25.70 L12.32 24.58 L13.77 23.67 L15.41 22.97 L17.19 22.47 L19.07 22.15 L21.00 21.99 L22.91 21.95 L24.78 21.99 L26.55 22.05 L28.20 22.10 L29.71 22.07 L31.07 21.93 L32.27 21.63 L33.34 21.15 L34.30 20.47 L35.16 19.57 L35.96 18.46 L36.74 17.17 L37.52 15.72 L38.35 14.15 L39.25 12.52 L40.25 10.88 L41.35 9.29 L42.56 7.82 L43.89 6.53 L45.32 5.46 L46.83 4.66 L48.40 4.17 Z", "puffy": "M50.00 4.00 L51.60 4.10 L53.19 4.41 L54.74 4.91 L56.24 5.59 L57.68 6.43 L59.05 7.42 L60.34 8.51 L61.56 9.70 L62.69 10.94 L63.75 12.21 L64.75 13.48 L65.70 14.73 L66.62 15.93 L67.51 17.07 L68.40 18.13 L69.31 19.10 L70.25 19.97 L71.24 20.76 L72.30 21.46 L73.42 22.09 L74.63 22.65 L75.91 23.17 L77.27 23.67 L78.69 24.17 L80.17 24.68 L81.69 25.24 L83.23 25.86 L84.76 26.55 L86.26 27.34 L87.70 28.23 L89.06 29.23 L90.31 30.34 L91.42 31.56 L92.37 32.88 L93.16 34.29 L93.75 35.79 L94.15 37.34 L94.35 38.94 L94.35 40.57 L94.17 42.21 L93.81 43.84 L93.30 45.45 L92.65 47.02 L91.90 48.54 L91.07 50.00 L90.19 51.40 L89.29 52.75 L88.40 54.04 L87.53 55.28 L86.73 56.48 L86.00 57.65 L85.36 58.82 L84.81 59.98 L84.37 61.17 L84.03 62.39 L83.79 63.65 L83.62 64.97 L83.52 66.35 L83.47 67.79 L83.43 69.30 L83.40 70.87 L83.34 72.49 L83.23 74.14 L83.04 75.81 L82.75 77.48 L82.35 79.13 L81.82 80.73 L81.15 82.26 L80.34 83.69 L79.38 85.01 L78.27 86.19 L77.04 87.21 L75.68 88.07 L74.22 88.76 L72.67 89.27 L71.05 89.60 L69.39 89.76 L67.71 89.77 L66.02 89.64 L64.34 89.40 L62.69 89.06 L61.08 88.66 L59.53 88.22 L58.03 87.76 L56.58 87.33 L55.19 86.93 L53.85 86.60 L52.54 86.35 L51.26 86.20 L50.00 86.14 L48.74 86.20 L47.46 86.35 L46.15 86.60 L44.81 86.93 L43.42 87.33 L41.97 87.76 L40.47 88.22 L38.92 88.66 L37.31 89.06 L35.66 89.40 L33.98 89.64 L32.29 89.77 L30.61 89.76 L28.95 89.60 L27.33 89.27 L25.78 88.76 L24.32 88.07 L22.96 87.21 L21.73 86.19 L20.62 85.01 L19.66 83.69 L18.85 82.26 L18.18 80.73 L17.65 79.13 L17.25 77.48 L16.96 75.81 L16.77 74.14 L16.66 72.49 L16.60 70.87 L16.57 69.30 L16.53 67.79 L16.48 66.35 L16.38 64.97 L16.21 63.65 L15.97 62.39 L15.63 61.17 L15.19 59.98 L14.64 58.82 L14.00 57.65 L13.27 56.48 L12.47 55.28 L11.60 54.04 L10.71 52.75 L9.81 51.40 L8.93 50.00 L8.10 48.54 L7.35 47.02 L6.70 45.45 L6.19 43.84 L5.83 42.21 L5.65 40.57 L5.65 38.94 L5.85 37.34 L6.25 35.79 L6.84 34.29 L7.63 32.88 L8.58 31.56 L9.69 30.34 L10.94 29.23 L12.30 28.23 L13.74 27.34 L15.24 26.55 L16.77 25.86 L18.31 25.24 L19.83 24.68 L21.31 24.17 L22.73 23.67 L24.09 23.17 L25.37 22.65 L26.58 22.09 L27.70 21.46 L28.76 20.76 L29.75 19.97 L30.69 19.10 L31.60 18.13 L32.49 17.07 L33.38 15.93 L34.30 14.73 L35.25 13.48 L36.25 12.21 L37.31 10.94 L38.44 9.70 L39.66 8.51 L40.95 7.42 L42.32 6.43 L43.76 5.59 L45.26 4.91 L46.81 4.41 L48.40 4.10 Z", "circle": "M50.00 4.00 L51.61 4.03 L53.21 4.11 L54.81 4.25 L56.40 4.45 L57.99 4.70 L59.56 5.01 L61.13 5.37 L62.68 5.78 L64.21 6.25 L65.73 6.77 L67.23 7.35 L68.71 7.98 L70.17 8.66 L71.60 9.38 L73.00 10.16 L74.38 10.99 L75.72 11.86 L77.04 12.79 L78.32 13.75 L79.57 14.76 L80.78 15.82 L81.95 16.91 L83.09 18.05 L84.18 19.22 L85.24 20.43 L86.25 21.68 L87.21 22.96 L88.14 24.28 L89.01 25.62 L89.84 27.00 L90.62 28.40 L91.34 29.83 L92.02 31.29 L92.65 32.77 L93.23 34.27 L93.75 35.79 L94.22 37.32 L94.63 38.87 L94.99 40.44 L95.30 42.01 L95.55 43.60 L95.75 45.19 L95.89 46.79 L95.97 48.39 L96.00 50.00 L95.97 51.61 L95.89 53.21 L95.75 54.81 L95.55 56.40 L95.30 57.99 L94.99 59.56 L94.63 61.13 L94.22 62.68 L93.75 64.21 L93.23 65.73 L92.65 67.23 L92.02 68.71 L91.34 70.17 L90.62 71.60 L89.84 73.00 L89.01 74.38 L88.14 75.72 L87.21 77.04 L86.25 78.32 L85.24 79.57 L84.18 80.78 L83.09 81.95 L81.95 83.09 L80.78 84.18 L79.57 85.24 L78.32 86.25 L77.04 87.21 L75.72 88.14 L74.38 89.01 L73.00 89.84 L71.60 90.62 L70.17 91.34 L68.71 92.02 L67.23 92.65 L65.73 93.23 L64.21 93.75 L62.68 94.22 L61.13 94.63 L59.56 94.99 L57.99 95.30 L56.40 95.55 L54.81 95.75 L53.21 95.89 L51.61 95.97 L50.00 96.00 L48.39 95.97 L46.79 95.89 L45.19 95.75 L43.60 95.55 L42.01 95.30 L40.44 94.99 L38.87 94.63 L37.32 94.22 L35.79 93.75 L34.27 93.23 L32.77 92.65 L31.29 92.02 L29.83 91.34 L28.40 90.62 L27.00 89.84 L25.62 89.01 L24.28 88.14 L22.96 87.21 L21.68 86.25 L20.43 85.24 L19.22 84.18 L18.05 83.09 L16.91 81.95 L15.82 80.78 L14.76 79.57 L13.75 78.32 L12.79 77.04 L11.86 75.72 L10.99 74.38 L10.16 73.00 L9.38 71.60 L8.66 70.17 L7.98 68.71 L7.35 67.23 L6.77 65.73 L6.25 64.21 L5.78 62.68 L5.37 61.13 L5.01 59.56 L4.70 57.99 L4.45 56.40 L4.25 54.81 L4.11 53.21 L4.03 51.61 L4.00 50.00 L4.03 48.39 L4.11 46.79 L4.25 45.19 L4.45 43.60 L4.70 42.01 L5.01 40.44 L5.37 38.87 L5.78 37.32 L6.25 35.79 L6.77 34.27 L7.35 32.77 L7.98 31.29 L8.66 29.83 L9.38 28.40 L10.16 27.00 L10.99 25.62 L11.86 24.28 L12.79 22.96 L13.75 21.68 L14.76 20.43 L15.82 19.22 L16.91 18.05 L18.05 16.91 L19.22 15.82 L20.43 14.76 L21.68 13.75 L22.96 12.79 L24.28 11.86 L25.62 10.99 L27.00 10.16 L28.40 9.38 L29.83 8.66 L31.29 7.98 L32.77 7.35 L34.27 6.77 L35.79 6.25 L37.32 5.78 L38.87 5.37 L40.44 5.01 L42.01 4.70 L43.60 4.45 L45.19 4.25 L46.79 4.11 L48.39 4.03 Z"};
+  const pts = (d) => d.replace(/[MZ]/g, "").split(" L").map((p) => p.trim().split(" ").map(Number));
+  const P = Object.fromEntries(Object.entries(SH).map(([k, v]) => [k, pts(v)]));
+  const spring = (t) => 1 - Math.cos(t * Math.PI * 1.2) * Math.exp(-5 * t);
+  document.querySelectorAll("path[data-seq]").forEach((path, n) => {
+    const seq = path.dataset.seq.split(",");
+    let i = 0, t0 = performance.now() + n * 700;
+    const dur = 1400, hold = 2200;
+    const svg = path.ownerSVGElement;
+    const frame = (now) => {
+      const e = now - t0;
+      const a = P[seq[i % seq.length]], b = P[seq[(i + 1) % seq.length]];
+      let k = Math.max(0, Math.min(1, (e - hold) / dur));
+      if (e > hold) {
+        const s2 = spring(k);
+        path.setAttribute("d", "M" + a.map((p, j) => (p[0] + (b[j][0] - p[0]) * s2).toFixed(2) + " " + (p[1] + (b[j][1] - p[1]) * s2).toFixed(2)).join(" L") + " Z");
+      }
+      if (e > hold + dur) { i++; t0 = now; }
+      svg.style.transform = `rotate(${(now / 90 + n * 40) % 360}deg)`;
+      requestAnimationFrame(frame);
+    };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(frame);
+  });
+
+  // Hero phones drift with the scroll, each at its own speed
+  const ph = [...document.querySelectorAll(".stage .lumia")];
+  const sp = [0.18, 0.1, -0.06];
+  addEventListener("scroll", () => { const y = scrollY; ph.forEach((el, i) => el.style.setProperty("--py", (y * sp[i]).toFixed(1) + "px")); }, { passive: true });
+
+  // Staggered reveal inside grids
+  document.querySelectorAll(".why > div, .bento > .tile, .status > .scol, .soon-grid > *").forEach((el) => {
+    const i = [...el.parentElement.children].indexOf(el);
+    el.classList.add("reveal"); el.style.setProperty("--d", (i % 6) * 0.08 + "s");
   });
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
