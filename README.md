@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="Cheip OS for Lumia 735" width="100%">
+  <img src="docs/banner.jpg" alt="Cheip OS" width="100%">
 </p>
 
 <p align="center">
@@ -11,20 +11,25 @@
 
 ---
 
-**Cheip OS** is a light phone system for the **Nokia Lumia 735**, built on mainline Linux with its own interface written in Rust. It is made for 1 GB of RAM, installs on a microSD from a web page, and leaves Windows Phone on the phone.
+**Cheip OS** is a light phone system for phones the world left behind, built on mainline Linux with its own interface written in Rust. It is made to fly on 1 GB of RAM and installs from a web page.
 
 <p align="center"><img src="docs/gallery.jpg" alt="Cheip OS screens" width="100%"></p>
 
+## Phones
+
+| Phone | Status |
+|---|---|
+| Lumia 735 | **Available** |
+| Lumia 830, 630 / 635 | Next (same Snapdragon 400 family) |
+| Lumia 730, 640, 640 XL | Planned |
+| Lumia 950 / 950 XL | Later |
+| Selected Android phones | Later, as a Cheip OS ROM |
+
 ## Install
 
-Open **[cheipstudio-cmyk.github.io/cheip-os](https://cheipstudio-cmyk.github.io/cheip-os/)** in Chrome or Edge on a Windows PC and follow the steps. About 20 minutes the first time, 5 minutes for each update.
+Open **[cheipstudio-cmyk.github.io/cheip-os](https://cheipstudio-cmyk.github.io/cheip-os/)** in Chrome or Edge on a Windows PC and follow the steps. About 20 minutes the first time, 5 minutes for each update. Cheip OS runs from a microSD card and Windows Phone stays on the phone.
 
-You need:
-
-- a Lumia 735 (RM-1038), charged above 50%
-- a microSD card of 8 GB or more
-- a USB data cable
-- for the one-time bootloader unlock with [WPInternals](https://github.com/ReneLergner/WPinternals): your phone's own FFU firmware, the emergency programmer for your model and a donor FFU (a Lumia 550 FFU works for the 735). All are on [LumiaDB](https://lumiadb.com/?model=RM-1038).
+For the one-time bootloader unlock with [WPInternals](https://github.com/ReneLergner/WPinternals) you need your phone's own FFU firmware, the emergency programmer for your model and a donor FFU. For the Lumia 735: its own FFU plus a Lumia 550 donor, all on [LumiaDB](https://lumiadb.com/?model=RM-1038).
 
 ## Status
 
@@ -36,7 +41,7 @@ You need:
 | Home, settings, files, clock, calendar, notes, calculator | Over-the-air updates | GPS, Bluetooth |
 | Dual boot with Windows Phone | Android apps | |
 
-Only what has been tested on a real Lumia 735 is listed as working.
+Tested on the Lumia 735. Only what works on real hardware is listed as working.
 
 ## Make it yours
 

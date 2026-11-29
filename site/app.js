@@ -6,12 +6,13 @@ import { parseHive, writeHive, bcdAddCheip, bcdEntries } from "./bcd.mjs";
 const REPO = "cheipstudio-cmyk/cheip-os";
 
 const DEVICES = [
-  { id: "735", name: "Lumia 735", code: "RM-1038 · superman-lte", soc: "MSM8926", status: "ok", label: "Experimental", fill: "#82d5c7" },
-  { id: "730", name: "Lumia 730 Dual SIM", code: "RM-1040 · superman", soc: "MSM8226", status: "soon", fill: "#f2bd7b" },
-  { id: "640", name: "Lumia 640", code: "RM-1072/1077 · dempsey", soc: "MSM8926", status: "soon", fill: "#c4b5fd" },
-  { id: "640xl", name: "Lumia 640 XL", code: "RM-1062/1065 · makepeace", soc: "MSM8226", status: "soon", fill: "#f9a8d4" },
-  { id: "630", name: "Lumia 630 / 635", code: "RM-976/974 · moneypenny", soc: "MSM8226", status: "soon", fill: "#93c5fd" },
-  { id: "830", name: "Lumia 830", code: "RM-984 · tesla", soc: "MSM8926", status: "soon", fill: "#86efac" },
+  { id: "735", name: "Lumia 735", code: "RM-1038 · superman-lte", soc: "Snapdragon 400", status: "ok", label: "Available", fill: "#5fe0c8" },
+  { id: "830", name: "Lumia 830", code: "RM-984 · tesla", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#86efac" },
+  { id: "630", name: "Lumia 630 / 635", code: "RM-976/974 · moneypenny", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#93c5fd" },
+  { id: "730", name: "Lumia 730", code: "RM-1040 · superman", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#f2bd7b" },
+  { id: "640", name: "Lumia 640 / 640 XL", code: "dempsey · makepeace", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#c4b5fd" },
+  { id: "950", name: "Lumia 950 / 950 XL", code: "talkman · cityman", soc: "Snapdragon 808/810", status: "soon", label: "Later", fill: "#f9a8d4" },
+  { id: "android", name: "Android phones", code: "Cheip OS as a ROM", soc: "selected models", status: "soon", label: "Later", fill: "#ffb35c" },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -31,7 +32,7 @@ function renderDevices() {
       <svg class="shape" viewBox="0 0 100 100"><use href="#cookie" fill="${d.fill}"/></svg>
       <h3>${d.name}</h3>
       <div class="code">${d.code} · ${d.soc}</div>
-      <span class="chip ${d.status === "ok" ? "ok" : "soon"}">${d.status === "ok" ? d.label : "Coming soon"}</span>`;
+      <span class="chip ${d.status === "ok" ? "ok" : "soon"}">${d.label}</span>`;
     if (d.status === "ok") el.addEventListener("click", () => location.hash = "#install");
     list.appendChild(el);
   }
