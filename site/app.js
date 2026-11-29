@@ -9,6 +9,8 @@ const DEVICES = [
   { id: "735", name: "Lumia 735", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "ok", label: "Available", fill: "#006b5f" },
   { id: "830", name: "Lumia 830", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#1f6b3c" },
   { id: "630", name: "Lumia 630 / 635", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "soon", label: "Next", fill: "#2b5ea7" },
+  { id: "550", name: "Lumia 550 / 650", code: "Windows 10 Mobile · dual boot", soc: "Snapdragon 210 / 212", status: "soon", label: "Coming", fill: "#3b4a5c" },
+  { id: "redmi4a", name: "Redmi 4A", code: "Android phone", soc: "Snapdragon 425", status: "soon", label: "Coming", fill: "#8a6a3a" },
   { id: "motog", name: "Moto G 2013 / 2014", code: "Android phone", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#a1410f" },
   { id: "730", name: "Lumia 730, 640, 640 XL", code: "Windows Phone · dual boot", soc: "Snapdragon 400", status: "soon", label: "Planned", fill: "#7a5900" },
   { id: "950", name: "Lumia 950 / 950 XL", code: "Windows 10 Mobile", soc: "Snapdragon 808/810", status: "soon", label: "Later", fill: "#b3266b" },

@@ -72,6 +72,14 @@ header nav a.cta:hover { background: #00574d; }
 .lumia.mini { width: 120px; padding: 3px; }
 main { overflow-x: clip; }
 .lumia.orange { --c: var(--l-orange); } .lumia.white { --c: var(--l-white); } .lumia.grey { --c: var(--l-grey); }
+/* Other models, same drawing with their own proportions and finish */
+.lumia.l550 { --c: #1c1d1f; aspect-ratio: 72 / 136.1; border-radius: 9% / 4.8%; }
+.lumia.l650 { --c: linear-gradient(90deg, #9da3a8, #e9ecee 12%, #c9cdd0 50%, #eef0f1 88%, #9da3a8); aspect-ratio: 70.9 / 142; border-radius: 10% / 5%; padding: 4px; }
+.lumia.l830 { --c: var(--l-green); aspect-ratio: 70.7 / 139.4; border-radius: 6% / 3%; }
+.lumia.redmi { --c: linear-gradient(160deg, #d9c3a1, #b89c74); aspect-ratio: 70.4 / 139.5; border-radius: 13% / 6.6%; }
+.lumia.redmi .glass { background: linear-gradient(160deg, #f3f3f1, #dcdcd8 60%); }
+.lumia.redmi .screen { top: 12.5%; bottom: 12.5%; left: 5%; right: 5%; }
+.lumia.l650 .glass, .lumia.l550 .glass { border-radius: 8% / 4%; }
 .lumia .glass { position: relative; width: 100%; height: 100%; border-radius: 9.5% / 4.9%; background: linear-gradient(160deg, #1b1d1f, #050607 60%); overflow: hidden; }
 .lumia .glass::before { content: ""; position: absolute; left: 50%; top: 4.6%; width: 21%; height: 1%; transform: translateX(-50%); border-radius: 9px; background: #2a2d30; }
 .lumia .glass::after { content: ""; position: absolute; left: 70%; top: 4.1%; width: 3.6%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3a4a5a, #0a0c0e 70%); }
@@ -201,13 +209,14 @@ main { overflow-x: clip; }
 .shop .btn.grad { background: var(--pc); color: var(--on-pc); }
 .shop .btn.tonal { background: #ffffff1f; color: #fff; }
 .fine { font-size: 13px; color: #9aa6a2; margin-top: 18px; max-width: 520px; }
-.soon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+.soon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
 .soonc { display: flex; gap: 16px; align-items: center; background: var(--c1); border-radius: 30px; padding: 16px; overflow: hidden; transition: border-radius .5s var(--spring), background .2s; }
 .soonc:hover { border-radius: 18px; background: var(--c2); }
 .soonc .lumia { width: 58px; flex: none; padding: 2px; box-shadow: 0 6px 14px #00302a33; }
 .soonc div:last-child, .soonc.ask { display: flex; flex-direction: column; }
 .soonc b { font-size: 16px; color: var(--on); }
 .soonc span { font-size: 13px; color: var(--on2); font-weight: 400; }
+.soonc em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--primary); margin-top: 2px; }
 .soonc.ask { justify-content: center; background: var(--pc); }
 
 /* devices and installer */
@@ -527,13 +536,15 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
           <button class="btn grad" id="preorder-btn" type="button">Preorder</button>
           <a class="btn tonal" href="#status">What works today</a>
         </div>
-        <p class="fine">Cheip OS is experimental: Wi-Fi, sound, calls and camera don't work yet in Cheip OS (see the status above). Windows Phone on the same phone still works as before. Limited units. After your preorder we email you the payment details; the phone ships within about 15 days of payment.</p>
+        <p class="fine">Cheip OS is experimental: Wi-Fi and charging work; sound, calls and camera don't work yet (see the status above). Windows Phone on the same phone still works as before. Limited units. After your preorder we email you the payment details; the phone ships within about 15 days of payment.</p>
       </div>
     </div>
     <div class="soon-grid">
-      <div class="soonc"><div class="lumia green"><div class="glass"><div class="screen"><img src="img/wp0.webp" alt=""></div></div></div><div><b>Lumia 830</b><span>Coming to the shop</span></div></div>
-      <div class="soonc"><div class="lumia white"><div class="glass"><div class="screen"><img src="img/wp2.webp" alt=""></div></div></div><div><b>Lumia 630 / 635</b><span>Coming to the shop</span></div></div>
-      <div class="soonc"><div class="lumia grey"><div class="glass"><div class="screen"><img src="img/wp3.webp" alt=""></div></div></div><div><b>Moto G (2013 / 2014)</b><span>Coming to the shop</span></div></div>
+      <div class="soonc"><div class="lumia l550"><div class="glass"><div class="screen"><img src="img/wp0.webp" alt=""></div></div></div><div><b>Lumia 550</b><span>Snapdragon 210</span><em>€69 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia l650"><div class="glass"><div class="screen"><img src="img/wp2.webp" alt=""></div></div></div><div><b>Lumia 650</b><span>Snapdragon 212</span><em>€79 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia redmi"><div class="glass"><div class="screen"><img src="img/wp3.webp" alt=""></div></div></div><div><b>Redmi 4A</b><span>Snapdragon 425</span><em>€69 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia l830"><div class="glass"><div class="screen"><img src="img/wp1.webp" alt=""></div></div></div><div><b>Lumia 830</b><span>Snapdragon 400</span><em>€99 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia white"><div class="glass"><div class="screen"><img src="img/wp4.webp" alt=""></div></div></div><div><b>Lumia 630 / 635</b><span>Snapdragon 400</span><em>€59 · Coming soon</em></div></div>
       <a class="soonc ask" href="mailto:cheipstudio@gmail.com?subject=Cheip%20OS%20device%20request&body=Hi%2C%20let%20me%20know%20when%20this%20device%20is%20available%3A%0A"><b>Want another device?</b><span>Tell us which one, we'll write when it's ready.</span></a>
     </div>
   </section>
@@ -715,8 +726,8 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
         <div class="body">
           <h3>Add Cheip OS to the boot menu</h3>
           <ol>
-            <li>Turn the phone off. With the cable connected, hold <b>Volume up</b>, press <b>Power</b>, and keep Volume up held until a <b>lightning bolt</b> appears.</li>
-            <li>In WPInternals choose <b>Switch to Mass Storage mode</b>. The phone's drives appear on the PC.</li>
+            <li>Start the phone in <b>Windows Phone</b> as usual and connect the cable. Mass Storage mode only works from a running Windows Phone: in flash mode (the lightning bolt) WPInternals doesn't see the phone.</li>
+            <li>In WPInternals choose <b>Switch to Mass Storage mode</b>. The phone restarts and its drives appear on the PC.</li>
             <li>Press <b>Start Cheip OS by default</b> and pick the <b>EFIESP</b> folder inside the <b>MainOS</b> drive (or the EFIESP drive, if your phone shows one).</li>
           </ol>
           <div class="usb">
