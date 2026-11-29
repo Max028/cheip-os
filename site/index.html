@@ -416,6 +416,19 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
   .soon-grid { gap: 8px; margin-top: 10px; } .soonc { padding: 10px; gap: 10px; border-radius: 18px; } .soonc .lumia { width: 38px; }
   .soonc b { font-size: 13.5px; } .soonc span { font-size: 11.5px; }
 }
+
+dialog#preorder { margin: auto; box-sizing: border-box; border: 1px solid var(--line); border-radius: 30px; padding: 0; background: var(--c1); color: var(--on); width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
+#po-form { padding: 28px; display: flex; flex-direction: column; gap: 12px; }
+#po-form h3 { font-size: 22px; }
+.po-sub, .po-fine { color: var(--on2); font-size: 14px; }
+.po-fine { font-size: 12.5px; color: var(--on3); }
+#po-form label { min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--on2); flex: 1; }
+#po-form input { width: 100%; min-width: 0; font: 16px var(--font); color: var(--on); background: var(--c2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; outline: none; }
+#po-form input:focus { border-color: var(--teal); }
+.po-row { display: flex; gap: 10px; }
+.po-done { color: var(--teal); font-size: 14px; }
+@media (max-width: 700px) { #po-form { padding: 20px; gap: 9px; } #po-form .btns .btn { flex: 1; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .reveal { opacity: 1; transform: none; } }
 </style>
 </head>
@@ -479,7 +492,7 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
       </div>
       <div>
         <h3 class="round" style="font-size:34px;font-weight:700;letter-spacing:-.6px">Lumia 735 · Cheip Edition</h3>
-        <div class="price"><b>€79</b><span>shipping included, worldwide</span></div>
+        <div class="price"><b>€99</b><span>shipping included, worldwide · ships in about 15 days</span></div>
         <ul class="incl">
           <li><span><b>Lumia 735, dark grey</b>, like new</span></li>
           <li><span><b>32 GB microSD</b> with Cheip OS installed and ready</span></li>
@@ -488,10 +501,10 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
           <li><span><b>Free updates</b> from this page</span></li>
         </ul>
         <div class="btns">
-          <a class="btn grad" href="mailto:cheipstudio@gmail.com?subject=Lumia%20735%20Cheip%20Edition&body=Hi%2C%20I%27d%20like%20to%20buy%20a%20Lumia%20735%20Cheip%20Edition.%0A%0AName%3A%0AShipping%20address%3A%0ACountry%3A">Order by email</a>
+          <button class="btn grad" id="preorder-btn" type="button">Preorder</button>
           <a class="btn tonal" href="#status">What works today</a>
         </div>
-        <p class="fine">Cheip OS is experimental: Wi-Fi, sound, calls and camera don't work yet in Cheip OS (see the status above). Windows Phone on the same phone still works as before. Limited units. We reply with payment and shipping details.</p>
+        <p class="fine">Cheip OS is experimental: Wi-Fi, sound, calls and camera don't work yet in Cheip OS (see the status above). Windows Phone on the same phone still works as before. Limited units. After your preorder we email you the payment details; the phone ships within about 15 days of payment.</p>
       </div>
     </div>
     <div class="soon-grid reveal">
@@ -779,6 +792,27 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
   </div>
 </footer>
 
+
+<dialog id="preorder">
+  <form id="po-form" method="dialog">
+    <h3 class="round">Preorder · Lumia 735 Cheip Edition</h3>
+    <p class="po-sub">€99, shipping included. We email you the payment details, then it ships within about 15 days.</p>
+    <label>Full name<input name="name" required autocomplete="name"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Address<input name="address" required autocomplete="street-address"></label>
+    <div class="po-row">
+      <label>City<input name="city" required autocomplete="address-level2"></label>
+      <label>Postal code<input name="zip" required autocomplete="postal-code"></label>
+    </div>
+    <label>Country<input name="country" required autocomplete="country-name"></label>
+    <p class="po-fine">Your details are used only for this order. Submitting opens your email app with the preorder ready to send to cheipstudio@gmail.com.</p>
+    <div class="btns">
+      <button class="btn grad" type="submit" value="send">Send preorder</button>
+      <button class="btn tonal" type="button" id="po-cancel">Cancel</button>
+    </div>
+    <p class="po-done" id="po-done" hidden>Your email app should be open with the preorder. Press send there to confirm.</p>
+  </form>
+</dialog>
 <script>
 (() => {
   const W = ["Petal", "Lagoon", "Dune", "Bloom", "Graphite"];
@@ -832,6 +866,19 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
   const row = document.getElementById("marquee");
   const html = shots.map((s, i) => `<div class="lumia ${colors[i % 4]}"><div class="glass"><div class="screen"><img src="img/${s}.webp" alt=""></div></div></div>`).join("");
   row.innerHTML = html + html;
+
+
+  // Preorder: the form becomes a ready-to-send email (no data stored on this site)
+  const dlg = document.getElementById("preorder");
+  document.getElementById("preorder-btn").onclick = () => { document.getElementById("po-done").hidden = true; dlg.showModal(); };
+  document.getElementById("po-cancel").onclick = () => dlg.close();
+  document.getElementById("po-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const body = `Preorder: Lumia 735 Cheip Edition (EUR 99, shipping included)\n\nName: ${f.get("name")}\nEmail: ${f.get("email")}\nAddress: ${f.get("address")}\nCity: ${f.get("city")}\nPostal code: ${f.get("zip")}\nCountry: ${f.get("country")}\n`;
+    location.href = "mailto:cheipstudio@gmail.com?subject=" + encodeURIComponent("Preorder Lumia 735 Cheip Edition") + "&body=" + encodeURIComponent(body);
+    document.getElementById("po-done").hidden = false;
+  });
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .15 });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
