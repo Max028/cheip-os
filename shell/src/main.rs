@@ -11,6 +11,10 @@ fn main() -> Result<(), slint::PlatformError> {
     if std::env::var("SLINT_BACKEND").map(|b| b.contains("software")).unwrap_or(false) {
         ui.global::<cheip_shell::Theme>().set_lite(true);
     }
+    // GPU on the phone: animations stay, blurred shadows go (see Theme.flat)
+    if std::env::var("SLINT_BACKEND").map(|b| b.contains("femtovg")).unwrap_or(false) {
+        ui.global::<cheip_shell::Theme>().set_flat(true);
+    }
     let store = Store::open(Store::data_dir());
     let _state = controller::wire(&ui, store, chrono::Local::now().naive_local(), true);
     let _timers = controller::start_timers(&ui, &_state);

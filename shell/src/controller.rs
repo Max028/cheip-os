@@ -126,7 +126,7 @@ pub fn when(ts: i64, now: NaiveDateTime) -> String {
 }
 
 /// App di sistema: (id, nome, nel dock)
-pub const SYSTEM_APPS: [(&str, &str, bool); 11] = [
+pub const SYSTEM_APPS: [(&str, &str, bool); 10] = [
     ("phone", "Phone", true),
     ("messages", "Messages", true),
     ("browser", "Browser", true),
@@ -137,7 +137,6 @@ pub const SYSTEM_APPS: [(&str, &str, bool); 11] = [
     ("clock", "Clock", false),
     ("calculator", "Calculator", false),
     ("settings", "Settings", false),
-    ("log", "Log", false),
 ];
 
 pub fn glyph(ui: &AppWindow, id: &str) -> SharedString {
@@ -1767,16 +1766,6 @@ pub fn start_timers(ui: &AppWindow, st: &Shared) -> Vec<slint::Timer> {
             push_hw(&ui);
         }
     }); }
-    // UI stall meter: a 100 ms tick that fires late means the UI thread was busy
-    // (drawing or handling input) for that long. Shown in the Log app.
-    let meter = slint::Timer::default();
-    let last = std::cell::Cell::new(web_time::Instant::now());
-    meter.start(slint::TimerMode::Repeated, std::time::Duration::from_millis(100), move || {
-        let now = web_time::Instant::now();
-        let late = now.duration_since(last.replace(now)).as_millis().saturating_sub(100) as u64;
-        UI_MAX_STALL.fetch_max(late, std::sync::atomic::Ordering::Relaxed);
-        if late > 50 { UI_STALLS.fetch_add(1, std::sync::atomic::Ordering::Relaxed); }
-    });
     let plug = slint::Timer::default();
     if live {
         start_plug_watch();
@@ -1787,7 +1776,7 @@ pub fn start_timers(ui: &AppWindow, st: &Shared) -> Vec<slint::Timer> {
             }
         });
     }
-    let mut v = vec![clock, hw, meter, plug];
+    let mut v = vec![clock, hw, plug];
     v.extend(crate::ctl_comm::timers(ui, st));
     v.push(crate::ctl_files::timer(ui, st));
     v

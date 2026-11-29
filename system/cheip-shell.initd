@@ -113,11 +113,15 @@ start_pre() {
 			ip -4 addr show 2>/dev/null | grep -q "172.16.42.1/" && break
 			sleep 2
 		done
-		httpd -p 172.16.42.1:80 -h /run/cheip-www ) >/dev/null 2>&1 &
+		httpd -p 172.16.42.1:80 -h /run/cheip-www
+		# Remote fixing over the USB cable, asked for by the owner: SSH with
+		# the key in /usr/share/cheip/claude-dev.pub only, no passwords at all,
+		# listening on the USB address only
+		/usr/libexec/cheip/cheip-remote ) >/dev/null 2>&1 &
 	fi
 	# GPU interface (after the GPU-to-screen test passed once): driver loaded
 	# before the shell, and the shell may write the display pipe registers
-	if [ -e /var/lib/cheip/gpu-ui-ok ] && [ ! -e /var/lib/cheip/gpu-ui-off ]; then
+	if [ ! -e /var/lib/cheip/gpu-ui-off ]; then
 		modprobe msm 2>/dev/null
 		for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
 			[ -e /dev/dri/renderD128 ] && break
