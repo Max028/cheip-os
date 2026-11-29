@@ -11,7 +11,7 @@
 
 ---
 
-**Cheip OS** is a free and open system for older phones and tablets, the way ChromeOS Flex is for old laptops. Mainline Linux with a native interface written in Rust, made to fly on 1 GB of RAM, installed from a web page in a few clicks.
+**Cheip OS** is a free, private and calm system that brings old phones and tablets back to life. No account, no ads, no trackers, no endless feeds: a light, stable system that runs smooth on 1 GB of RAM, installed from a web page in a few clicks. Think ChromeOS Flex, for your pocket.
 
 <p align="center"><img src="docs/gallery.jpg" alt="Cheip OS screens" width="100%"></p>
 
@@ -54,7 +54,10 @@ Five wallpapers, Material You colors and four icon styles: themed, colorful, mon
 
 - **Simple:** plug in the cable, open a web page, follow the steps.
 - **Wide support:** one system across as many older devices as possible.
-- **Free and open:** GPL, no accounts, no ads, no tracking.
+- **Private:** no account, no ads, no trackers, nothing sent anywhere.
+- **Calm:** a digital detox phone, only what you need.
+- **Smooth and stable** on old hardware.
+- **Free and open:** GPL, free forever.
 
 ## Under the hood
 

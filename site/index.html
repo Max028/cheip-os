@@ -6,7 +6,7 @@
 <title>Cheip OS · Free, open OS for older devices</title>
 <meta name="description" content="Cheip OS: a light Linux phone system with a Material 3 Expressive interface. Starts on the Lumia 735, more phones coming. Install it from your browser.">
 <meta property="og:title" content="Cheip OS · for older devices">
-<meta property="og:description" content="A free, open and fast system for older phones and tablets. Install it from your browser.">
+<meta property="og:description" content="A free, private and fast system that brings old phones back to life. No ads, no tracking.">
 <meta property="og:image" content="img/wp3.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -402,6 +402,13 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
 .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .why > div { background: var(--c1); border: 1px solid var(--line); border-radius: 26px; padding: 24px; display: flex; flex-direction: column; gap: 6px; }
 .why b { font-size: 18px; }
+.why i { font-style: normal; font-size: 26px; width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; background: #ffffff0d; margin-bottom: 6px; }
+.why .w1 { background: radial-gradient(120% 120% at 0% 0%, #7cc4ff22, transparent 60%), var(--c1); }
+.why .w2 { background: radial-gradient(120% 120% at 0% 0%, #5fe0c822, transparent 60%), var(--c1); }
+.why .w3 { background: radial-gradient(120% 120% at 0% 0%, #ffb35c22, transparent 60%), var(--c1); }
+.why .w4 { background: radial-gradient(120% 120% at 0% 0%, #a78bfa22, transparent 60%), var(--c1); }
+.why .w5 { background: radial-gradient(120% 120% at 0% 0%, #86efac22, transparent 60%), var(--c1); }
+.why .w6 { background: radial-gradient(120% 120% at 0% 0%, #ff8fb822, transparent 60%), var(--c1); }
 .why span { color: var(--on2); font-size: 15px; }
 .soon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
 .soonc { display: flex; gap: 16px; align-items: center; background: var(--c1); border: 1px solid var(--line); border-radius: 24px; padding: 16px; overflow: hidden; }
@@ -412,7 +419,7 @@ footer .fb { display: flex; align-items: center; gap: 10px; color: var(--on); fo
 .soonc.ask { justify-content: center; background: linear-gradient(135deg, #ff8fb822, #5fe0c822); text-decoration: none; }
 @media (max-width: 900px) { .why { grid-template-columns: 1fr 1fr; } .soon-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) {
-  .why { gap: 8px; } .why > div { padding: 14px; border-radius: 18px; } .why b { font-size: 15px; } .why span { font-size: 12.5px; line-height: 1.4; }
+  .why { gap: 8px; } .why > div { padding: 14px; border-radius: 18px; } .why i { width: 38px; height: 38px; font-size: 20px; border-radius: 12px; } .why b { font-size: 15px; } .why span { font-size: 12.5px; line-height: 1.4; }
   .soon-grid { gap: 8px; margin-top: 10px; } .soonc { padding: 10px; gap: 10px; border-radius: 18px; } .soonc .lumia { width: 38px; }
   .soonc b { font-size: 13.5px; } .soonc span { font-size: 11.5px; }
 }
@@ -460,15 +467,15 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
 <main>
   <div class="wrap hero">
     <div>
-      <span class="pill"><b>FREE</b> Open source · Lumia 735 available now</span>
+      <span class="pill"><b>FREE</b> Private · Open source · No ads</span>
       <h1 class="round">Old device.<br><em>New life.</em></h1>
-      <p>Cheip OS is a free and open system for older phones and tablets, the way ChromeOS Flex is for old laptops. Expressive, colorful, made to fly on 1 GB of RAM. It starts with the Lumia 735 and grows from there. Install it from this page in a few clicks.</p>
+      <p>Your old phone isn't slow. Its software is. Cheip OS is a free, private and calm system that brings old phones and tablets back to life: no ads, no tracking, no clutter, smooth on 1 GB of RAM. Think ChromeOS Flex, for your pocket. Available now on the Lumia 735, old Android phones next.</p>
       <div class="btns">
         <a class="btn fill" href="#install"><svg viewBox="0 -960 960 960"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Install Cheip OS</a>
         <a class="btn tonal" href="demo/" target="_blank" rel="noopener">Try the live demo</a>
       </div>
       <div class="stats">
-        <div><b>Free</b><span>and open source</span></div>
+        <div><b>0</b><span>ads and trackers</span></div>
         <div><b>1 GB</b><span>of RAM is enough</span></div>
         <div><b>5 min</b><span>to install or update</span></div>
       </div>
@@ -481,7 +488,21 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     </div>
   </div>
 
-  <section id="shop" class="wrap" style="padding-top:20px">
+  <section id="why" class="wrap" style="padding-top:30px">
+    <span class="kicker">Why Cheip OS</span>
+    <h2 class="round">Your old phone isn't slow. <em>Its software is.</em></h2>
+    <p class="lead">Millions of phones sit in drawers, crushed by bloated updates, ads and apps they can't run anymore. The hardware is fine. Cheip OS gives it a light, private, calm system again.</p>
+    <div class="why reveal">
+      <div class="w1"><i>🔒</i><b>Private by design</b><span>No account, no ads, no trackers, no data sent anywhere. Your phone works for you, not for someone else.</span></div>
+      <div class="w2"><i>🌿</i><b>Digital detox</b><span>A calm home with only what you need. No endless feeds, no notification storms, no apps fighting for your attention.</span></div>
+      <div class="w3"><i>⚡</i><b>Smooth on old hardware</b><span>Mainline Linux, a native interface in Rust and the GPU doing the drawing. Built to fly on 1 GB of RAM.</span></div>
+      <div class="w4"><i>🛡️</i><b>Stable and simple</b><span>One clean system, signed updates and nothing running behind your back. Your original system stays installed.</span></div>
+      <div class="w5"><i>♻️</i><b>Save a phone</b><span>Every revived phone is one less in the landfill. Give the drawer phone to a kid, a grandparent, or keep it as your focus phone.</span></div>
+      <div class="w6"><i>💚</i><b>Free and open</b><span>GPL licensed, built in the open on GitHub. Free today, free forever.</span></div>
+    </div>
+  </section>
+
+  <section id="shop" class="wrap">
     <span class="kicker">Shop</span>
     <h2 class="round">Get one <em>ready to go.</em></h2>
     <p class="lead">Don't want to unlock and flash it yourself? Get a device with Cheip OS already installed.</p>
@@ -515,19 +536,6 @@ dialog#preorder::backdrop { background: #000a; backdrop-filter: blur(6px); }
     </div>
   </section>
 
-  <section id="why" class="wrap">
-    <span class="kicker">Why Cheip OS</span>
-    <h2 class="round">Good hardware <em>deserves a second life.</em></h2>
-    <p class="lead">Millions of phones still work perfectly and sit in drawers because their software stopped. Cheip OS gives them a modern, fast system again.</p>
-    <div class="why reveal">
-      <div><b>Free and open</b><span>GPL licensed, built in the open on GitHub. No accounts, no ads, no tracking.</span></div>
-      <div><b>Made for old hardware</b><span>Mainline Linux and a native interface written in Rust, smooth on 1 GB of RAM.</span></div>
-      <div><b>Keeps your system</b><span>On Lumia it runs from a microSD next to Windows Phone. Pick one or the other at boot.</span></div>
-      <div><b>Installs from the browser</b><span>No tools to download: plug in the cable, follow the steps on this page.</span></div>
-      <div><b>Phones and tablets</b><span>The same system on every screen size, with a tablet interface on the way.</span></div>
-      <div><b>Updates for years</b><span>Fixes and new features keep coming, for every supported device.</span></div>
-    </div>
-  </section>
 
   <div class="marquee" aria-hidden="true"><div class="row" id="marquee"></div></div>
 
