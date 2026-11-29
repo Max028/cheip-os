@@ -176,6 +176,9 @@ export component AppIcon inherits Rectangle {
     property <color> fg: root.pack == 0 ? Theme.on-primary-container : root.pack == 1 ? root.app.tone-on : Theme.on-surface;
     width: self.size;
     height: self.size;
+    // Drawn once into a texture and reused: the shape and glyph paths are not
+    // tessellated again on every frame (femtovg; ignored by the CPU renderer)
+    cache-rendering-hint: true;
     transform-scale: root.down ? 0.86 : 1;
     transform-rotation: root.down && Style.icon-shape >= 2 ? 12deg : 0deg;
     animate transform-scale { duration: 380ms; easing: spring(0.45); }

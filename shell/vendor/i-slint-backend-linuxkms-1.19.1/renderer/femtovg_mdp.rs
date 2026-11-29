@@ -128,13 +128,48 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
     }
 
     fn swap_buffers(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-        // The display pipe reads the buffer as soon as it is flipped in: the
-        // GPU must have finished drawing it, or half-drawn frames show up
-        // (flicker, animations seen twice)
-        let finish = self.glutin_context.display().get_proc_address(c"glFinish");
-        if !finish.is_null() {
-            let finish: extern "C" fn() = unsafe { std::mem::transmute(finish) };
-            finish();
+        // The display pipe must not show a frame the GPU is still drawing.
+        // A fence marks the end of this frame; the flip thread waits on it,
+        // so this thread goes on building the next frame (no glFinish stall)
+        let d = self.glutin_context.display();
+        if self.gbm_display.egl_sync.get().is_none() {
+            use glutin::display::AsRawDisplay;
+            let create = d.get_proc_address(c"eglCreateSyncKHR");
+            let wait = d.get_proc_address(c"eglClientWaitSyncKHR");
+            let destroy = d.get_proc_address(c"eglDestroySyncKHR");
+            if let glutin::display::RawDisplay::Egl(dpy) = d.raw_display() {
+                if !create.is_null() && !wait.is_null() && !destroy.is_null() {
+                    self.gbm_display.egl_sync.set(Some(crate::display::mdpdisplay::EglSyncFns {
+                        display: dpy as usize,
+                        client_wait: wait as usize,
+                        destroy: destroy as usize,
+                    }));
+                }
+            }
+        }
+        let create = d.get_proc_address(c"eglCreateSyncKHR");
+        let flush = d.get_proc_address(c"glFlush");
+        let mut fenced = false;
+        if let (Some(e), false) = (self.gbm_display.egl_sync.get(), create.is_null()) {
+            type Create = unsafe extern "C" fn(*const std::ffi::c_void, u32, *const i32) -> *const std::ffi::c_void;
+            let create: Create = unsafe { std::mem::transmute(create) };
+            // EGL_SYNC_FENCE_KHR
+            let sync = unsafe { create(e.display as _, 0x30F9, std::ptr::null()) };
+            if !sync.is_null() {
+                self.gbm_display.pending_sync.set(sync as usize);
+                fenced = true;
+                if !flush.is_null() {
+                    let flush: extern "C" fn() = unsafe { std::mem::transmute(flush) };
+                    flush();
+                }
+            }
+        }
+        if !fenced {
+            let finish = d.get_proc_address(c"glFinish");
+            if !finish.is_null() {
+                let finish: extern "C" fn() = unsafe { std::mem::transmute(finish) };
+                finish();
+            }
         }
         self.glutin_surface.swap_buffers(&self.glutin_context).map_err(
             |glutin_error| -> PlatformError {
@@ -171,12 +206,19 @@ impl FemtoVGMdpRendererAdapter {
             if let Err(e) = crate::display::mdpdisplay::restore_simpledrm() {
                 eprintln!("MDP restore: {e}");
             }
+            // Tell the shell it is on the CPU after all: lite mode (instant
+            // transitions, small redraws) instead of GPU-sized animations
+            unsafe { std::env::set_var("CHEIP_RENDERER", "software") };
             return crate::renderer::sw::SoftwareRendererAdapter::new(device_opener, requested_graphics_api);
         }
         match Self::try_new() {
-            Ok(r) => Ok(r),
+            Ok(r) => {
+                unsafe { std::env::set_var("CHEIP_RENDERER", "gpu") };
+                Ok(r)
+            }
             Err(e) => {
                 eprintln!("GPU to screen not available ({e}), using the software renderer");
+                unsafe { std::env::set_var("CHEIP_RENDERER", "software") };
                 let _ = crate::display::mdpdisplay::restore_simpledrm();
                 crate::renderer::sw::SoftwareRendererAdapter::new(device_opener, requested_graphics_api)
             }

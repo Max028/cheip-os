@@ -1190,7 +1190,8 @@ fn set_pref_ui(ui: &AppWindow, k: &str, v: i32) {
 
 /// Lite rendering: forced on with software rendering, or chosen in Accessibility
 pub fn set_lite_pref(ui: &AppWindow, on: bool) {
-    let software = std::env::var("SLINT_BACKEND").map(|b| b.contains("software")).unwrap_or(false);
+    let software = std::env::var("SLINT_BACKEND").map(|b| b.contains("software")).unwrap_or(false)
+        || std::env::var("CHEIP_RENDERER").map(|r| r == "software").unwrap_or(false);
     ui.global::<Theme>().set_lite(on || software);
 }
 

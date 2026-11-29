@@ -8,7 +8,9 @@
 // the pipe and flush, the same thing lk2nd does to move the boot splash. The
 // flush takes effect at the next vsync, so there is no tearing and no copy.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{mpsc, Arc};
 use std::collections::VecDeque;
 use std::fs::{File, OpenOptions};
 use std::os::fd::{AsFd, AsRawFd};
@@ -78,9 +80,66 @@ pub struct MdpDisplay {
     /// What the UEFI / simpledrm screen used, put back when we stop
     old_addr: u32,
     old_stride: u32,
-    /// Buffers on screen or queued for the next vsync: not given back to
-    /// the renderer until two newer frames have been shown
-    held: RefCell<VecDeque<gbm::BufferObject<u64>>>,
+    /// Buffers on screen or queued, with their frame number: one is given
+    /// back to the renderer only once a newer frame is on screen
+    held: RefCell<VecDeque<(u64, gbm::BufferObject<u64>)>>,
+    /// EGL fence of the frame just rendered (set by the GL side before present)
+    pub pending_sync: Cell<usize>,
+    /// eglClientWaitSyncKHR / eglDestroySyncKHR and the EGLDisplay, for the flip thread
+    pub egl_sync: Cell<Option<EglSyncFns>>,
+    seq: Cell<u64>,
+    shown: Arc<AtomicU64>,
+    tx: RefCell<Option<mpsc::Sender<FlipJob>>>,
+    thread: RefCell<Option<std::thread::JoinHandle<()>>>,
+}
+
+/// Raw EGL entry points (addresses) the flip thread uses to wait for the GPU
+#[derive(Clone, Copy)]
+pub struct EglSyncFns {
+    pub display: usize,
+    pub client_wait: usize,
+    pub destroy: usize,
+}
+
+struct FlipJob {
+    addr: u32,
+    stride: u32,
+    sync: usize,
+    seq: u64,
+    egl: Option<EglSyncFns>,
+}
+
+/// The flip thread: waits until the GPU has finished a frame (its fence),
+/// then points the display pipe at it. The render thread never blocks on the
+/// GPU, so CPU and GPU work in parallel, and no half-drawn frame is shown.
+/// When frames queue up, only the newest is shown.
+fn flip_thread(mdp: usize, rx: mpsc::Receiver<FlipJob>, shown: Arc<AtomicU64>) {
+    type Wait = unsafe extern "C" fn(*const std::ffi::c_void, *const std::ffi::c_void, i32, u64) -> i32;
+    type Destroy = unsafe extern "C" fn(*const std::ffi::c_void, *const std::ffi::c_void) -> u32;
+    let w = |off: usize, v: u32| unsafe { std::ptr::write_volatile((mdp + off) as *mut u32, v) };
+    let drop_sync = |j: &FlipJob| {
+        if let (Some(e), true) = (j.egl, j.sync != 0) {
+            let destroy: Destroy = unsafe { std::mem::transmute(e.destroy) };
+            unsafe { destroy(e.display as _, j.sync as _) };
+        }
+    };
+    while let Ok(mut job) = rx.recv() {
+        // Skip to the newest frame already queued
+        while let Ok(next) = rx.try_recv() {
+            drop_sync(&job);
+            job = next;
+        }
+        if let (Some(e), true) = (job.egl, job.sync != 0) {
+            let wait: Wait = unsafe { std::mem::transmute(e.client_wait) };
+            // EGL_SYNC_FLUSH_COMMANDS_BIT_KHR, at most 200 ms
+            unsafe { wait(e.display as _, job.sync as _, 0x0001, 200_000_000) };
+        }
+        drop_sync(&job);
+        w(SRC_YSTRIDE, job.stride);
+        w(SRC0_ADDR, job.addr);
+        w(CTL0_FLUSH, FLUSH_RGB0);
+        shown.store(job.seq, Ordering::Release);
+    }
 }
 
 impl MdpDisplay {
@@ -131,6 +190,12 @@ impl MdpDisplay {
             old_addr: 0,
             old_stride: 0,
             held: RefCell::new(VecDeque::new()),
+            pending_sync: Cell::new(0),
+            egl_sync: Cell::new(None),
+            seq: Cell::new(0),
+            shown: Arc::new(AtomicU64::new(0)),
+            tx: RefCell::new(None),
+            thread: RefCell::new(None),
         };
         if d.read(SRC0_ADDR) == 0 {
             return Err("MDP display: the RGB_0 pipe is not scanning out".into());
@@ -139,6 +204,15 @@ impl MdpDisplay {
         // it on one of its own buffers
         d.old_addr = SIMPLEDRM_ADDR;
         d.old_stride = SIMPLEDRM_STRIDE;
+        let (tx, rx) = mpsc::channel();
+        let base = d.mdp.as_mut_ptr() as usize;
+        let shown = d.shown.clone();
+        let t = std::thread::Builder::new()
+            .name("cheip-flip".into())
+            .spawn(move || flip_thread(base, rx, shown))
+            .map_err(|e| format!("MDP display: flip thread: {e}"))?;
+        *d.tx.borrow_mut() = Some(tx);
+        *d.thread.borrow_mut() = Some(t);
         eprintln!(
             "MDP display: GPU frames to RGB_0 (screen was at {:#x}, stride {})",
             d.old_addr, d.old_stride
@@ -216,11 +290,36 @@ impl super::Presenter for MdpDisplay {
                 a
             }
         };
-        self.flip(addr as u32, bo.stride());
+        let seq = self.seq.get() + 1;
+        self.seq.set(seq);
+        let job = FlipJob {
+            addr: addr as u32,
+            stride: bo.stride(),
+            sync: self.pending_sync.replace(0),
+            seq,
+            egl: self.egl_sync.get(),
+        };
+        match self.tx.borrow().as_ref() {
+            Some(tx) => {
+                let _ = tx.send(job);
+            }
+            None => self.flip(job.addr, job.stride),
+        }
         let mut held = self.held.borrow_mut();
-        held.push_back(bo);
-        while held.len() > 2 {
-            held.pop_front();
+        held.push_back((seq, bo));
+        // Give a buffer back once a newer frame is on screen. Keep at most
+        // three: if the GPU is behind, wait for it here (a light back-pressure)
+        let mut spins = 0;
+        loop {
+            let shown = self.shown.load(Ordering::Acquire);
+            while held.len() > 1 && held.get(1).map(|(s, _)| *s <= shown).unwrap_or(false) {
+                held.pop_front();
+            }
+            if held.len() <= 3 || spins > 300 {
+                break;
+            }
+            spins += 1;
+            std::thread::sleep(std::time::Duration::from_millis(1));
         }
         Ok(())
     }
@@ -228,6 +327,11 @@ impl super::Presenter for MdpDisplay {
 
 impl Drop for MdpDisplay {
     fn drop(&mut self) {
+        // Stop the flip thread before the registers are unmapped
+        self.tx.borrow_mut().take();
+        if let Some(t) = self.thread.borrow_mut().take() {
+            let _ = t.join();
+        }
         // Back to the simpledrm framebuffer
         self.flip(self.old_addr, self.old_stride);
     }
