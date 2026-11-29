@@ -235,6 +235,23 @@ fn smooth_soc(target: i32, charging: bool, plugged: bool) -> i32 {
 pub fn vbat_mv() -> Option<i32> {
     for d in fs::read_dir("/sys/bus/iio/devices").ok()?.flatten() {
         let vadc = read_trim(d.path().join("name")).map(|n| n.contains("vadc") || n.contains("adc@3100")).unwrap_or(false);
+        // pm8226 VADC: channel 6 is VBAT_SNS, the battery itself (channel 7,
+        // VPH_PWR, is the system rail: on the charger it reads the charger's
+        // ~4.3 V and the level showed 98% on an almost empty battery). The
+        // driver gives no scaled value for channel 6, so convert its raw count
+        // with the two reference channels: 14 = ground, 10 = 1.25 V; prescale 1/3
+        if vadc {
+            let rd = |n: &str| read_trim(d.path().join(n)).and_then(|v| v.parse::<i64>().ok());
+            if let (Some(r6), Some(r14), Some(r10)) = (rd("in_voltage6_raw"), rd("in_voltage14_raw"), rd("in_voltage10_raw")) {
+                let ref_uv = rd("in_voltage10_input").filter(|v| (1_200_000..1_300_000).contains(v)).unwrap_or(1_250_000);
+                if r10 > r14 && r6 > r14 {
+                    let mv = ((r6 - r14) * ref_uv / (r10 - r14) * 3 / 1000) as i32;
+                    if (2500..4600).contains(&mv) {
+                        return Some(mv);
+                    }
+                }
+            }
+        }
         // Channels with a label file (spmi-vadc). The battery's own sense line
         // (vbat_sns, added by Cheip OS to the device tree) first: vph_pwr is the
         // system rail and on the charger it shows the charger, not the battery.
