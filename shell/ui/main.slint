@@ -93,7 +93,7 @@ export component AppWindow inherits Window {
     default-font-family: "Google Sans Flex";
 
     property <bool> unlocked: Shell.screen != ScreenId.lock;
-    property <bool> system-app: Shell.app-id == "calendar" || Shell.app-id == "notes" || Shell.app-id == "camera" || Shell.app-id == "settings" || Shell.app-id == "phone" || Shell.app-id == "messages" || Shell.app-id == "browser" || Shell.app-id == "files" || Shell.app-id == "clock" || Shell.app-id == "log" || Shell.app-id == "calculator";
+    property <bool> system-app: Shell.app-id == "calendar" || Shell.app-id == "notes" || Shell.app-id == "camera" || Shell.app-id == "settings" || Shell.app-id == "phone" || Shell.app-id == "messages" || Shell.app-id == "browser" || Shell.app-id == "files" || Shell.app-id == "clock" || Shell.app-id == "calculator";
 
     // Avanzamento del gesto di chiusura (0 = app intera, 1 = scheda piccola)
     property <float> drag-p: min(1, max(0, Shell.close-drag / 420px));
@@ -118,26 +118,34 @@ export component AppWindow inherits Window {
     // Finestra app: nasce dall'icona toccata e si espande a tutto schermo.
     // Col gesto dal basso si rimpicciolisce seguendo il dito.
     host := Rectangle {
-        property <bool> live: Shell.app-open || self.width > Shell.from-size + 4px;
-        property <length> card-w: root.width * (1 - 0.42 * root.drag-p);
-        property <length> card-h: root.height * (1 - 0.42 * root.drag-p);
-        x: Shell.app-open ? (root.width - self.card-w) / 2 : Shell.from-x;
-        y: Shell.app-open ? (root.height - self.card-h) / 2 - Shell.close-drag * 0.35 : Shell.from-y;
-        width: Shell.app-open ? self.card-w : Shell.from-size;
-        height: Shell.app-open ? self.card-h : Shell.from-size;
-        border-radius: Shell.app-open ? 32px * min(1, root.drag-p * 4) : Shell.from-size * 0.4;
-        visible: self.live;
+        // One animated value drives the whole window: 0 = the icon, 1 = full screen.
+        // The start icon (from-x/y/size) is read every frame, so a new tap always
+        // grows from the icon just touched, never from the previous app's icon
+        property <float> t: Shell.app-open ? 1 : 0;
+        animate t { duration: Theme.slow; easing: Theme.ease; }
+        // Closing gesture: follows the finger, then eases back on release
+        property <float> dp: root.drag-p;
+        animate dp { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
+        property <length> card-w: root.width * (1 - 0.42 * self.dp);
+        property <length> card-h: root.height * (1 - 0.42 * self.dp);
+        property <length> to-x: (root.width - self.card-w) / 2;
+        property <length> to-y: (root.height - self.card-h) / 2 - Shell.close-drag * 0.35;
+        x: Shell.from-x + (self.to-x - Shell.from-x) * self.t;
+        y: Shell.from-y + (self.to-y - Shell.from-y) * self.t;
+        width: Shell.from-size + (self.card-w - Shell.from-size) * self.t;
+        height: Shell.from-size + (self.card-h - Shell.from-size) * self.t;
+        border-radius: Shell.from-size * 0.4 * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
+        visible: self.t > 0.002;
         clip: true;
         background: Theme.surface;
-        animate x, y, width, height, border-radius { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
 
         Rectangle {
             x: 0; y: 0;
             width: root.width; height: root.height - root.bottom-h;
             transform-origin: { x: 0px, y: 0px };
             transform-scale: host.width / root.width;
-            opacity: Shell.app-open ? 1 : 0;
-            animate opacity { duration: 240ms; delay: Shell.app-open ? 90ms : 0ms; easing: ease-out; }
+            // Content fades in over the second half of the growth, out over the first half of the shrink
+            opacity: max(0, min(1, host.t * 2 - 0.6));
             if Shell.app-id == "phone": PhoneApp { }
             if Shell.app-id == "messages": MessagesApp { }
             if Shell.app-id == "browser": BrowserApp { }
@@ -147,7 +155,6 @@ export component AppWindow inherits Window {
             if Shell.app-id == "camera": CameraApp { }
             if Shell.app-id == "settings": SettingsApp { }
             if Shell.app-id == "clock": ClockApp { }
-            if Shell.app-id == "log": LogApp { }
             if Shell.app-id == "calculator": CalculatorApp { }
             if !root.system-app: Rectangle {
                 background: Theme.surface;

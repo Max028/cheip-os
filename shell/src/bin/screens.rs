@@ -232,6 +232,22 @@ fn main() {
     }
     ctx.advance(600);
     // CHEIP_SITE: the website gallery. Only what the Lumia runs today: no Wi-Fi or cell icons
+    // CHEIP_OPENTEST: open one app, close it, open another: the second must grow from its own icon
+    if std::env::var("CHEIP_OPENTEST").is_ok() {
+        shell.invoke_unlock();
+        ctx.advance(900);
+        shell.invoke_open_app("clock".into(), 260.0, 120.0, 56.0);
+        ctx.advance(600);
+        shell.invoke_close_app();
+        ctx.advance(600);
+        shell.invoke_open_app("files".into(), 30.0, 120.0, 56.0);
+        ctx.shot("open-0");
+        for ms in [16u64, 60, 100, 150] {
+            ctx.advance(ms);
+            ctx.shot(&format!("open-{ms}"));
+        }
+        return;
+    }
     if std::env::var("CHEIP_SITE").is_ok() {
         let sys = ui.global::<cheip_shell::Sys>();
         sys.set_has_wifi(false);
