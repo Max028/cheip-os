@@ -25,7 +25,7 @@ jobs:
       - name: Alpine edge armv7 sysroot
         run: |
           set -e
-          sudo apt-get update -qq && sudo apt-get install -y -qq clang lld pkg-config
+          sudo apt-get update -qq && sudo apt-get install -y -qq clang lld llvm pkg-config
           M=https://dl-cdn.alpinelinux.org/alpine/edge
           curl -fsSL "$M/main/x86_64/" | grep -o 'apk-tools-static-[0-9][^"]*\.apk' | head -1 > /tmp/apkname
           curl -fsSL "$M/main/x86_64/$(cat /tmp/apkname)" | tar -xz -C /tmp sbin/apk.static 2>/dev/null || true
