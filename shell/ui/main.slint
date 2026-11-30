@@ -113,9 +113,18 @@ export component AppWindow inherits Window {
         // Lite hides it at once; on the GPU only once the window has fully grown
         // and is not being dragged or easing back from a drag
         visible: !(Shell.app-open && !root.dragging && (Theme.lite || (host.t > 0.999 && host.dp < 0.001)));
-        opacity: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.15 + 0.85 * root.drag-p : 1;
         transform-scale: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.92 + 0.08 * root.drag-p : 1;
-        animate opacity, transform-scale { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
+        animate transform-scale { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
+    }
+    // Home dimmed under an app: one translucent rectangle over it. An opacity
+    // on the home itself made the GPU draw the whole home into a layer and
+    // blend it back, every frame of every app animation
+    Rectangle {
+        width: root.width; height: root.height;
+        property <float> a: (Shell.app-open || Shell.screen == ScreenId.switcher) ? 0.85 * (1 - root.drag-p) : 0;
+        animate a { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
+        background: Theme.surface.with-alpha(self.a);
+        visible: self.a > 0.01 && home.visible;
     }
 
     // Below the app window: the window shrinks over it into its card
@@ -162,6 +171,24 @@ export component AppWindow inherits Window {
         // picture: one texture instead of the whole app tree every frame
         property <bool> moving: root.dragging || self.t < 0.999 || self.dp > 0.001;
         property <bool> use-shot: Shell.has-app-shot && self.moving;
+        // No picture yet (first opening): a splash, the app's icon on its
+        // surface, like Android. The live app is drawn only once the window
+        // has grown: no full app tree scaled and faded every frame
+        property <bool> splash: self.moving && !self.use-shot;
+        // fades out over the live app once it has grown (a short crossfade)
+        property <float> splash-a: self.splash ? 1 : 0;
+        animate splash-a { duration: self.splash ? 0ms : 160ms; easing: Theme.ease; }
+        if host.splash-a > 0.01 && !host.use-shot: Rectangle {
+            z: 1;
+            opacity: host.splash-a;
+            background: Theme.surface;
+            Rectangle {
+                width: min(parent.width, parent.height) * 0.36; height: self.width;
+                border-radius: self.width / 2;
+                background: Theme.primary-container;
+                Icon { d: Shell.app-glyph; size: parent.width * 0.5; tint: Theme.on-primary-container; }
+            }
+        }
         if host.use-shot: Image {
             x: 0; y: 0; width: parent.width; height: parent.height;
             source: Shell.app-shot;
@@ -171,11 +198,7 @@ export component AppWindow inherits Window {
         Rectangle {
             x: 0; y: 0;
             width: root.width; height: root.height - root.bottom-h;
-            visible: !host.use-shot;
-            transform-origin: { x: 0px, y: 0px };
-            transform-scale: host.width / root.width;
-            // Content fades in over the second half of the growth, out over the first half of the shrink
-            opacity: max(0, min(1, host.t * 2 - 0.6));
+            visible: !host.moving;
             if Shell.app-id == "phone": PhoneApp { }
             if Shell.app-id == "messages": MessagesApp { }
             if Shell.app-id == "browser": BrowserApp { }

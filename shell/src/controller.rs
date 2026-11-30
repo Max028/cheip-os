@@ -1606,6 +1606,7 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         g.set_from_y(y);
         g.set_from_size(size);
         g.set_from_h(-1.0);
+        g.set_app_glyph(glyph(&ui, id.as_str()));
         g.set_app_id(id);
         g.set_controls_open(false);
         g.set_searching(false);

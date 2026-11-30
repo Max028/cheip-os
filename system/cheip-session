@@ -30,4 +30,7 @@ export SLINT_SCALE_FACTOR="${SLINT_SCALE_FACTOR:-2}"
 # App Android preinstallate, appena Waydroid è pronto
 /usr/libexec/cheip/cheip-preinstall >/dev/null 2>&1 &
 
+# Settings for measurements (env lines), read only if present
+[ -r /var/lib/cheip/shell.env ] && . /var/lib/cheip/shell.env
+
 exec /usr/bin/cheip-shell
