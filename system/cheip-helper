@@ -12,10 +12,19 @@ case "${1:-}" in
 		echo "0/1" > "$P"
 		L=/var/log/cheip-update.txt
 		echo "== $(date) update" >> "$L"
-		apk update >> "$L" 2>&1 || true
 		# Only Cheip OS itself: a blanket upgrade would also pull the whole
-		# distribution from edge, which is how phones break
-		apk add -u --progress-fd 3 cheip-shell postmarketos-ui-cheip 3>>"$P" >> "$L" 2>&1 || { tail -n 5 "$L" >&2; exit 1; }
+		# distribution from edge, which is how phones break.
+		# Fast path: only the Cheip OS repository (a few KB). The edge indexes
+		# are megabytes each: downloading and parsing them took minutes at 0%
+		# and filled the memory. They are read only when a new build needs a
+		# package that is not on the phone yet
+		R=$(grep -m1 'cheip-os/ota' /etc/apk/repositories)
+		echo "$R" > /run/cheip-ota-repos
+		if apk add -U -u --repositories-file /run/cheip-ota-repos --progress-fd 3 cheip-shell postmarketos-ui-cheip 3>>"$P" >> "$L" 2>&1; then :; else
+			echo "-- fast path failed, full index" >> "$L"
+			apk update >> "$L" 2>&1 || true
+			apk add -u --progress-fd 3 cheip-shell postmarketos-ui-cheip 3>>"$P" >> "$L" 2>&1 || { tail -n 5 "$L" >&2; exit 1; }
+		fi
 		echo "1/1" >> "$P"
 		;;
 	governor)

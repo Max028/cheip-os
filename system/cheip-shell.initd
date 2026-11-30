@@ -113,7 +113,14 @@ start_pre() {
 	if [ ! -e /run/cheip-kmsg-started ]; then
 		touch /run/cheip-kmsg-started
 		[ -e /var/log/cheip-kmsg.log ] && mv /var/log/cheip-kmsg.log /var/log/cheip-kmsg-prev.log
-		( cat /dev/kmsg > /var/log/cheip-kmsg.log & while :; do sleep 5; sync /var/log/cheip-kmsg.log 2>/dev/null || sync; done ) >/dev/null 2>&1 &
+		# Only this file is flushed, only when it grew, and it stops at 4 MB: a
+		# full "sync" every 5 s stalled the eMMC (lag that grew with the log)
+		( f=/var/log/cheip-kmsg.log; cat /dev/kmsg > $f & c=$!; last=0
+		  while :; do sleep 10
+			n=$(stat -c %s $f 2>/dev/null || echo 0)
+			[ "$n" -gt 4194304 ] && { kill $c; sync -d $f; exit 0; }
+			[ "$n" != "$last" ] && { sync -d $f 2>/dev/null; last=$n; }
+		  done ) >/dev/null 2>&1 &
 	fi
 	# Touchscreen missing (its first probe got no answer): try it again
 	( sleep 8

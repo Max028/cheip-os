@@ -44,13 +44,31 @@ pub fn battery() -> Option<(i32, bool)> {
     // While current flows into the battery its terminals read higher than the
     // resting voltage: about 1 A through ~0.1 ohm (Nokia RBAT at 23 C)
     let ocv = if charging { mv - 90 } else { mv };
-    let target = soc_from_ocv(ocv);
+    // Constant voltage phase: the terminals sit at 4.30 V, so the voltage says
+    // ~90% for the whole last part of the charge (the old cap at 90%). Time in
+    // that phase counts instead: 90% on entering, 100% after ~30 minutes
+    let target = soc_from_ocv(ocv).max(cv_floor(plugged, mv));
     // Real fuel gauge when the PMIC current sensor answers: count the charge
     // going in and out, anchored to Nokia's voltage table when it is reliable
     if let Some(pct) = gauge_update(mv, target, plugged, charging) {
         return Some((pct, plugged));
     }
     Some((smooth_soc(target, charging, plugged), plugged))
+}
+
+fn cv_floor(plugged: bool, mv: i32) -> i32 {
+    use std::sync::Mutex;
+    static SINCE: Mutex<Option<web_time::Instant>> = Mutex::new(None);
+    let mut g = SINCE.lock().unwrap_or_else(|e| e.into_inner());
+    if !plugged || mv < 4240 {
+        // A short dip (the charge script restarting the charger) keeps the time
+        if !plugged || mv < 4150 {
+            *g = None;
+        }
+        return 0;
+    }
+    let since = *g.get_or_insert_with(web_time::Instant::now);
+    (90 + (since.elapsed().as_secs() / 180) as i32).min(100)
 }
 
 /// BV-T5A nominal capacity (Lumia 735)
@@ -148,9 +166,14 @@ fn gauge_update(mv: i32, ocv_pct: i32, plugged: bool, charging: bool) -> Option<
     } else {
         g.quiet_since = None;
     }
-    // Charger finished (stops at 4.30 V with the current down): full
-    if plugged && !charging && mv >= 4250 && drain.abs() < 60.0 {
-        g.mah = BATTERY_MAH;
+    // Constant voltage phase (the charger holds 4.30 V): the level follows
+    // the charge current as it tapers. Counting alone stopped near 90%
+    // (an aged cell holds less than 2220 mAh), and the charge script restarts
+    // the charger after it ends, so "not charging" never lasted
+    if plugged && mv >= 4240 {
+        let ich = (-drain).max(0.0);
+        let floor = if ich < 120.0 { 1.0 } else { (0.99 - (ich - 120.0) / 880.0 * 0.14).max(0.85) };
+        g.mah = g.mah.max(floor * BATTERY_MAH).max(ocv_pct as f64 / 100.0 * BATTERY_MAH);
     }
     // Nearly empty under load: never show more than the voltage allows
     if !plugged && mv < 3500 {
