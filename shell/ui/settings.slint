@@ -253,13 +253,22 @@ export component SettingsApp inherits Rectangle {
         }
         HorizontalLayout {
             height: 48px; spacing: 8px; padding-left: 8px;
-            Text { text: Settings.wifi-busy ? "Scanning…" : (Settings.wifi-msg != "" ? Settings.wifi-msg : "Available networks"); color: Theme.primary; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center; }
-            RoundButton { icon: Icons.refresh; clicked => { Settings.wifi-scan(); } }
+            // Busy: the message (Connecting to …) or Scanning, with dots that move
+            Text {
+                property <int> dots: Math.mod(animation-tick() / 380ms, 4);
+                property <string> tail: self.dots == 0 ? "" : self.dots == 1 ? "." : self.dots == 2 ? ".." : "...";
+                text: !Sys.wifi-on ? "Wi-Fi is off" : Settings.wifi-busy ? ((Settings.wifi-msg != "" ? Settings.wifi-msg : "Scanning") + self.tail)
+                    : (Settings.wifi-msg != "" ? Settings.wifi-msg : "Available networks");
+                color: Theme.primary; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center;
+            }
+            if Sys.wifi-on: RoundButton { icon: Icons.refresh; clicked => { Settings.wifi-scan(); } }
         }
         for n[i] in Settings.networks: GroupItem {
             first: i == 0; last: i == Settings.networks.length - 1;
-            height: root.pw-ssid == n.ssid ? 184px : 68px;
+            height: !Sys.wifi-on ? 0px : root.pw-ssid == n.ssid ? 184px : 68px;
+            opacity: Sys.wifi-on ? 1 : 0;
             animate height { duration: 420ms; easing: spring(0.3); }
+            animate opacity { duration: 200ms; }
             clip: true;
             Rectangle {
                 x: 14px; y: 12px; width: 44px; height: 44px; border-radius: 22px;

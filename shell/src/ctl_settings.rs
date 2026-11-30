@@ -13,6 +13,7 @@ fn wifi_rows(v: Vec<sys::WifiNet>) -> Vec<WifiRow> {
 fn scan(ui: &AppWindow, msg: Option<String>) {
     let s = ui.global::<Settings>();
     s.set_wifi_busy(true);
+    s.set_wifi_msg("".into());
     let weak = ui.as_weak();
     std::thread::spawn(move || {
         let nets = sys::wifi_scan();

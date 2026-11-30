@@ -110,7 +110,7 @@ pub fn battery_current_ma() -> Option<f64> {
     g.as_ref().filter(|g| g.sign != 0.0).map(|g| g.last_ma)
 }
 
-fn gauge_update(mv: i32, ocv_pct: i32, plugged: bool, charging: bool) -> Option<i32> {
+fn gauge_update(mv: i32, ocv_pct: i32, plugged: bool, _charging: bool) -> Option<i32> {
     let mut lock = GAUGE.lock().unwrap_or_else(|e| e.into_inner());
     let now = web_time::Instant::now();
     if lock.is_none() {
@@ -699,27 +699,56 @@ pub fn parse_wifi(s: &str) -> Vec<WifiNet> {
     v
 }
 
+/// A fresh scan only while not connected: the Lumia firmware cannot scan
+/// off channel while associated (that hung the whole phone), so when
+/// connected the list is NetworkManager's last one
 pub fn wifi_scan() -> Vec<WifiNet> {
+    let rescan = if wifi_connected() { "no" } else { "yes" };
     Command::new("nmcli")
-        .args(["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", "yes"])
+        .args(["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "dev", "wifi", "list", "--rescan", rescan])
         .output()
         .map(|o| parse_wifi(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default()
 }
 
 pub fn wifi_connect(ssid: &str, password: &str) -> Result<(), String> {
-    let mut args = vec!["dev", "wifi", "connect", ssid];
-    if !password.is_empty() {
-        args.push("password");
-        args.push(password);
+    if password.is_empty() {
+        let out = Command::new("nmcli").args(["dev", "wifi", "connect", ssid]).output().map_err(|_| "NetworkManager not available".to_string())?;
+        return if out.status.success() { Ok(()) } else { Err("Connection failed".into()) };
     }
-    let out = Command::new("nmcli").args(&args).output().map_err(|_| "NetworkManager not available".to_string())?;
+    // The password never goes on a command line (every process can read
+    // those in /proc): a keyfile only root can read, loaded by NetworkManager
+    let _ = Command::new("nmcli").args(["connection", "delete", "id", ssid]).output();
+    let uuid = fs::read_to_string("/proc/sys/kernel/random/uuid").map(|u| u.trim().to_string()).unwrap_or_default();
+    if uuid.is_empty() {
+        return Err("Connection failed".into());
+    }
+    let bytes: String = ssid.bytes().map(|b| format!("{b};")).collect();
+    let psk: String = password.chars().filter(|c| *c != '\n' && *c != '\r').collect();
+    let file = format!("/etc/NetworkManager/system-connections/cheip-{uuid}.nmconnection");
+    let body = format!(
+        "[connection]\nid={}\nuuid={uuid}\ntype=wifi\nautoconnect=true\n\n[wifi]\nmode=infrastructure\nssid={bytes}\n\n[wifi-security]\nkey-mgmt=wpa-psk\npsk={psk}\n\n[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n",
+        ssid.replace(['\n', '\r'], " ")
+    );
+    {
+        use std::io::Write;
+        use std::os::unix::fs::OpenOptionsExt;
+        let mut f = fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&file).map_err(|_| "Connection failed".to_string())?;
+        f.write_all(body.as_bytes()).map_err(|_| "Connection failed".to_string())?;
+    }
+    let _ = Command::new("nmcli").args(["connection", "load", &file]).output();
+    let out = Command::new("nmcli").args(["--wait", "40", "connection", "up", "uuid", &uuid]).output().map_err(|_| "NetworkManager not available".to_string())?;
     if out.status.success() {
         Ok(())
-    } else if String::from_utf8_lossy(&out.stderr).contains("Secrets were required") {
-        Err("Wrong password".into())
     } else {
-        Err("Connection failed".into())
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        let _ = Command::new("nmcli").args(["connection", "delete", "uuid", &uuid]).output();
+        let _ = fs::remove_file(&file);
+        if err.contains("Secrets were required") || err.contains("secrets") || err.contains("802-1X") {
+            Err("Wrong password".into())
+        } else {
+            Err("Connection failed".into())
+        }
     }
 }
 

@@ -1,0 +1,17 @@
+--- a/drivers/net/wireless/ath/wcn36xx/main.c	2026-11-30 09:39:08.992644054 +0100
++++ b/drivers/net/wireless/ath/wcn36xx/main.c	2026-11-30 09:39:09.047409582 +0100
+@@ -633,6 +633,14 @@
+ 	struct wcn36xx *wcn = hw->priv;
+ 
+ 	if (!wcn36xx_firmware_get_feat_caps(wcn->fw_feat_caps, SCAN_OFFLOAD)) {
++		/* Cheip OS: the Lumia 735 Pronto firmware (MSM8626-PR_1_6) has no
++		 * scan offload. A software scan while associated leaves the
++		 * operating channel: the firmware answers hal_init_scan with
++		 * err 29 and the whole SoC hangs a moment later. No scans while
++		 * connected (background scan, roaming): only when idle
++		 */
++		if (vif->cfg.assoc)
++			return -EBUSY;
+ 		/* fallback to mac80211 software scan */
+ 		return 1;
+ 	}
