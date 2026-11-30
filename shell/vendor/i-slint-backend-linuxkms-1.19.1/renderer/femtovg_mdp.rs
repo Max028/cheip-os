@@ -36,6 +36,9 @@ struct GlContextWrapper {
 thread_local! {
     /// Time spent in swap_buffers of the last frame (fence + flush + eglSwapBuffers), ms
     static SWAP_MS: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+    // parts of the swap: fence + flush, then eglSwapBuffers
+    static FLUSH_MS: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+    static EGL_MS: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
 }
 
 /// CPU time used by this thread so far, ms. Compared with the wall clock it
@@ -206,7 +209,10 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
             if !sync.is_null() {
                 self.gbm_display.pending_sync.set(sync as usize);
                 fenced = true;
-                if flush != 0 {
+                // eglSwapBuffers submits the frame anyway (and with it the
+                // fence): an extra glFlush here split every frame into two GPU
+                // batches. CHEIP_GL_FLUSH=1 brings it back for comparison
+                if flush != 0 && std::env::var_os("CHEIP_GL_FLUSH").is_some() {
                     let flush: extern "C" fn() = unsafe { std::mem::transmute(flush) };
                     flush();
                 }
@@ -218,11 +224,14 @@ unsafe impl i_slint_renderer_femtovg::opengl::OpenGLInterface for GlContextWrapp
                 finish();
             }
         }
+        FLUSH_MS.with(|s| s.set(t_swap.elapsed().as_secs_f64() * 1000.0));
+        let t_egl = std::time::Instant::now();
         let r = self.glutin_surface.swap_buffers(&self.glutin_context).map_err(
             |glutin_error| -> PlatformError {
                 format!("FemtoVG: Error swapping buffers: {glutin_error}").into()
             },
         );
+        EGL_MS.with(|s| s.set(t_egl.elapsed().as_secs_f64() * 1000.0));
         SWAP_MS.with(|s| s.set(t_swap.elapsed().as_secs_f64() * 1000.0));
         r?;
         Ok(())
@@ -377,7 +386,7 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for FemtoVGMdpRendererAd
         //  present= queue to the flip thread
         //  gap    = wall time between frame starts (1000 / gap = real fps)
         #[derive(Clone, Copy, Default)]
-        struct Acc { n: u32, r: f64, c: f64, s: f64, p: f64, worst: f64, gap: f64, last: Option<std::time::Instant> }
+        struct Acc { n: u32, r: f64, c: f64, s: f64, p: f64, worst: f64, gap: f64, fl: f64, eg: f64, gw: f64, last: Option<std::time::Instant> }
         thread_local! { static ACC: std::cell::Cell<Acc> = std::cell::Cell::new(Acc::default()); }
         let r = (t1 - t0).as_secs_f64() * 1000.0;
         let c = c1 - c0;
@@ -398,12 +407,15 @@ impl crate::fullscreenwindowadapter::FullscreenRenderer for FemtoVGMdpRendererAd
             v.c += c;
             v.s += sw;
             v.p += p;
+            v.fl += FLUSH_MS.with(|s| s.get());
+            v.eg += EGL_MS.with(|s| s.get());
+            v.gw += crate::display::mdpdisplay::GPU_WAIT_US.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1000.0;
             v.worst = v.worst.max(r + p);
             if v.n >= 120 {
                 let n = v.n as f64;
                 let line = format!(
-                    "frames: render {:.1} ms, present {:.1} ms, worst {:.1} ms; cpu {:.1} ms, blocked {:.1} ms, swap {:.1} ms, interval {:.1} ms\n",
-                    v.r / n, v.p / n, v.worst, v.c / n, (v.r - v.c).max(0.0) / n, v.s / n, v.gap / (n - 1.0)
+                    "frames: render {:.1} ms, present {:.1} ms, worst {:.1} ms; cpu {:.1} ms, blocked {:.1} ms, swap {:.1} ms (flush {:.1}, eglswap {:.1}), gpu wait {:.1} ms, interval {:.1} ms\n",
+                    v.r / n, v.p / n, v.worst, v.c / n, (v.r - v.c).max(0.0) / n, v.s / n, v.fl / n, v.eg / n, v.gw / n, v.gap / (n - 1.0)
                 );
                 let _ = std::fs::write("/run/cheip-frames.txt", &line);
                 v = Acc { last: v.last, ..Acc::default() };

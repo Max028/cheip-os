@@ -95,7 +95,8 @@ export component TimePicker inherits Rectangle {
         x: (root.width - root.dial) / 2; y: 148px; width: root.dial; height: root.dial;
         border-radius: root.dial / 2; background: Theme.container-highest;
         property <length> c: root.dial / 2;
-        property <int> sel-pos: root.picking-min ? floor(root.minute / 5) : mod(root.hour, 12);
+        // hand angle in "hour steps" (30deg each): minutes move one by one
+        property <float> sel-pos: root.picking-min ? root.minute / 5 : mod(root.hour, 12);
         property <bool> inner: !root.picking-min && (root.hour == 0 || root.hour > 12);
         property <length> rr: self.inner ? root.dial * 0.25 : root.dial * 0.38;
         // lancetta
@@ -114,15 +115,10 @@ export component TimePicker inherits Rectangle {
         // anello esterno
         for k[i] in 12: Rectangle {
             property <int> v: root.picking-min ? i * 5 : (i == 0 ? 12 : i);
-            property <bool> on: root.picking-min ? floor(root.minute / 5) == i : (!dial.inner && mod(root.hour, 12) == i);
+            property <bool> on: root.picking-min ? root.minute == i * 5 : (!dial.inner && mod(root.hour, 12) == i);
             x: dial.c + root.dial * 0.38 * sin(i * 30deg) - 22px; y: dial.c - root.dial * 0.38 * cos(i * 30deg) - 22px;
             width: 44px; height: 44px;
             Text { text: root.picking-min ? ((v < 10 ? "0" : "") + v) : v; color: on ? Theme.on-primary : Theme.on-surface; font-family: Theme.body; font-size: 16px; font-weight: 500; }
-            TouchArea {
-                clicked => {
-                    if (root.picking-min) { root.minute = i * 5; } else { root.hour = i == 0 ? 12 : i; root.picking-min = true; }
-                }
-            }
         }
         // anello interno: 00 e 13..23
         if !root.picking-min: Rectangle {
@@ -132,9 +128,30 @@ export component TimePicker inherits Rectangle {
                 x: dial.c + root.dial * 0.25 * sin(i * 30deg) - 18px; y: dial.c - root.dial * 0.25 * cos(i * 30deg) - 18px;
                 width: 36px; height: 36px;
                 Text { text: v == 0 ? "00" : v; color: on ? Theme.on-primary : Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
-                TouchArea { clicked => { root.hour = v; root.picking-min = true; } }
             }
         }
+    }
+    // Tap or drag anywhere on the dial: hours snap to the ring under the
+    // finger (inner ring 13..00), minutes go one by one
+    TouchArea {
+        x: dial.x; y: dial.y; width: dial.width; height: dial.height;
+        function pick(px: length, py: length) {
+            let dx = px - dial.c;
+            let dy = py - dial.c;
+            let deg = mod(atan2(dx / 1px, -dy / 1px) / 1deg + 360, 360);
+            if (root.picking-min) {
+                root.minute = mod(round(deg / 6), 60);
+            } else {
+                let h = mod(round(deg / 30), 12);
+                let inner = sqrt(dx * dx / 1px / 1px + dy * dy / 1px / 1px) < root.dial / 1px * 0.315;
+                root.hour = inner ? (h == 0 ? 0 : h + 12) : (h == 0 ? 12 : h);
+            }
+        }
+        pointer-event(ev) => {
+            if (ev.kind == PointerEventKind.down) { self.pick(self.mouse-x, self.mouse-y); }
+            if (ev.kind == PointerEventKind.up && !root.picking-min) { root.picking-min = true; }
+        }
+        moved => { self.pick(self.mouse-x, self.mouse-y); }
     }
     if root.show-buttons: HorizontalLayout {
         y: root.height - 60px; height: 40px; padding-right: 16px; spacing: 8px; alignment: end;
@@ -188,7 +205,10 @@ component ClockTab inherits Rectangle {
         }
         property <angle> mins: Sys.minutes.to-float() * 6deg;
         property <angle> hrs: mod(Sys.hours.to-float(), 12) * 30deg + Sys.minutes.to-float() * 0.5deg;
-        property <angle> secs: mod(animation-tick() / 1s, 60) * 6deg;
+        // seconds hand: one step per second (animation-tick redrew the whole screen every frame)
+        property <int> sec: 0;
+        Timer { interval: 1s; running: true; triggered => { face.sec = mod(face.sec + 1, 60); } }
+        property <angle> secs: face.sec * 6deg;
         property <length> c: root.d / 2;
         // lancette disegnate come linee arrotondate
         Path {

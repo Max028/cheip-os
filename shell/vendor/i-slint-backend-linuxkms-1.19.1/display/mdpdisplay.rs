@@ -113,10 +113,16 @@ struct FlipJob {
 /// then points the display pipe at it. The render thread never blocks on the
 /// GPU, so CPU and GPU work in parallel, and no half-drawn frame is shown.
 /// When frames queue up, only the newest is shown.
+/// Last wait for a frame's GPU fence in the flip thread, in microseconds
+pub static GPU_WAIT_US: AtomicU64 = AtomicU64::new(0);
+
 fn flip_thread(mdp: usize, rx: mpsc::Receiver<FlipJob>, shown: Arc<AtomicU64>) {
     type Wait = unsafe extern "C" fn(*const std::ffi::c_void, *const std::ffi::c_void, i32, u64) -> i32;
     type Destroy = unsafe extern "C" fn(*const std::ffi::c_void, *const std::ffi::c_void) -> u32;
     let w = |off: usize, v: u32| unsafe { std::ptr::write_volatile((mdp + off) as *mut u32, v) };
+    // wait after a flush before the old buffer may be reused (one 60 Hz frame);
+    // CHEIP_FLIP_US overrides it for measurements
+    let flip_us: u64 = std::env::var("CHEIP_FLIP_US").ok().and_then(|v| v.parse().ok()).unwrap_or(17_500);
     let drop_sync = |j: &FlipJob| {
         if let (Some(e), true) = (j.egl, j.sync != 0) {
             let destroy: Destroy = unsafe { std::mem::transmute(e.destroy) };
@@ -132,7 +138,10 @@ fn flip_thread(mdp: usize, rx: mpsc::Receiver<FlipJob>, shown: Arc<AtomicU64>) {
         if let (Some(e), true) = (job.egl, job.sync != 0) {
             let wait: Wait = unsafe { std::mem::transmute(e.client_wait) };
             // EGL_SYNC_FLUSH_COMMANDS_BIT_KHR, at most 200 ms
+            let t = std::time::Instant::now();
             unsafe { wait(e.display as _, job.sync as _, 0x0001, 200_000_000) };
+            // GPU still busy with this frame when it reached the flip thread
+            GPU_WAIT_US.store(t.elapsed().as_micros() as u64, Ordering::Relaxed);
         }
         drop_sync(&job);
         w(SRC_YSTRIDE, job.stride);
@@ -142,7 +151,7 @@ fn flip_thread(mdp: usize, rx: mpsc::Receiver<FlipJob>, shown: Arc<AtomicU64>) {
         // still reading the previous buffer. Marking this frame shown at once
         // gave that buffer back while on screen, and the next frame was drawn
         // into it (garbage when apps opened quickly). Wait one 60 Hz frame
-        std::thread::sleep(std::time::Duration::from_micros(17_500));
+        std::thread::sleep(std::time::Duration::from_micros(flip_us));
         shown.store(job.seq, Ordering::Release);
     }
 }

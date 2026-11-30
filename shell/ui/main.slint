@@ -118,6 +118,21 @@ export component AppWindow inherits Window {
         animate opacity, transform-scale { duration: root.dragging ? 0ms : Theme.slow; easing: Theme.ease; }
     }
 
+    // Below the app window: the window shrinks over it into its card
+    switcher := SwitcherScreen {
+        // full screen: the dim layer also goes under the navigation bar
+        width: root.width; height: root.height;
+        bottom-pad: root.bottom-h;
+        // Fades in over the app window, which shrinks into the first card:
+        // one continuous movement from the swipe to the switcher
+        y: 0;
+        opacity: Shell.screen == ScreenId.switcher ? 1 : 0;
+        animate opacity { duration: 280ms; easing: Theme.ease; }
+        // Hidden: skip the whole subtree (otherwise every item is still
+        // walked and bounds-tested each frame)
+        visible: self.opacity > 0.01;
+    }
+
     // Finestra app: nasce dall'icona toccata e si espande a tutto schermo.
     // Col gesto dal basso si rimpicciolisce seguendo il dito.
     host := Rectangle {
@@ -138,7 +153,7 @@ export component AppWindow inherits Window {
         width: Shell.from-size + (self.card-w - Shell.from-size) * self.t;
         property <length> from-h: Shell.from-h >= 0px ? Shell.from-h : Shell.from-size;
         height: self.from-h + (self.card-h - self.from-h) * self.t;
-        border-radius: (Shell.from-h >= 0px ? 28px : Shell.from-size * 0.4) * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
+        border-radius: (Shell.from-h >= 0px ? 20px : Shell.from-size * 0.4) * (1 - self.t) + 32px * min(1, self.dp * 4) * self.t;
         visible: self.t > 0.002;
         clip: true;
         background: Theme.surface;
@@ -184,20 +199,6 @@ export component AppWindow inherits Window {
         }
     }
 
-    switcher := SwitcherScreen {
-        // full screen: the dim layer also goes under the navigation bar
-        width: root.width; height: root.height;
-        bottom-pad: root.bottom-h;
-        // Fades in over the app window, which shrinks into the first card:
-        // one continuous movement from the swipe to the switcher
-        y: 0;
-        opacity: Shell.screen == ScreenId.switcher ? 1 : 0;
-        animate opacity { duration: 280ms; easing: Theme.ease; }
-        // Hidden: skip the whole subtree (otherwise every item is still
-        // walked and bounds-tested each frame)
-        visible: self.opacity > 0.01;
-    }
-
     // Bordo alto: i Controlli scendono seguendo il dito
     if root.unlocked && !Shell.controls-open: TouchArea {
         y: 0; height: 28px;
@@ -221,9 +222,9 @@ export component AppWindow inherits Window {
     function into-switcher() {
         if (Shell.app-open) {
             Shell.from-x = switcher.margin;
-            Shell.from-y = switcher.grid-y;
+            Shell.from-y = switcher.grid-y + 36px;
             Shell.from-size = switcher.tile-w;
-            Shell.from-h = switcher.tile-h;
+            Shell.from-h = switcher.tile-h - 36px;
             Shell.close-app();
         }
         Shell.screen = ScreenId.switcher;

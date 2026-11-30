@@ -180,10 +180,9 @@ export component AppIcon inherits Rectangle {
     // Drawn once into a texture and reused: the shape and glyph paths are not
     // tessellated again on every frame (femtovg; ignored by the CPU renderer)
     cache-rendering-hint: true;
-    transform-scale: root.down ? 0.86 : 1;
-    transform-rotation: root.down && Style.icon-shape >= 2 ? 12deg : 0deg;
-    animate transform-scale { duration: 380ms; easing: spring(0.45); }
-    animate transform-rotation { duration: 520ms; easing: spring(0.4); }
+    // press: a short scale only (no spin, no long spring: fewer frames)
+    transform-scale: root.down ? 0.9 : 1;
+    animate transform-scale { duration: 160ms; easing: Theme.ease; }
 
     if !root.app.has-picture: Path {
         width: root.size; height: root.size;

@@ -78,9 +78,11 @@ start_pre() {
 		done
 		# Top speed from Settings > System > Performance (high by default;
 		# 1.19 GHz tested stable on the Lumia 735 with all cores busy)
-		case "$(cat /var/lib/cheip/perf 2>/dev/null)" in
+		p=$(cat /var/lib/cheip/perf 2>/dev/null)
+		case "$p" in
 			low) max=787200 ;;
 			medium) max=1094400 ;;
+			787200|998400|1094400|1190400) max=$p ;;
 			*) max=1190400 ;;
 		esac
 		for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq; do

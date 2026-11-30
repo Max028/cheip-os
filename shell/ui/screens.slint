@@ -755,6 +755,7 @@ component RecentCard inherits Rectangle {
     in property <bool> gone;
     in property <bool> lifting;
     in property <bool> pressed;
+    in property <bool> hide-card;   // the app window is still shrinking into it
     Rectangle {
         y: root.gone ? -root.height * 1.3 : root.lift;
         animate y { duration: root.lifting ? 0ms : 340ms; easing: Theme.ease; }
@@ -763,44 +764,44 @@ component RecentCard inherits Rectangle {
         animate opacity { duration: 300ms; }
         transform-scale: root.pressed && !root.lifting ? 0.96 : 1;
         animate transform-scale { duration: 160ms; easing: Theme.ease; }
-        cache-rendering-hint: true;
-        border-radius: 28px;
-        clip: true;
-        background: Theme.surface;
-        // title bar: small icon, name, close
-        Rectangle {
-            y: 0; height: 52px; background: Theme.primary-container;
-            HorizontalLayout {
-                padding-left: 12px; padding-right: 10px; spacing: 8px;
-                Rectangle {
-                    width: 28px; height: 28px; y: 12px; border-radius: 9px; background: Theme.primary;
-                    Icon { d: root.item.glyph; size: 16px; tint: Theme.on-primary; }
-                }
-                Text {
-                    text: root.item.name; color: Theme.on-primary-container; overflow: elide;
-                    font-family: Theme.body; font-weight: 500; font-size: 14px; vertical-alignment: center;
-                }
-                Rectangle {
-                    width: 30px; height: 30px; y: 11px; border-radius: 15px; background: Theme.surface.with-alpha(0.5);
-                    Icon { d: Icons.close; size: 16px; tint: Theme.on-primary-container; }
-                }
+        // label above the card: icon, name, close
+        HorizontalLayout {
+            y: 0; height: 36px; padding-left: 4px; padding-right: 2px; spacing: 8px;
+            Rectangle {
+                width: 24px; height: 24px; y: 6px; border-radius: 8px; background: Theme.primary-container;
+                Icon { d: root.item.glyph; size: 15px; tint: Theme.on-primary-container; }
             }
-        }
-        // what the app was showing: its last picture, else its state
-        if root.item.has-shot: Image {
-            y: 52px; width: parent.width; height: parent.height - 52px;
-            source: root.item.shot;
-            image-fit: cover;
-            vertical-alignment: top;
-        }
-        if !root.item.has-shot: VerticalLayout {
-            y: 52px; height: parent.height - 52px;
-            padding: 14px; spacing: 6px;
             Text {
-                text: root.item.state; wrap: word-wrap; overflow: elide; vertical-stretch: 1;
-                color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+                text: root.item.name; color: #ffffff; overflow: elide;
+                font-family: Theme.body; font-weight: 500; font-size: 14px; vertical-alignment: center;
             }
-            if root.item.android: Badge { }
+            Rectangle {
+                width: 28px; height: 28px; y: 4px; border-radius: 14px; background: #ffffff26;
+                Icon { d: Icons.close; size: 15px; tint: #ffffff; }
+            }
+        }
+        // the card: the app as it was on screen
+        Rectangle {
+            y: 36px; width: parent.width; height: parent.height - 36px;
+            opacity: root.hide-card ? 0 : 1;
+            border-radius: 20px;
+            clip: true;
+            background: Theme.surface;
+            cache-rendering-hint: true;
+            if root.item.has-shot: Image {
+                width: parent.width; height: parent.height;
+                source: root.item.shot;
+                image-fit: cover;
+                vertical-alignment: top;
+            }
+            if !root.item.has-shot: VerticalLayout {
+                padding: 14px; spacing: 6px;
+                Text {
+                    text: root.item.state; wrap: word-wrap; overflow: elide; vertical-stretch: 1;
+                    color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px;
+                }
+                if root.item.android: Badge { }
+            }
         }
     }
 }
@@ -827,9 +828,12 @@ export component SwitcherScreen inherits Rectangle {
     property <int> gone-i: -1;
     property <bool> clearing: false;
     property <float> start-pos: 0;
+    // the app window shrinks into the first card: keep that card empty until it lands
+    property <bool> arriving: false;
     changed open => {
-        if (root.open) { root.pos = 0; root.gone-i = -1; root.clearing = false; root.lift = 0px; }
+        if (root.open) { root.pos = 0; root.gone-i = -1; root.clearing = false; root.lift = 0px; root.arriving = Shell.from-h >= 0px; }
     }
+    Timer { interval: 400ms; running: root.arriving; triggered => { root.arriving = false; } }
     changed n => { root.pos = max(0, min(root.pages - 1, round(root.pos))); }
 
     Wallpaper { dim: 0.72; }
@@ -851,6 +855,7 @@ export component SwitcherScreen inherits Rectangle {
         lifting: i == root.hit && root.axis == 2 && strip.pressed;
         pressed: i == root.hit && strip.pressed && root.axis == 0;
         gone: root.clearing || i == root.gone-i;
+        hide-card: i == 0 && root.arriving;
     }
 
     strip := TouchArea {
@@ -885,7 +890,7 @@ export component SwitcherScreen inherits Rectangle {
                 } else if (ev.kind == PointerEventKind.up && root.hit >= 0) {
                     // close button: top right corner of the tile
                     if ((mod(root.hit, 2) == 1 ? self.mouse-x > root.width - root.margin - 52px : self.mouse-x > root.margin + root.tile-w - 52px)
-                        && (self.mouse-y > root.tile-h + root.gap / 2 ? self.mouse-y - root.tile-h - root.gap : self.mouse-y) < 52px) {
+                        && (self.mouse-y > root.tile-h + root.gap / 2 ? self.mouse-y - root.tile-h - root.gap : self.mouse-y) < 40px) {
                         root.gone-i = root.hit;
                     } else {
                         Shell.screen = ScreenId.home;

@@ -10,10 +10,12 @@ case "${1:-}" in
 		# No restart here: the shell asks the user to restart the phone
 		P=/run/cheip-update-progress
 		echo "0/1" > "$P"
-		apk update || true
+		L=/var/log/cheip-update.txt
+		echo "== $(date) update" >> "$L"
+		apk update >> "$L" 2>&1 || true
 		# Only Cheip OS itself: a blanket upgrade would also pull the whole
 		# distribution from edge, which is how phones break
-		apk add -u --progress-fd 3 cheip-shell postmarketos-ui-cheip 3>>"$P"
+		apk add -u --progress-fd 3 cheip-shell postmarketos-ui-cheip 3>>"$P" >> "$L" 2>&1 || { tail -n 5 "$L" >&2; exit 1; }
 		echo "1/1" >> "$P"
 		;;
 	governor)

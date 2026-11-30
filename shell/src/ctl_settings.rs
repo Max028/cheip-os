@@ -58,6 +58,12 @@ fn nav(k: &str, t: &str, sub: &str, g: SharedString) -> SRow {
 fn sw(k: &str, t: &str, sub: &str, on: bool) -> SRow {
     row(2, k, t, sub, "".into(), on, 0.0)
 }
+/// CPU top speeds (kHz, label) for the Settings slider; read at boot from /var/lib/cheip/perf
+const CPU_STEPS: [(u32, &str); 4] = [(787200, "787 MHz"), (998400, "998 MHz"), (1094400, "1.09 GHz"), (1190400, "1.19 GHz")];
+fn cpu_step(st: &State) -> usize {
+    st.store.data.prefs.get("cpu").and_then(|v| v.parse::<usize>().ok()).unwrap_or(3).min(3)
+}
+
 fn val(k: &str, t: &str, sub: &str) -> SRow {
     row(3, k, t, sub, "".into(), false, 0.0)
 }
@@ -187,7 +193,7 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
                 nav("nav:keyboard", "Keyboard", "Vibration, key popup", i.get_keyboard_f()),
                 nav("nav:datetime", "Date & time", &ui.global::<Settings>().get_timezone(), i.get_clock_f()),
                 nav("nav:update", "System update", "", i.get_update_f()),
-                val("opt:perf", "Performance", &format!("{} · {} · applies after restart", opt(st, "perf"), match opt(st, "perf").as_str() { "Low" => "787 MHz, longest battery", "Medium" => "1.09 GHz", _ => "1.19 GHz, smoothest" })),
+                sl("sl:cpu", &format!("CPU speed: {} · applies after restart", CPU_STEPS[cpu_step(st)].1), cpu_step(st) as f32 / 3.0),
                 nav("nav:reset", "Reset options", "", i.get_restart()),
                 act("act:windows", "Restart into Windows Phone", if WIN_ARMED.with(|e| e.get()) { "Tap again to restart now" } else { "Windows starts first until you set Cheip OS again from the installer page" }, i.get_restart()),
             ];
@@ -450,6 +456,23 @@ pub fn wire(ui: &AppWindow, st: &Shared) {
     });
     s.on_row_slid(|key, v| {
         let Some(ui) = crate::controller::ui_handle() else { return };
+        if key.as_str() == "sl:cpu" {
+            let step = ((v * 3.0).round() as usize).min(3);
+            if let Some(st) = crate::controller::shared() {
+                let mut st = st.borrow_mut();
+                if cpu_step(&st) != step {
+                    st.store.data.prefs.insert("cpu".into(), step.to_string());
+                    st.store.save();
+                    if st.live {
+                        let _ = std::fs::create_dir_all("/var/lib/cheip");
+                        let _ = std::fs::write("/var/lib/cheip/perf", CPU_STEPS[step].0.to_string());
+                    }
+                    drop(st);
+                    refresh(&ui);
+                }
+            }
+            return;
+        }
         if key.as_str() == "sl:brightness" {
             let sysg = ui.global::<Sys>();
             sysg.set_brightness(v);
