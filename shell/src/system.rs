@@ -732,8 +732,14 @@ pub fn wifi_connect(ssid: &str, password: &str) -> Result<(), String> {
     );
     {
         use std::io::Write;
-        use std::os::unix::fs::OpenOptionsExt;
-        let mut f = fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&file).map_err(|_| "Connection failed".to_string())?;
+        let mut o = fs::OpenOptions::new();
+        o.write(true).create(true).truncate(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            o.mode(0o600);
+        }
+        let mut f = o.open(&file).map_err(|_| "Connection failed".to_string())?;
         f.write_all(body.as_bytes()).map_err(|_| "Connection failed".to_string())?;
     }
     let _ = Command::new("nmcli").args(["connection", "load", &file]).output();
