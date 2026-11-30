@@ -17,32 +17,36 @@
 
 ## Devices
 
-| Device | Status |
-|---|---|
-| Lumia 735 | **Available**, dual boot with Windows Phone |
-| Lumia 830, 630 / 635 | Next, same Snapdragon 400 |
-| Moto G 2013 / 2014 | Planned, same Snapdragon 400 |
-| Lumia 730, 640, 640 XL | Planned |
-| Lumia 950 / 950 XL | Later |
-| More Android phones and tablets | Later, with a tablet interface |
+| Device | Chip | Status |
+|---|---|---|
+| Lumia 735 | Snapdragon 400 | **Available**, dual boot with Windows Phone |
+| Lumia 830, 630 / 635 | Snapdragon 400 | Next |
+| Lumia 550, 650 | Snapdragon 210 / 212 | Coming |
+| Redmi 4A | Snapdragon 425 | Coming |
+| Moto G 2013 / 2014 | Snapdragon 400 | Planned |
+| More Android phones and tablets | | Later, with a tablet interface |
 
 ## Install
 
-Open **[cheipstudio-cmyk.github.io/cheip-os](https://cheipstudio-cmyk.github.io/cheip-os/)** in Chrome or Edge on a Windows PC and follow the steps. About 20 minutes the first time, 5 minutes for each update. Cheip OS runs from a microSD card and Windows Phone stays on the phone.
+Open **[cheipstudio-cmyk.github.io/cheip-os](https://cheipstudio-cmyk.github.io/cheip-os/)** in Chrome or Edge on a Windows PC and follow the steps. About 20 minutes the first time. Cheip OS runs from a microSD card and Windows Phone stays on the phone; Settings > System can restart into Windows Phone.
 
-For the one-time bootloader unlock with [WPInternals](https://github.com/ReneLergner/WPinternals) you need your phone's own FFU firmware, the emergency programmer for your model and a donor FFU. For the Lumia 735: its own FFU plus a Lumia 550 donor, all on [LumiaDB](https://lumiadb.com/?model=RM-1038).
+After that, updates arrive over the air: Cheip OS checks for a new version when it is online and offers to install it.
+
+For the one-time bootloader unlock with [WPInternals](https://github.com/ReneLergner/WPinternals) you need your phone's own FFU firmware, the emergency programmer for your model and a donor FFU. For the Lumia 735: its own FFU plus a Lumia 550 donor, all on [LumiaDB](https://lumiadb.com/?model=RM-1038). Mass Storage mode works only from a running Windows Phone, not from flash mode.
 
 ## Status
 
 | Working | In progress | Next |
 |---|---|---|
-| GPU-drawn interface, 4 CPU cores | Wi-Fi | Sound and microphone |
-| Screen, touch, keyboard, vibration | Accurate battery gauge | Calls, SMS, mobile data |
-| Charging | Data kept across updates | Camera and flash |
-| Home, settings, files, clock, calendar, notes, calculator | Over-the-air updates | GPS, Bluetooth |
-| Dual boot with Windows Phone | Android apps | |
+| GPU-drawn interface, 4 cores at 1.19 GHz | 60 fps everywhere | Sound and microphone |
+| Screen, touch, keyboard, vibration | Over-the-air updates keeping your data | Calls, SMS, mobile data |
+| Charging and a real battery level | Browser with downloads | Camera and flash |
+| Wi-Fi: scan, connect, saved networks | Android apps | GPS, Bluetooth |
+| Home, multitasking with app previews, quick settings | | |
+| Settings, files, clock with world time, calendar, notes, calculator | | |
+| Dual boot with Windows Phone | | |
 
-Tested on the Lumia 735. Only what works on real hardware is listed as working.
+Tested on the Lumia 735, Cheip OS 0.4.77. Only what works on real hardware is listed as working.
 
 ## Make it yours
 

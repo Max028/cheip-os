@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="i18n.js"></script>
 <title>Cheip OS · Free, open OS for older devices</title>
 <meta name="description" content="Cheip OS: a light Linux phone system with a Material 3 Expressive interface. Starts on the Lumia 735, more phones coming. Install it from your browser.">
 <meta property="og:title" content="Cheip OS · for older devices">
@@ -29,6 +30,29 @@
   --font: "Google Sans Flex", "Google Sans", system-ui, sans-serif;
   --l-green: #45b649; --l-orange: #f26b21; --l-white: #f4f6f5; --l-grey: #4a4f55;
 }
+html[data-theme="dark"] {
+  --bg: #0e1513; --c1: #161d1b; --c2: #1a2120; --c3: #252b2a; --c4: #2f3634; --line: #3f4947;
+  --on: #dde4e1; --on2: #bec9c5; --on3: #89938f;
+  --primary: #83d5c6; --on-primary: #003731; --pc: #005047; --on-pc: #9ff2e2;
+  --sc: #334b46; --on-sc: #cde8e1;
+  --pink: #5d1137; --on-pink: #ffd9e3; --pink-a: #ffb0c9;
+  --yellow: #574400; --on-yellow: #ffe17d; --yellow-a: #ecc248;
+  --violet: #4b3a8c; --on-violet: #e8ddff; --violet-a: #cdbdff;
+  --orange: #7a2f00; --on-orange: #ffdbca; --orange-a: #ffb68f;
+  --sky: #0a457f; --on-sky: #d3e4ff; --sky-a: #a2c9ff;
+  --mint: #00522b; --on-mint: #b9f1c9; --mint-a: #9ed4ae;
+  --teal: #83d5c6; --error: #ffb4ab;
+  color-scheme: dark;
+}
+html[data-theme="dark"] .tile .tag { background: #00000040; }
+html[data-theme="dark"] header nav a.cta:hover { background: #a0eee0; }
+.site-tools { display: flex; gap: 6px; margin-left: 10px; }
+header .brand { white-space: nowrap; }
+@media (max-width: 520px) { .site-tools { margin-left: 4px; gap: 4px; } .site-tools .tool { height: 36px; min-width: 36px; padding: 0 8px; } header nav a[href="#shop"] { display: none !important; } }
+.site-tools .tool { height: 40px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 20px; background: var(--c2); color: var(--on); font: 700 14px var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: border-radius .4s var(--spring), background .2s; }
+.site-tools .tool:hover { border-radius: 12px; background: var(--c3); }
+.site-tools .tool svg.i { width: 20px; height: 20px; }
+body { transition: background .3s, color .3s; }
 * { box-sizing: border-box; margin: 0; }
 html { scroll-behavior: smooth; }
 html, body { overflow-x: clip; }
@@ -631,21 +655,21 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
       <div class="scol ok">
         <h3><i></i>Working</h3>
         <ul>
-          <li><b>Interface on the GPU</b>, all 4 CPU cores</li>
+          <li><b>Interface on the GPU</b>, all 4 CPU cores at 1.19 GHz</li>
           <li><b>Screen, touch</b>, keyboard, vibration</li>
-          <li><b>Charging</b> with Nokia's own battery profile</li>
+          <li><b>Charging</b> and a battery level that counts the real charge</li>
+          <li><b>Wi-Fi:</b> finds networks, connects, remembers them</li>
           <li><b>Apps:</b> home, quick settings, settings, files, clock, calendar, notes, calculator</li>
-          <li><b>Dual boot</b> with Windows Phone</li>
-          <li><b>Install and update</b> from this page</li>
+          <li><b>Dual boot</b> with Windows Phone, restart into Windows from Settings</li>
+          <li><b>Install</b> from this page</li>
         </ul>
       </div>
       <div class="scol wip">
         <h3><i></i>In progress</h3>
         <ul>
-          <li><b>Wi-Fi:</b> the chip starts and finds networks; connecting is being tested</li>
-          <li><b>Battery gauge</b> that counts the real charge</li>
-          <li><b>Your data kept</b> across updates</li>
-          <li><b>Updates over the air</b></li>
+          <li><b>60 fps</b> everywhere</li>
+          <li><b>Updates over the air</b>, keeping your data</li>
+          <li><b>Browser</b> with downloads</li>
           <li><b>Android apps</b></li>
         </ul>
       </div>
@@ -659,7 +683,7 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
         </ul>
       </div>
     </div>
-    <p class="updated">Updated for Cheip OS 0.4.70, November 29, 2026.</p>
+    <p class="updated">Updated for Cheip OS 0.4.77, November 30, 2026.</p>
   </section>
 
 
