@@ -99,6 +99,7 @@ main { overflow-x: clip; }
 /* Other models, same drawing with their own proportions and finish */
 .lumia.l550 { --c: #1c1d1f; aspect-ratio: 72 / 136.1; border-radius: 9% / 4.8%; }
 .lumia.l650 { --c: linear-gradient(90deg, #9da3a8, #e9ecee 12%, #c9cdd0 50%, #eef0f1 88%, #9da3a8); aspect-ratio: 70.9 / 142; border-radius: 10% / 5%; padding: 4px; }
+.lumia.l640 { --c: #1b1c1e; aspect-ratio: 72.2 / 141.3; border-radius: 8% / 4.2%; }
 .lumia.l830 { --c: var(--l-green); aspect-ratio: 70.7 / 139.4; border-radius: 6% / 3%; }
 .lumia.redmi { --c: linear-gradient(160deg, #d9c3a1, #b89c74); aspect-ratio: 70.4 / 139.5; border-radius: 13% / 6.6%; }
 .lumia.redmi .glass { background: linear-gradient(160deg, #f3f3f1, #dcdcd8 60%); }
@@ -215,7 +216,9 @@ main { overflow-x: clip; }
 .updated { color: var(--on3); font-size: 14px; margin-top: 16px; }
 
 /* shop */
-.shop { position: relative; overflow: hidden; border-radius: 56px; padding: 60px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; background: var(--on); color: var(--bg); }
+.shop { --pc: #9ff2e2; --on-pc: #00201c; position: relative; overflow: hidden; border-radius: 56px; padding: 60px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 40px; align-items: center; background: #121a18; color: #f5fbf8; }
+html[data-theme="dark"] .shop { background: #1b2523; box-shadow: inset 0 0 0 1px #ffffff14; }
+.shop .tag-offer { display: inline-block; margin-bottom: 12px; padding: 6px 14px; border-radius: 12px; background: #ffe17d; color: #231b00; font-size: 13px; font-weight: 700; }
 .shop .morph { position: absolute; width: 560px; height: 560px; left: -80px; top: -60px; opacity: 1; }
 .product { position: relative; height: 520px; }
 .product .lumia { position: absolute; width: 250px; left: 50%; margin-left: -150px; top: 10px; transform: rotate(-6deg); box-shadow: 0 40px 80px #0008; }
@@ -233,7 +236,7 @@ main { overflow-x: clip; }
 .shop .btn.grad { background: var(--pc); color: var(--on-pc); }
 .shop .btn.tonal { background: #ffffff1f; color: #fff; }
 .fine { font-size: 13px; color: #9aa6a2; margin-top: 18px; max-width: 520px; }
-.soon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.soon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
 .soonc { display: flex; gap: 16px; align-items: center; background: var(--c1); border-radius: 30px; padding: 16px; overflow: hidden; transition: border-radius .5s var(--spring), background .2s; }
 .soonc:hover { border-radius: 18px; background: var(--c2); }
 .soonc .lumia { width: 58px; flex: none; padding: 2px; box-shadow: 0 6px 14px #00302a33; }
@@ -395,6 +398,7 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
   .shop .morph { width: 300px; height: 300px; left: -90px; top: -70px; }
   .product { height: 250px; grid-row: 1 / 3; }
   .shop h3.round, .price { grid-column: 2; }
+  .shop .tag-offer { grid-column: 2; justify-self: start; margin-bottom: 0; align-self: end; }
   .product .lumia { width: 118px; left: 0; margin-left: 0; top: 4px; transform: rotate(-4deg); }
   .sd { width: 54px; right: -4px; bottom: 8px; border-radius: 4px 12px 4px 4px; }
   .sd b { font-size: 18px; } .sd span { font-size: 6px; letter-spacing: 1px; }
@@ -502,7 +506,7 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
     <div>
       <span class="pill"><b>FREE</b> Private · Open source · No ads</span>
       <h1 class="round"><span class="w" style="animation-delay:.05s">Old</span> <span class="w" style="animation-delay:.15s">device.</span><br><em><span class="w" style="animation-delay:.3s">New</span> <span class="w" style="animation-delay:.42s">life.</span></em></h1>
-      <p>Your old phone isn't slow. Its software is. Cheip OS is a free, private and calm system that brings old phones and tablets back to life: no ads, no tracking, no clutter, smooth on 1 GB of RAM. Think ChromeOS Flex, for your pocket. Available now on the Lumia 735, old Android phones next.</p>
+      <p>Your old phone isn't slow. Its software is. Cheip OS is a free, private and calm system that brings old phones and tablets back to life: no ads, no tracking, no clutter, smooth on 1 GB of RAM. Think ChromeOS Flex, for your pocket. Available now on the Lumia 735; Lumia 640, 650 and 830 next, then Android phones and tablets.</p>
       <div class="btns">
         <a class="btn fill" href="#install"><svg viewBox="0 -960 960 960"><path d="M480-337q-8 0-15-2.5t-13-8.5L308-492q-12-12-11.5-28t11.5-28q12-12 28.5-12.5T365-549l75 75v-286q0-17 11.5-28.5T480-800q17 0 28.5 11.5T520-760v286l75-75q12-12 28.5-11.5T652-548q11 12 11.5 28T652-492L508-348q-6 6-13 8.5t-15 2.5ZM240-160q-33 0-56.5-23.5T160-240v-80q0-17 11.5-28.5T200-360q17 0 28.5 11.5T240-320v80h480v-80q0-17 11.5-28.5T760-360q17 0 28.5 11.5T800-320v80q0 33-23.5 56.5T720-160H240Z"/></svg>Install Cheip OS</a>
         <a class="btn tonal" href="demo/" target="_blank" rel="noopener">Try the live demo</a>
@@ -547,6 +551,7 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
         <div class="sd"><b>32</b><span>GB microSD</span></div>
       </div>
       <div>
+        <span class="tag-offer">Preorder offer</span>
         <h3 class="round" style="font-size:34px;font-weight:700;letter-spacing:-.6px">Lumia 735 · Cheip Edition</h3>
         <div class="price"><b>€99</b><span>shipping included, worldwide · ships in about 15 days</span></div>
         <ul class="incl">
@@ -564,11 +569,9 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
       </div>
     </div>
     <div class="soon-grid">
-      <div class="soonc"><div class="lumia l550"><div class="glass"><div class="screen"><img src="img/wp0.webp" alt=""></div></div></div><div><b>Lumia 550</b><span>Snapdragon 210</span><em>€89 · Coming soon</em></div></div>
-      <div class="soonc"><div class="lumia l650"><div class="glass"><div class="screen"><img src="img/wp2.webp" alt=""></div></div></div><div><b>Lumia 650</b><span>Snapdragon 212</span><em>€99 · Coming soon</em></div></div>
-      <div class="soonc"><div class="lumia redmi"><div class="glass"><div class="screen"><img src="img/wp3.webp" alt=""></div></div></div><div><b>Redmi 4A</b><span>Snapdragon 425</span><em>€89 · Coming soon</em></div></div>
-      <div class="soonc"><div class="lumia l830"><div class="glass"><div class="screen"><img src="img/wp1.webp" alt=""></div></div></div><div><b>Lumia 830</b><span>Snapdragon 400</span><em>€129 · Coming soon</em></div></div>
-      <div class="soonc"><div class="lumia white"><div class="glass"><div class="screen"><img src="img/wp4.webp" alt=""></div></div></div><div><b>Lumia 630 / 635</b><span>Snapdragon 400</span><em>€79 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia l640"><div class="glass"><div class="screen"><img src="img/wp0.webp" alt=""></div></div></div><div><b>Lumia 640</b><span>Snapdragon 400 · 32 GB microSD</span><em>€89 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia l650"><div class="glass"><div class="screen"><img src="img/wp2.webp" alt=""></div></div></div><div><b>Lumia 650</b><span>Snapdragon 212 · 32 GB microSD</span><em>€119 · Coming soon</em></div></div>
+      <div class="soonc"><div class="lumia l830"><div class="glass"><div class="screen"><img src="img/wp1.webp" alt=""></div></div></div><div><b>Lumia 830</b><span>Snapdragon 400 · 32 GB microSD</span><em>€129 · Coming soon</em></div></div>
       <a class="soonc ask" href="mailto:cheipstudio@gmail.com?subject=Cheip%20OS%20device%20request&body=Hi%2C%20let%20me%20know%20when%20this%20device%20is%20available%3A%0A"><b>Want another device?</b><span>Tell us which one, we'll write when it's ready.</span></a>
     </div>
   </section>
@@ -690,7 +693,7 @@ dialog#preorder::backdrop { background: #00302a55; backdrop-filter: blur(6px); }
   <section id="install" class="wrap">
     <span class="kicker">Devices and installer</span>
     <h2 class="round" style="font-size:clamp(34px,5vw,58px);margin-bottom:14px">One system, <em>many devices.</em></h2>
-    <p class="lead" style="display:block">The Lumia 735 is supported today, with Windows Phone kept alongside. The Lumia 830 and 630 share its Snapdragon 400 and come next, followed by Android phones of the same family such as the Moto G, and a tablet interface. The installer below runs in Chrome or Edge on a Windows PC: about 20 minutes the first time.</p>
+    <p class="lead" style="display:block">The Lumia 735 is supported today, with Windows Phone kept alongside. The Lumia 830 and 640 share its Snapdragon 400 and come next, then the Lumia 650. Later, Android phones and tablets with Snapdragon 400, 410, 210 or 212. The installer below runs in Chrome or Edge on a Windows PC: about 20 minutes the first time.</p>
     <div class="devices" id="devlist"></div>
     <div class="installer">
       <div class="phone-status" id="phone-status" data-kind="idle">

@@ -20,11 +20,11 @@
 | Device | Chip | Status |
 |---|---|---|
 | Lumia 735 | Snapdragon 400 | **Available**, dual boot with Windows Phone |
-| Lumia 830, 630 / 635 | Snapdragon 400 | Next |
-| Lumia 550, 650 | Snapdragon 210 / 212 | Coming |
-| Redmi 4A | Snapdragon 425 | Coming |
-| Moto G 2013 / 2014 | Snapdragon 400 | Planned |
-| More Android phones and tablets | | Later, with a tablet interface |
+| Lumia 830, 640 / 640 XL | Snapdragon 400 | Next |
+| Lumia 650, 550 | Snapdragon 212 / 210 | Coming |
+| Android phones and tablets | Snapdragon 400 / 410 / 210 / 212 | Later, with a tablet interface |
+
+Ready to use phones with Cheip OS on a 32 GB microSD: Lumia 735 at €99 (preorder offer), Lumia 640 €89, Lumia 650 €119 and Lumia 830 €129 coming soon. See the [shop](https://cheipstudio-cmyk.github.io/cheip-os/#shop).
 
 ## Install
 
