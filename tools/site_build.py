@@ -210,7 +210,8 @@ def index(p):
         ("out-front-orange", t("Icon styles and shapes", "Stili e forme delle icone")),
         ("out-front-detox2", t("Detox clocks", "Gli orologi del Detox")),
         ("out-front-purple", t("Material wallpapers", "Sfondi Material")),
-        ("out-front-new-switcher", t("Recent apps and memory", "App recenti e memoria")),
+        ("out-front-bigwidget", t("The big widget", "Il widget grande")),
+        ("out-front-switcher2", t("Recent apps and the memory they use", "App recenti e la memoria che usano")),
         ("out-front-light-settings", t("Light or dark", "Chiaro o scuro")),
     ]
     strip = "\n      ".join(f'<figure><img src="{p.up}img/r/{f}.webp" alt="{html.escape(c)}" loading="lazy" width="700" height="1300"><figcaption>{html.escape(c)}</figcaption></figure>' for f, c in looks)
