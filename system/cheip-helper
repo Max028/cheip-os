@@ -373,18 +373,9 @@ case "${1:-}" in
 				# memory can go to swap, and it is back in a second (a cold
 				# start takes two to three minutes on this phone)
 				waydroid container freeze >/dev/null 2>&1
-				# and its memory goes to the compressed swap now, not when
-				# something else runs short: a frozen Android kept about
-				# 200 MB of RAM at the home ("500 MB used doing nothing").
-				# Back from zram in a second when an app opens
-				(sleep 20
-				 for C in /sys/fs/cgroup/lxc.payload.waydroid /sys/fs/cgroup/lxc/waydroid; do
-					[ -w "$C/memory.reclaim" ] || continue
-					[ "$(lxc-info -P /var/lib/waydroid/lxc -n waydroid -sH 2>/dev/null)" = FROZEN ] || break
-					cur=$(cat "$C/memory.current" 2>/dev/null)
-					[ -n "$cur" ] && echo "$cur" > "$C/memory.reclaim" 2>/dev/null
-					break
-				 done) >/dev/null 2>&1 &
+				# Its memory is not pushed to swap by hand any more (0.6.26
+				# did): with the swap file on the microSD, opening Android
+				# again took minutes. The kernel swaps only what it must
 				true ;;
 			pkgs)
 				acmd 20 package list packages --show-versioncode -3 2>/dev/null | tr -d '\r' ;;

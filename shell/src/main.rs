@@ -8,8 +8,7 @@ fn main() -> Result<(), slint::PlatformError> {
     // impostato dal servizio di avvio in base alla presenza della GPU.
     // The shell's code never goes out of RAM: with Android running the phone
     // swaps hard, and a swapped-out shell answered touches after seconds
-    // (02/12: 108 MB resident down to 16 MB). All locked while it starts,
-    // then only the code (below)
+    // (02/12: 108 MB resident down to 16 MB)
     #[cfg(all(feature = "native", target_os = "linux"))]
     unsafe {
         // MCL_ONFAULT = 4: lock pages as they are used, no prefault
@@ -30,34 +29,9 @@ fn main() -> Result<(), slint::PlatformError> {
         // GPU: animations stay, blurred shadows go (see Theme.flat)
         ui.global::<cheip_shell::Theme>().set_flat(true);
     }
-    // After the start only the code stays locked: the shell's own binary and
-    // the libraries it draws with. The heap (images, closed screens, caches,
-    // about 100 MB) may go to the compressed swap when cold, the pages in use
-    // every frame stay in RAM anyway. LLVM comes with Mesa but the Adreno
-    // driver does not use it to draw: unlocked too (05/12: 191 MB locked)
-    #[cfg(all(feature = "native", target_os = "linux"))]
-    std::thread::spawn(|| {
-        std::thread::sleep(std::time::Duration::from_secs(30));
-        let Ok(maps) = std::fs::read_to_string("/proc/self/maps") else { return };
-        unsafe {
-            libc::munlockall();
-        }
-        for l in maps.lines() {
-            let mut f = l.split_whitespace();
-            let (Some(range), Some(perm)) = (f.next(), f.next()) else { continue };
-            let path = f.nth(3).unwrap_or("");
-            // code only (r-x), from files, never LLVM
-            if !perm.starts_with("r-x") || !path.starts_with('/') || path.contains("libLLVM") {
-                continue;
-            }
-            let Some((a, b)) = range.split_once('-') else { continue };
-            if let (Ok(a), Ok(b)) = (usize::from_str_radix(a, 16), usize::from_str_radix(b, 16)) {
-                unsafe {
-                    libc::mlock2(a as *const libc::c_void, b - a, libc::MLOCK_ONFAULT);
-                }
-            }
-        }
-    });
+    // The whole shell stays locked in RAM, heap included. 0.6.26 unlocked the
+    // heap after the start to save memory: it went to the swap (17 MB
+    // resident, 05/12) and every touch and frame waited for it to come back
     let store = Store::open(Store::data_dir());
     let _state = controller::wire(&ui, store, chrono::Local::now().naive_local(), true);
     let _timers = controller::start_timers(&ui, &_state);

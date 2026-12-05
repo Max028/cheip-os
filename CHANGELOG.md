@@ -10,6 +10,7 @@ Short notes for people, shown on the phone before an update. Technical details l
 - The shell no longer restarts when the graphics memory is full for a moment (Android and the browser open): it skips a frame instead
 - Linux apps: a secret store for logins, Flare no longer stops at start; GTK apps on the GPU renderer by its current name
 - Linux apps: a dialog (an error, a question) is shown and gets the touches; before, it stayed hidden and the app ignored every touch
+- Smooth again: the shell stays in RAM as a whole (0.6.26 let its memory go to the swap to save RAM, and every touch waited for it), and a sleeping Android is no longer pushed to swap by hand (opening it again took minutes)
 - Settings > System: one line for the swap, the same total as the widget and the recent apps
 
 ## 0.6.26
