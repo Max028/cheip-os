@@ -187,3 +187,7 @@ install it in a few clicks.
 - Open an [issue](https://github.com/cheipstudio-cmyk/cheip-os/issues) with
   the phone's log (`http://172.16.42.1/log.txt` while it is on the cable).
 - The technical version of this guide is [PORTING.md](PORTING.md).
+
+## Stuck?
+
+Ask in the [Telegram group](https://t.me/cheipos): paste what Claude and the phone say, someone has been there.

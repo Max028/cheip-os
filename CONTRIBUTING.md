@@ -153,3 +153,5 @@ owner. How updates reach phones is in [docs/OTA.md](docs/OTA.md).
 ## Questions
 
 Open an issue, or write to cheipstudio@gmail.com.
+
+Questions and coordination happen in the [Telegram group](https://t.me/cheipos) too.

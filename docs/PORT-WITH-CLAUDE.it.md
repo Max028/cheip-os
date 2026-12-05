@@ -191,3 +191,7 @@ stesso telefono lo installa in pochi clic.
 - Apri una [issue](https://github.com/cheipstudio-cmyk/cheip-os/issues) con
   il log del telefono (`http://172.16.42.1/log.txt` mentre è sul cavo).
 - La versione tecnica di questa guida è [PORTING.md](PORTING.md).
+
+## Bloccato?
+
+Chiedi nel [gruppo Telegram](https://t.me/cheipos): incolla cosa dicono Claude e il telefono, qualcuno ci è già passato.

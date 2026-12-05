@@ -21,6 +21,7 @@ SRC = os.path.join(ROOT, "src")
 DEVICES = json.load(open(os.path.join(ROOT, "devices.json")))["devices"]
 IT = json.load(open(os.path.join(SRC, "it.json")))
 GH = "https://github.com/cheipstudio-cmyk/cheip-os"
+TG = "https://t.me/cheipos"
 
 STAR = ("<svg viewBox='0 0 100 100' aria-hidden='true'><path fill='#9fe0cf' d='"
         + re.search(r'cookie: "([^"]+)"', open(os.path.join(ROOT, "..", "shell", "ui", "shapes.slint")).read()).group(1)
@@ -165,6 +166,7 @@ def header(p, light=False, here="index.html"):
     <a href="install.html">{p.t('Install', 'Installa')}</a>
     <a class="opt" href="{'index.html' if here != 'index.html' else ''}#build">{p.t('Build with us', 'Partecipa')}</a>
     <a class="opt" href="{GH}">GitHub</a>
+    <a class="opt" href="{TG}">Telegram</a>
     <a class="lang" href="{p.other(here)}" hreflang="{'en' if p.lang == 'it' else 'it'}" onclick="try{{localStorage.setItem('cheip-lang','{'en' if p.lang == 'it' else 'it'}')}}catch(e){{}}">{lang_label}</a>
   </nav>
 </div></header>
@@ -173,7 +175,7 @@ def header(p, light=False, here="index.html"):
 
 def footer(p):
     return f"""<footer><div class="wrap">
-  <p>{p.t('Made by', 'Fatto da')} <a href="https://cheipstudio.org">Cheip Studio</a>. <a href="{GH}">{p.t('Source on GitHub', 'Codice su GitHub')}</a>, GPL-3.0-or-later. <a href="mailto:cheipstudio@gmail.com">cheipstudio@gmail.com</a></p>
+  <p>{p.t('Made by', 'Fatto da')} <a href="https://cheipstudio.org">Cheip Studio</a>. <a href="{GH}">{p.t('Source on GitHub', 'Codice su GitHub')}</a>, GPL-3.0-or-later. <a href="{TG}">{p.t('Telegram group', 'Gruppo Telegram')}</a>. <a href="mailto:cheipstudio@gmail.com">cheipstudio@gmail.com</a></p>
   <p>{p.t('Not affiliated with any phone maker; device names are trademarks of their owners. Experimental software, use it at your own risk.', 'Non affiliato a nessun produttore; i nomi dei dispositivi sono marchi dei rispettivi proprietari. Software sperimentale, usalo a tuo rischio.')}</p>
 </div></footer>
 """
@@ -317,6 +319,7 @@ def index(p):
     <h2>{t('Build it with us.', 'Costruiscilo con noi.')}</h2>
     <p class="lede">{t('The code is open. A new phone needs its kernel and nothing else: the system on top is the same everywhere.', 'Il codice è aperto. A un nuovo telefono serve il suo kernel e nient’altro: il sistema sopra è lo stesso ovunque.')}</p>
     <ul class="ways">
+      <li><a href="{TG}"><b>{t('Join the Telegram group', 'Entra nel gruppo Telegram')}</b><span>{t('News, test builds, questions and help with your phone, from the people who use it.', 'Novità, build di prova, domande e aiuto col tuo telefono, da chi lo usa.')}</span></a></li>
       <li><a href="{GH}/blob/main/docs/{t('PORT-WITH-CLAUDE.md', 'PORT-WITH-CLAUDE.it.md')}"><b>{t('Port it with Claude', 'Portalo con Claude')}</b><span>{t('Never written code? Step by step: check the phone, back it up, unlock it, the Cheip bootloader, and the messages to paste to Claude.', 'Mai scritto codice? Passo per passo: controlla il telefono, fai il backup, sbloccalo, il bootloader Cheip e i messaggi da incollare a Claude.')}</span></a></li>
       <li><a href="{GH}/blob/main/docs/PORTING.md"><b>{t('Port a device', 'Porta un dispositivo')}</b><span>{t('The technical guide: another Lumia, an Android phone or a tablet, from an unlocked bootloader to Cheip OS on screen.', 'La guida tecnica: un altro Lumia, un telefono Android o un tablet, dal bootloader sbloccato a Cheip OS sullo schermo.')}</span></a></li>
       <li><a href="{GH}/blob/main/CONTRIBUTING.md"><b>{t('Write a driver', 'Scrivi un driver')}</b><span>{t('The modem (calls, SMS, data), the display, deep sleep, camera, NFC, wireless charging. Where each one starts and how to test it.', 'Il modem (chiamate, SMS, dati), il display, la sospensione profonda, la fotocamera, NFC, ricarica wireless. Da dove parte ognuno e come provarlo.')}</span></a></li>

@@ -7,6 +7,7 @@
   <a href="https://cheipstudio-cmyk.github.io/cheip-os/install.html"><b>Installer</b></a> ·
   <a href="https://cheipstudio-cmyk.github.io/cheip-os/it/">Italiano</a> ·
   <a href="https://cheipstudio-cmyk.github.io/cheip-os/demo/"><b>Live demo</b></a> ·
+  <a href="https://t.me/cheipos"><b>Telegram group</b></a> ·
   <a href="https://github.com/cheipstudio-cmyk/cheip-os/releases/latest">Latest release</a> ·
   <a href="https://buymeacoffee.com/M12oPyJwty">Buy me a coffee</a>
 </p>
@@ -85,6 +86,8 @@ cargo run --release --no-default-features --features screens --bin cheip-screens
 The last command renders every screen to PNG without a display. The phone image, the armv7 packages and the signed update repository are built in GitHub Actions. More in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Port it, help build it
+
+News, test builds and help: join the [Telegram group](https://t.me/cheipos).
 
 Cheip OS is one shell on top of a mainline kernel, so most of the work for a new device is the kernel and nothing else.
 
