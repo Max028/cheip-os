@@ -2,7 +2,13 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
-## 0.6.29
+## 0.6.30
+- Graphics memory no longer runs out: buffers that do not fit in the fixed 192 MB block now come from the rest of the reserved memory. The browser on the GPU, YouTube and Android no longer make the screen flash or the apps crash
+- Android apps draw on the GPU again: an Android that had fallen back to drawing on the processor (apps stuck on their first screen) gets the GPU back
+- Android gives its RAM back when no Android app is open: its memory goes into the compressed swap and comes back fast when you open an app
+- Volume: the sound chip refused every change (negative levels read as options), so it stayed loud and music crackled. The slider now really moves it
+- Browser: videos play (YouTube). GStreamer could not load its decoders inside the browser's sandbox
+
 - Sound & vibration: alarms and timers have their own volume and three alarm sounds to choose from (Sunrise, Bells, Wake up), with a preview
 - Music no longer crackles at full volume: the top of the slider is lower on the speaker and on headphones
 - The unlock tick plays when you really unlock (swipe or PIN), not when the screen wakes

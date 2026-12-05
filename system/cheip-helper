@@ -212,6 +212,14 @@ case "${1:-}" in
 				# on the GPU, it goes back to the CPU by itself (android-soft)
 				C=/var/lib/waydroid/waydroid.cfg
 				mkdir -p /var/lib/cheip
+				# 0.6.30: the GPU no longer runs out of memory (buffers that do
+				# not fit in the carveout come from CMA, kernel 0011), so an
+				# Android that fell back to the CPU gets one more try on the GPU.
+				# On the CPU apps showed their first screen and nothing more
+				if [ -e /var/lib/cheip/android-soft ] && [ ! -e /var/lib/cheip/android-gpu-retry1 ] && [ -e /sys/module/msm/parameters/vram_overflow ]; then
+					rm -f /var/lib/cheip/android-soft
+				fi
+				[ -e /sys/module/msm/parameters/vram_overflow ] && touch /var/lib/cheip/android-gpu-retry1
 				if [ -e /var/lib/cheip/android-soft ]; then GR=default; GL=swiftshader; else GR=gbm; GL=mesa; fi
 				if [ -f $C ] && ! grep -q "^ro.hardware.egl = $GL\$" $C; then
 					grep -q '^\[properties\]' $C || printf '\n[properties]\n' >> $C
