@@ -375,6 +375,15 @@ case "${1:-}" in
 				# lxc directly, like unfreeze: the waydroid command is a Python
 				# program that took a core for seconds every time (05/12)
 				lxc-freeze -P /var/lib/waydroid/lxc -n waydroid >/dev/null 2>&1 || waydroid container freeze >/dev/null 2>&1
+				# no Android app open (the shell says "reclaim"): its memory
+				# goes to the compressed swap in RAM, in the background and at
+				# low priority. Only zram: with no swap file there is nothing
+				# slow to read back when an app opens again
+				if [ "${3:-}" = reclaim ] && ! grep -q "^/var/cheip-swap " /proc/swaps; then
+					CG=$(sed -n 's/^0:://p' /proc/$(pgrep -x system_server | head -n 1)/cgroup 2>/dev/null)
+					[ -n "$CG" ] && [ -w "/sys/fs/cgroup$CG/memory.reclaim" ] && \
+						( nice -n 19 sh -c "echo 600M > /sys/fs/cgroup$CG/memory.reclaim" 2>/dev/null & )
+				fi
 				# Its memory is not pushed to swap by hand any more (0.6.26
 				# did): with the swap file on the microSD, opening Android
 				# again took minutes. The kernel swaps only what it must

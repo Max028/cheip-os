@@ -154,7 +154,7 @@ fn prewarm_android() {
             if crate::system::helper(&["android", "booted"]) {
                 eprintln!("android: ready, sleeping until an app opens");
                 if !android_pending() && !ANDROID_SHOWN.load(std::sync::atomic::Ordering::Relaxed) {
-                    android_freeze(true);
+                    android_sleep_empty();
                 }
                 return;
             }
@@ -730,6 +730,15 @@ fn android_freeze(freeze: bool) {
     crate::system::helper(&["android", if freeze { "freeze" } else { "unfreeze" }]);
 }
 
+/// No Android app open any more: Android sleeps and gives its RAM back. Its
+/// memory goes into the compressed swap in RAM (no file on the microSD since
+/// 0.6.29, so opening an app again only unpacks it). Without this a frozen
+/// Android kept about 250 MB of the 737 and the shell crawled (05/12)
+fn android_sleep_empty() {
+    ANDROID_FROZEN.store(true, Ordering::Relaxed);
+    crate::system::helper(&["android", "freeze", "reclaim"]);
+}
+
 /// The screen is off (locked): nothing new starts
 static SCREEN_OFF: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 /// A browser preload skipped while the screen was off, done at the unlock
@@ -1105,7 +1114,7 @@ pub fn stop_android_apps(pkgs: Vec<String>, sleep_android: bool) {
             crate::system::helper(&["android", "force-stop", p]);
         }
         if sleep_android && !android_pending() && android_session() {
-            android_freeze(true);
+            android_sleep_empty();
         }
     });
 }
@@ -1158,7 +1167,7 @@ pub fn hide(ui: &AppWindow) {
                 });
                 if !kept {
                     eprintln!("android: nothing on screen for 8 s, Android frozen");
-                    android_freeze(true);
+                    android_sleep_empty();
                 }
             }
         });
