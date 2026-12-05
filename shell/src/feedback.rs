@@ -17,6 +17,32 @@ pub enum Sound {
     /// Screen turned off / on with the power key
     Lock,
     Unlock,
+    /// Charger unplugged
+    Unplug,
+    /// Alarm clock (0 Sunrise, 1 Marimba, 2 Classic)
+    Alarm(i32),
+}
+
+/// The system sounds Eugenio picked (05/12), made in tools at 22 kHz mono
+/// and built in. Anything not here is synthesized from `notes`
+pub fn bundled(s: Sound) -> Option<&'static [u8]> {
+    Some(match s {
+        Sound::Lock => include_bytes!("../sounds/lock.wav"),
+        Sound::Unlock => include_bytes!("../sounds/unlock.wav"),
+        Sound::Charge => include_bytes!("../sounds/charge.wav"),
+        Sound::Unplug => include_bytes!("../sounds/unplug.wav"),
+        Sound::LowBattery => include_bytes!("../sounds/lowbattery.wav"),
+        Sound::Notification | Sound::Tone(0) => include_bytes!("../sounds/tone0.wav"),
+        Sound::Tone(1) => include_bytes!("../sounds/tone1.wav"),
+        Sound::Message | Sound::Tone(2) => include_bytes!("../sounds/tone2.wav"),
+        Sound::Ring(0) => include_bytes!("../sounds/ring0.wav"),
+        Sound::Ring(1) => include_bytes!("../sounds/ring1.wav"),
+        Sound::Ring(2) => include_bytes!("../sounds/ring2.wav"),
+        Sound::Alarm(1) => include_bytes!("../sounds/alarm1.wav"),
+        Sound::Alarm(2) => include_bytes!("../sounds/alarm2.wav"),
+        Sound::Alarm(_) => include_bytes!("../sounds/alarm0.wav"),
+        _ => return None,
+    })
 }
 
 /// (frequenza Hz, inizio ms, durata ms, volume 0..1)
@@ -34,6 +60,8 @@ pub fn notes(s: Sound) -> Vec<(f32, u32, u32, f32)> {
         // Soft ticks, as on Android: a few ms of a high note, quiet
         Sound::Lock => vec![(2100.0, 0, 18, 0.3)],
         Sound::Unlock => vec![(2600.0, 0, 18, 0.3)],
+        Sound::Unplug => vec![(987.77, 0, 120, 0.42), (659.25, 110, 260, 0.4)],
+        Sound::Alarm(_) => vec![(523.25, 0, 600, 0.45), (659.25, 250, 600, 0.45), (783.99, 500, 600, 0.45), (1046.5, 750, 1000, 0.45)],
         Sound::Ring(0) => {
             // Lakeside: arpeggio morbido
             let mut v = vec![];
@@ -127,11 +155,17 @@ mod imp {
             Sound::LowBattery => "lowbattery".to_string(),
             Sound::Lock => "lock".to_string(),
             Sound::Unlock => "unlock".to_string(),
+            Sound::Unplug => "unplug".to_string(),
+            Sound::Alarm(i) => format!("alarm{i}"),
         };
-        let p = crate::media::cache_dir().with_file_name("sounds").join(format!("{name}.wav"));
+        // "sounds2": the 0.6.28 sounds, not the beeps cached before
+        let p = crate::media::cache_dir().with_file_name("sounds2").join(format!("{name}.wav"));
         if !p.exists() {
             std::fs::create_dir_all(p.parent()?).ok()?;
-            std::fs::write(&p, wav(&render(s, 22050), 22050)).ok()?;
+            match bundled(s) {
+                Some(b) => std::fs::write(&p, b).ok()?,
+                None => std::fs::write(&p, wav(&render(s, 22050), 22050)).ok()?,
+            }
         }
         Some(p)
     }

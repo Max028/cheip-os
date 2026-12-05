@@ -2,7 +2,9 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
-## 0.6.27
+## 0.6.28
+- New system sounds: soft ticks for lock and unlock, a two-note sound when the charger goes in and out, a gentler low battery, three new notification tones and three ringtones
+- Alarms and timers ring with their own sound (a rising bell), not the ringtone
 - Landscape: every sheet that does not fit (Calendar's new event and the others) scrolls, its buttons are always reachable
 - Landscape: the home gesture on the bar has a taller strip and needs a longer swipe for the recent apps, a home swipe no longer turns into nothing
 - Lock and unlock: two soft ticks instead of the beeps

@@ -1470,6 +1470,9 @@ fn plug_changed(ui: &AppWindow, ch: bool) {
         let prev = PREV_CHARGING.with(|p| p.get());
         if prev == Some(true) && !ch {
             crate::ctl_battery::unplugged();
+            if s.get_snd_charge() && s.get_ringer() == 0 && HAS_AUDIO.with(|a| a.get()) {
+                play_system(crate::feedback::Sound::Unplug, s.get_volume().max(0.3));
+            }
         }
         if PREV_CHARGING.with(|p| p.replace(Some(ch))) == Some(false) && ch {
             // Always a buzz, so the plug is felt even in silent mode

@@ -398,8 +398,8 @@ fn ring(ui: &AppWindow, kind: &str, label: &str, title: &str) {
         let t = slint::Timer::default();
         let play = || {
             if let Some(ui) = ui_handle() {
-                let tone = ui.global::<Sys>().get_ringtone();
-                crate::controller::play_system(crate::feedback::Sound::Ring(tone), ui.global::<Sys>().get_volume().max(0.5));
+                // alarms and timers have their own sound, not the ringtone
+                crate::controller::play_system(crate::feedback::Sound::Alarm(0), ui.global::<Sys>().get_volume().max(0.5));
                 crate::feedback::vibrate(800);
             }
         };
