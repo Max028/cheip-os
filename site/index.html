@@ -114,33 +114,43 @@ try {
 </section>
 
 <section class="shop dark" id="shop">
-  <div class="wrap">
-    <img src="img/r/out-back.webp" alt="The back of the grey Cheip 735" loading="lazy" width="1000" height="1700">
-    <div>
-      <h2>Cheip 735</h2>
-      <p class="lede">A refurbished grey Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Free updates for as long as it lives.</p>
-      <ul class="specs">
-        <li><b>Snapdragon 400</b><span>4 cores, 1.2 GHz</span></li>
-        <li><b>737 MB RAM</b><span>+ 1000 MB swap</span></li>
-        <li><b>4.7" OLED</b><span>new display, 720 × 1280</span></li>
-        <li><b>8 GB</b><span>internal memory</span></li>
-        <li><b>2220 mAh</b><span>new battery</span></li>
-      </ul>
+  <div class="wrap intro">
+    <h2>Cheip 735</h2>
+    <p class="lede">A refurbished Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Free updates for as long as it lives.</p>
+    <ul class="specs">
+      <li><b>Snapdragon 400</b><span>4 cores, up to 1.6 GHz</span></li>
+      <li><b>737 MB RAM</b><span>+ 1000 MB swap</span></li>
+      <li><b>4.7" OLED</b><span>new display, 720 × 1280</span></li>
+      <li><b>8 GB</b><span>internal memory</span></li>
+      <li><b>2220 mAh</b><span>new battery</span></li>
+    </ul>
+  </div>
+  <div class="wrap eds">
+    <article class="ed">
+      <img src="img/r/out-back.webp" alt="The back of the grey Cheip 735 Founder Edition" loading="lazy" width="1000" height="1700">
+      <h3>Founder Edition</h3>
+      <p class="edsub">Grey, as it came out of the factory.</p>
       <p class="sdlabel">microSD for Cheip OS, included:</p>
       <div class="sd" role="group" aria-label="microSD">
         <button type="button" data-gb="16" data-eur="89">16 GB</button><button type="button" data-gb="32" data-eur="99" class="on">32 GB</button><button type="button" data-gb="64" data-eur="109">64 GB</button>
       </div>
       <p class="price">€<span id="price">99</span><small>with a <span id="sdgb">32</span> GB microSD, shipping included</small></p>
-      <div class="btns"><button class="btn solid" id="preorder-btn" type="button">Preorder</button></div>
-      <p class="fine">Wi-Fi, Bluetooth, sound and charging work; calls, mobile data and camera do not yet. Limited units. After the preorder we email you the payment details; it ships about 15 days after payment.</p>
-    </div>
+      <div class="btns"><button class="btn solid po" data-ed="founder" type="button">Preorder</button></div>
+    </article>
+    <article class="ed vip">
+      <img src="img/r/out-back-green.webp" alt="The back of a Cheip 735 VIP Edition with a coloured cover" loading="lazy" width="1000" height="1700">
+      <h3>VIP Edition</h3>
+      <p class="edsub">A coloured cover with the Cheip OS logo, and the biggest microSD.</p>
+      <p class="sdlabel">Cover colour:</p>
+      <div class="sd cover" role="group" aria-label="Cover colour">
+        <button type="button" data-c="green" class="on"><i style="background:#3fbf3a"></i>Green</button><button type="button" data-c="orange"><i style="background:#f07a1a"></i>Orange</button><button type="button" data-c="white"><i style="background:#f4f4f2"></i>White</button><button type="button" data-c="black"><i style="background:#1d1f22"></i>Black</button>
+      </div>
+      <p class="price">€159<small>with a 128 GB microSD, shipping included</small></p>
+      <div class="btns"><button class="btn solid po" data-ed="vip" type="button">Preorder</button></div>
+    </article>
   </div>
-  <div class="wrap soon">
-    <h3>Coming</h3>
-    <ul>
-      <li><b>Cheip 650</b><span>Lumia 650. Snapdragon 212, 1 GB RAM, 5" AMOLED 720 × 1280, 16 GB + microSD, 2000 mAh</span></li>
-      <li><b>Cheip 930</b><span>Lumia 930. Snapdragon 800, 2 GB RAM, 5" AMOLED 1080 × 1920, 32 GB, 20 MP camera, 2420 mAh</span></li>
-    </ul>
+  <div class="wrap">
+    <p class="fine">Wi-Fi, Bluetooth, sound and charging work; calls, mobile data and camera do not yet. Limited units. After the preorder we email you the payment details; it ships about 15 days after payment.</p>
   </div>
 </section>
 
@@ -186,24 +196,34 @@ try {
 (() => {
   fetch("os/manifest.json", { cache: "no-cache" }).then((r) => r.json()).then((m) => { if (m.version) document.getElementById("ver").textContent = m.version; }).catch(() => {});
   let sd = { gb: 32, eur: 99 };
-  document.querySelectorAll(".sd button").forEach((b) => b.onclick = () => {
+  let cover = "green";
+  let ed = "founder";
+  document.querySelectorAll(".sd:not(.cover) button").forEach((b) => b.onclick = () => {
     sd = { gb: +b.dataset.gb, eur: +b.dataset.eur };
-    document.querySelectorAll(".sd button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".sd:not(.cover) button").forEach((x) => x.classList.toggle("on", x === b));
     document.getElementById("price").textContent = sd.eur;
     document.getElementById("sdgb").textContent = sd.gb;
   });
+  document.querySelectorAll(".sd.cover button").forEach((b) => b.onclick = () => {
+    cover = b.dataset.c;
+    document.querySelectorAll(".sd.cover button").forEach((x) => x.classList.toggle("on", x === b));
+  });
   const dlg = document.getElementById("preorder");
-  document.getElementById("preorder-btn").onclick = () => {
+  const what = () => ed === "vip"
+    ? "Cheip 735 VIP Edition, {c} cover, 128 GB microSD, \u20ac159".replace("{c}", document.querySelector(".sd.cover button.on").textContent)
+    : "Cheip 735 Founder Edition, grey, {g} GB microSD, \u20ac{e}".replace("{g}", sd.gb).replace("{e}", sd.eur);
+  document.querySelectorAll(".po").forEach((b) => b.onclick = () => {
+    ed = b.dataset.ed;
     document.getElementById("po-done").hidden = true;
-    document.getElementById("po-sub").textContent = "\u20ac{e} with a {g} GB microSD, shipping included. We email you the payment details, then it ships within about 15 days.".replace("{e}", sd.eur).replace("{g}", sd.gb);
+    document.getElementById("po-sub").textContent = what() + ". Shipping included. We email you the payment details, then it ships within about 15 days.";
     dlg.showModal();
-  };
+  });
   document.getElementById("po-cancel").onclick = () => dlg.close();
   document.getElementById("po-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const body = `Preorder: Cheip 735 (Lumia 735), grey, ${sd.gb} GB microSD (EUR ${sd.eur}, shipping included)\n\nName: ${f.get("name")}\nEmail: ${f.get("email")}\nAddress: ${f.get("address")}\nCity: ${f.get("city")}\nPostal code: ${f.get("zip")}\nCountry: ${f.get("country")}\n`;
-    location.href = "mailto:cheipstudio@gmail.com?subject=" + encodeURIComponent("Preorder Cheip 735") + "&body=" + encodeURIComponent(body);
+    const body = `Preorder: ${what()} (shipping included)\n\nName: ${f.get("name")}\nEmail: ${f.get("email")}\nAddress: ${f.get("address")}\nCity: ${f.get("city")}\nPostal code: ${f.get("zip")}\nCountry: ${f.get("country")}\n`;
+    location.href = "mailto:cheipstudio@gmail.com?subject=" + encodeURIComponent("Preorder " + (ed === "vip" ? "Cheip 735 VIP Edition" : "Cheip 735 Founder Edition")) + "&body=" + encodeURIComponent(body);
     document.getElementById("po-done").hidden = false;
   });
 })();

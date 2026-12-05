@@ -190,33 +190,43 @@ def index(p):
 </section>
 
 <section class="shop dark" id="shop">
-  <div class="wrap">
-    <img src="{p.up}img/r/out-back.webp" alt="{t('The back of the grey Cheip 735', 'Il retro del Cheip 735 grigio')}" loading="lazy" width="1000" height="1700">
-    <div>
-      <h2>Cheip 735</h2>
-      <p class="lede">{t('A refurbished grey Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Free updates for as long as it lives.', 'Un Lumia 735 grigio ricondizionato con batteria e display nuovi, bootloader sbloccato. Due sistemi in un telefono: Windows 10 Mobile con le sue app Windows e UWP, e Cheip OS con le sue app scritte in Rust, le app Android e le app Linux. Aggiornamenti gratis per tutta la sua vita.')}</p>
-      <ul class="specs">
-        <li><b>Snapdragon 400</b><span>{t('4 cores, 1.2 GHz', '4 core, 1,2 GHz')}</span></li>
-        <li><b>737 MB RAM</b><span>{t('+ 1000 MB swap', '+ 1000 MB di swap')}</span></li>
-        <li><b>4.7" OLED</b><span>{t('new display, 720 × 1280', 'display nuovo, 720 × 1280')}</span></li>
-        <li><b>8 GB</b><span>{t('internal memory', 'memoria interna')}</span></li>
-        <li><b>2220 mAh</b><span>{t('new battery', 'batteria nuova')}</span></li>
-      </ul>
+  <div class="wrap intro">
+    <h2>Cheip 735</h2>
+    <p class="lede">{t('A refurbished Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Free updates for as long as it lives.', 'Un Lumia 735 ricondizionato con batteria e display nuovi, bootloader sbloccato. Due sistemi in un telefono: Windows 10 Mobile con le sue app Windows e UWP, e Cheip OS con le sue app scritte in Rust, le app Android e le app Linux. Aggiornamenti gratis per tutta la sua vita.')}</p>
+    <ul class="specs">
+      <li><b>Snapdragon 400</b><span>{t('4 cores, up to 1.6 GHz', '4 core, fino a 1,6 GHz')}</span></li>
+      <li><b>737 MB RAM</b><span>{t('+ 1000 MB swap', '+ 1000 MB di swap')}</span></li>
+      <li><b>4.7" OLED</b><span>{t('new display, 720 × 1280', 'display nuovo, 720 × 1280')}</span></li>
+      <li><b>8 GB</b><span>{t('internal memory', 'memoria interna')}</span></li>
+      <li><b>2220 mAh</b><span>{t('new battery', 'batteria nuova')}</span></li>
+    </ul>
+  </div>
+  <div class="wrap eds">
+    <article class="ed">
+      <img src="{p.up}img/r/out-back.webp" alt="{t('The back of the grey Cheip 735 Founder Edition', 'Il retro del Cheip 735 Founder Edition grigio')}" loading="lazy" width="1000" height="1700">
+      <h3>Founder Edition</h3>
+      <p class="edsub">{t('Grey, as it came out of the factory.', 'Grigio, come è uscito dalla fabbrica.')}</p>
       <p class="sdlabel">{t('microSD for Cheip OS, included:', 'microSD per Cheip OS, inclusa:')}</p>
       <div class="sd" role="group" aria-label="microSD">
         <button type="button" data-gb="16" data-eur="89">16 GB</button><button type="button" data-gb="32" data-eur="99" class="on">32 GB</button><button type="button" data-gb="64" data-eur="109">64 GB</button>
       </div>
       <p class="price">€<span id="price">99</span><small>{t('with a', 'con una microSD da')} <span id="sdgb">32</span> {t('GB microSD, shipping included', 'GB, spedizione inclusa')}</small></p>
-      <div class="btns"><button class="btn solid" id="preorder-btn" type="button">{t('Preorder', 'Preordina')}</button></div>
-      <p class="fine">{t('Wi-Fi, Bluetooth, sound and charging work; calls, mobile data and camera do not yet. Limited units. After the preorder we email you the payment details; it ships about 15 days after payment.', 'Wi-Fi, Bluetooth, audio e ricarica funzionano; chiamate, dati mobili e fotocamera non ancora. Unità limitate. Dopo il preordine ti mandiamo via email i dati per il pagamento; parte circa 15 giorni dopo il pagamento.')}</p>
-    </div>
+      <div class="btns"><button class="btn solid po" data-ed="founder" type="button">{t('Preorder', 'Preordina')}</button></div>
+    </article>
+    <article class="ed vip">
+      <img src="{p.up}img/r/out-back-green.webp" alt="{t('The back of a Cheip 735 VIP Edition with a coloured cover', 'Il retro di un Cheip 735 VIP Edition con cover colorata')}" loading="lazy" width="1000" height="1700">
+      <h3>VIP Edition</h3>
+      <p class="edsub">{t('A coloured cover with the Cheip OS logo, and the biggest microSD.', 'Una cover colorata con il logo di Cheip OS, e la microSD più grande.')}</p>
+      <p class="sdlabel">{t('Cover colour:', 'Colore della cover:')}</p>
+      <div class="sd cover" role="group" aria-label="{t('Cover colour', 'Colore della cover')}">
+        <button type="button" data-c="green" class="on"><i style="background:#3fbf3a"></i>{t('Green', 'Verde')}</button><button type="button" data-c="orange"><i style="background:#f07a1a"></i>{t('Orange', 'Arancione')}</button><button type="button" data-c="white"><i style="background:#f4f4f2"></i>{t('White', 'Bianco')}</button><button type="button" data-c="black"><i style="background:#1d1f22"></i>{t('Black', 'Nero')}</button>
+      </div>
+      <p class="price">€159<small>{t('with a 128 GB microSD, shipping included', 'con una microSD da 128 GB, spedizione inclusa')}</small></p>
+      <div class="btns"><button class="btn solid po" data-ed="vip" type="button">{t('Preorder', 'Preordina')}</button></div>
+    </article>
   </div>
-  <div class="wrap soon">
-    <h3>{t('Coming', 'In arrivo')}</h3>
-    <ul>
-      <li><b>Cheip 650</b><span>{t('Lumia 650. Snapdragon 212, 1 GB RAM, 5" AMOLED 720 × 1280, 16 GB + microSD, 2000 mAh', 'Lumia 650. Snapdragon 212, 1 GB di RAM, 5" AMOLED 720 × 1280, 16 GB + microSD, 2000 mAh')}</span></li>
-      <li><b>Cheip 930</b><span>{t('Lumia 930. Snapdragon 800, 2 GB RAM, 5" AMOLED 1080 × 1920, 32 GB, 20 MP camera, 2420 mAh', 'Lumia 930. Snapdragon 800, 2 GB di RAM, 5" AMOLED 1080 × 1920, 32 GB, fotocamera da 20 MP, 2420 mAh')}</span></li>
-    </ul>
+  <div class="wrap">
+    <p class="fine">{t('Wi-Fi, Bluetooth, sound and charging work; calls, mobile data and camera do not yet. Limited units. After the preorder we email you the payment details; it ships about 15 days after payment.', 'Wi-Fi, Bluetooth, audio e ricarica funzionano; chiamate, dati mobili e fotocamera non ancora. Unità limitate. Dopo il preordine ti mandiamo via email i dati per il pagamento; parte circa 15 giorni dopo il pagamento.')}</p>
   </div>
 </section>
 
@@ -260,24 +270,34 @@ def index(p):
 (() => {{
   fetch("{p.up}os/manifest.json", {{ cache: "no-cache" }}).then((r) => r.json()).then((m) => {{ if (m.version) document.getElementById("ver").textContent = m.version; }}).catch(() => {{}});
   let sd = {{ gb: 32, eur: 99 }};
-  document.querySelectorAll(".sd button").forEach((b) => b.onclick = () => {{
+  let cover = "green";
+  let ed = "founder";
+  document.querySelectorAll(".sd:not(.cover) button").forEach((b) => b.onclick = () => {{
     sd = {{ gb: +b.dataset.gb, eur: +b.dataset.eur }};
-    document.querySelectorAll(".sd button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".sd:not(.cover) button").forEach((x) => x.classList.toggle("on", x === b));
     document.getElementById("price").textContent = sd.eur;
     document.getElementById("sdgb").textContent = sd.gb;
   }});
+  document.querySelectorAll(".sd.cover button").forEach((b) => b.onclick = () => {{
+    cover = b.dataset.c;
+    document.querySelectorAll(".sd.cover button").forEach((x) => x.classList.toggle("on", x === b));
+  }});
   const dlg = document.getElementById("preorder");
-  document.getElementById("preorder-btn").onclick = () => {{
+  const what = () => ed === "vip"
+    ? {json.dumps(t('Cheip 735 VIP Edition, {c} cover, 128 GB microSD, €159', 'Cheip 735 VIP Edition, cover {c}, microSD da 128 GB, 159 €'))}.replace("{{c}}", document.querySelector(".sd.cover button.on").textContent)
+    : {json.dumps(t('Cheip 735 Founder Edition, grey, {g} GB microSD, €{e}', 'Cheip 735 Founder Edition, grigio, microSD da {g} GB, {e} €'))}.replace("{{g}}", sd.gb).replace("{{e}}", sd.eur);
+  document.querySelectorAll(".po").forEach((b) => b.onclick = () => {{
+    ed = b.dataset.ed;
     document.getElementById("po-done").hidden = true;
-    document.getElementById("po-sub").textContent = {json.dumps(t('€{e} with a {g} GB microSD, shipping included. We email you the payment details, then it ships within about 15 days.', '€{e} con una microSD da {g} GB, spedizione inclusa. Ti mandiamo via email i dati per il pagamento, poi parte entro circa 15 giorni.'))}.replace("{{e}}", sd.eur).replace("{{g}}", sd.gb);
+    document.getElementById("po-sub").textContent = what() + {json.dumps(t('. Shipping included. We email you the payment details, then it ships within about 15 days.', '. Spedizione inclusa. Ti mandiamo via email i dati per il pagamento, poi parte entro circa 15 giorni.'))};
     dlg.showModal();
-  }};
+  }});
   document.getElementById("po-cancel").onclick = () => dlg.close();
   document.getElementById("po-form").addEventListener("submit", (e) => {{
     e.preventDefault();
     const f = new FormData(e.target);
-    const body = `Preorder: Cheip 735 (Lumia 735), grey, ${{sd.gb}} GB microSD (EUR ${{sd.eur}}, shipping included)\\n\\nName: ${{f.get("name")}}\\nEmail: ${{f.get("email")}}\\nAddress: ${{f.get("address")}}\\nCity: ${{f.get("city")}}\\nPostal code: ${{f.get("zip")}}\\nCountry: ${{f.get("country")}}\\n`;
-    location.href = "mailto:cheipstudio@gmail.com?subject=" + encodeURIComponent("Preorder Cheip 735") + "&body=" + encodeURIComponent(body);
+    const body = `Preorder: ${{what()}} (shipping included)\\n\\nName: ${{f.get("name")}}\\nEmail: ${{f.get("email")}}\\nAddress: ${{f.get("address")}}\\nCity: ${{f.get("city")}}\\nPostal code: ${{f.get("zip")}}\\nCountry: ${{f.get("country")}}\\n`;
+    location.href = "mailto:cheipstudio@gmail.com?subject=" + encodeURIComponent("Preorder " + (ed === "vip" ? "Cheip 735 VIP Edition" : "Cheip 735 Founder Edition")) + "&body=" + encodeURIComponent(body);
     document.getElementById("po-done").hidden = false;
   }});
 }})();
