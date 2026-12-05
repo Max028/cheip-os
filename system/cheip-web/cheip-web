@@ -77,6 +77,10 @@ else:
 # page painting on three of the four cores (WebKit's Skia CPU painter), the
 # fourth stays free for the shell and touch
 os.environ.setdefault("WEBKIT_SKIA_CPU_PAINTING_THREADS", "3")
+# videos (YouTube): GStreamer scans its plugins in the web process itself.
+# Its helper program cannot run inside WebKit's sandbox ("External plugin
+# loader failed"), so no decoder was found and videos never opened (05/12)
+os.environ.setdefault("GST_REGISTRY_FORK", "no")
 
 
 def mem_total_mb():

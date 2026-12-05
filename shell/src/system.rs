@@ -1234,9 +1234,11 @@ pub fn set_volume(v: f32) {
         let d = if raw <= -84 { -84 } else { raw + HP_TOP_DB };
         let spk = if raw <= -84 { -84 } else { raw + SPK_TOP_DB };
         let spk_ctl = if ctl.starts_with("RX4") { "RX4 Digital" } else { "RX3 Digital" };
-        run("amixer", &["-q", "set", spk_ctl, &format!("{spk}dB")]);
+        // "--": a level like -16dB was read as options and amixer refused
+        // every change (the volume never moved on the codec, 05/12)
+        run("amixer", &["-q", "--", "set", spk_ctl, &format!("{spk}dB")]);
         for c in ["RX1 Digital", "RX2 Digital"] {
-            run("amixer", &["-q", "set", c, &format!("{d}dB")]);
+            run("amixer", &["-q", "--", "set", c, &format!("{d}dB")]);
         }
         return;
     }
