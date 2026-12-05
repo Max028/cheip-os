@@ -152,6 +152,7 @@ export component AppWindow inherits Window {
     home := HomeScreen {
         width: root.width; height: root.height; inset: root.bottom-h; inset-r: root.side-w;
         shown: Shell.screen == ScreenId.home && !Shell.app-open;
+        app-closing: host.t > 0.02;
         // Never paint the home behind a full-screen app: the app is opaque and
         // covers it, and a translucent home is a full-screen layer to blend.
         // Lite hides it at once; on the GPU only once the window has fully grown

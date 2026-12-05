@@ -670,6 +670,9 @@ component WidgetTile inherits Rectangle {
 
 export component HomeScreen inherits Rectangle {
     in property <bool> shown: true;
+    // an app is closing into its icon: the home stays still (the hop moved
+    // the icons while the window flew back to them, a small snap at the end)
+    in property <bool> app-closing: false;
     // Landscape (tablets, a turned screen): the big clock becomes a panel on
     // the left, the apps fill the right with more columns, the dock is a
     // centred pill sized to its icons, like a tablet home
@@ -1305,7 +1308,8 @@ export component HomeScreen inherits Rectangle {
     // the widgets rise first, the app rows follow (see the grid)
     property <length> wrise: root.hop ? 16px : 0px;
     animate wrise { duration: root.hop ? 0ms : 280ms; easing: Theme.decel; }
-    changed shown => { if (root.shown) { root.hop = true; } }
+    // only when the home comes back from the lock screen
+    changed shown => { if (root.shown && !root.app-closing) { root.hop = true; } }
     Timer { interval: 32ms; running: root.hop; triggered => { root.hop = false; } }
     dock := Rectangle {
         // centred on the screen (in landscape too: the panel on the left

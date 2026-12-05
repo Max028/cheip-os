@@ -2,6 +2,11 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.31
+- Closing an app: the home icons stay still while the window flies back into its icon (they jumped a few pixels at the end)
+- App icons sink when pressed and spring back with a small bounce
+- Panels (sheets) open with a long soft deceleration and close quickly, as in Material 3
+
 ## 0.6.30
 - Graphics memory no longer runs out: buffers that do not fit in the fixed 192 MB block now come from the rest of the reserved memory. The browser on the GPU, YouTube and Android no longer make the screen flash or the apps crash
 - Android apps draw on the GPU again: an Android that had fallen back to drawing on the processor (apps stuck on their first screen) gets the GPU back
