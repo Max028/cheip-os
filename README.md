@@ -54,11 +54,18 @@ Something else in a drawer? [Ask for it](https://github.com/cheipstudio-cmyk/che
 
 Current stable version: **0.6.26**.
 
-**Works:** touch and the home screen in portrait and landscape, Wi-Fi, Bluetooth, charging, GPU graphics, sound from the loudspeaker, earpiece and headphones, auto-rotation, screenshots, file transfer to a PC, updates over the air, vibration, the web browser.
+**Works**
 
-**Being tested:** Android apps and Linux apps.
+- Screen and home: widgets, folders, a big clock, portrait and landscape with auto-rotate, every app laid out for a turned phone and for tablets, eleven wallpapers, four icon styles, five icon shapes, light and dark, Night Light, adaptive brightness, gestures or three buttons, smooth GPU graphics, screenshots
+- System: quick settings, notifications, lock screen with PIN or pattern, app switcher with memory per app, Do Not Disturb, airplane mode, Detox (one big clock and only the apps you choose), keyboard with copy, paste and clipboard, battery page, compressed swap, signed updates over the air, Windows 10 Mobile kept next to Cheip OS
+- Connections and sound: Wi-Fi, Bluetooth (headphones, speakers, cars), USB file transfer, microSD, loudspeaker, earpiece, wired headphones, volume keys, ringtones, alarms, system sounds, vibration, charging
+- Apps: Store with Android and Linux apps, web browser with tabs, Files (photos, videos, PDF, Word), Music, Radio and Podcasts, Clock, Calendar, Notes, Calculator, Weather, Sudoku, 2048, Mines
 
-**Not yet:** calls, SMS, mobile data and GPS (the modem does not start yet: its Windows firmware is encrypted), camera, NFC, deep sleep (the screen and the processor never fully rest, so the battery drains at night). Every update changes this list: see the [changelog](CHANGELOG.md).
+**Almost there:** calls, SMS, mobile data and GPS all go through the modem: the call audio is already in place, what is left is starting the modem (its Windows firmware is encrypted). Then camera, NFC and deep sleep. Every update changes this list: see the [changelog](CHANGELOG.md).
+
+<p align="center">
+<img src="site/img/r/out-l-home.webp" width="46%" alt="Home in landscape"> <img src="site/img/r/out-l-music.webp" width="46%" alt="Music in landscape">
+</p>
 
 ## Install
 

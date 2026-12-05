@@ -47,6 +47,86 @@ class Page:
         return ("../" + name) if self.lang == "it" else ("it/" + name)
 
 
+WORKS = [
+    (("Screen and home", "Schermo e home"), [
+        ("Home screen with widgets, folders and a big clock", "Home con widget, cartelle e un orologio grande"),
+        ("Portrait and landscape, with auto-rotate", "Verticale e orizzontale, con rotazione automatica"),
+        ("Every app laid out for a turned phone and for tablets", "Ogni app impaginata per il telefono girato e per i tablet"),
+        ("Eleven wallpapers, four icon styles, five icon shapes", "Undici sfondi, quattro stili di icone, cinque forme"),
+        ("Light and dark theme, Night Light, adaptive brightness", "Tema chiaro e scuro, luce notturna, luminosità adattiva"),
+        ("Gestures or three buttons", "Gesture o tre tasti"),
+        ("Smooth graphics on the GPU", "Grafica fluida sulla GPU"),
+        ("Screenshots", "Screenshot"),
+    ]),
+    (("System", "Sistema"), [
+        ("Quick settings and notifications", "Impostazioni rapide e notifiche"),
+        ("Lock screen with PIN or pattern and two shortcuts", "Schermata di blocco con PIN o sequenza e due scorciatoie"),
+        ("App switcher with the memory each app uses", "Multitasking con la memoria usata da ogni app"),
+        ("Do Not Disturb, airplane mode, silent and vibrate", "Non disturbare, modalità aereo, silenzioso e vibrazione"),
+        ("Detox: one big clock and only the apps you choose", "Detox: un orologio grande e solo le app che scegli"),
+        ("Keyboard with copy, paste and a clipboard", "Tastiera con copia, incolla e appunti"),
+        ("Battery page, RAM and compressed swap", "Pagina batteria, RAM e swap compresso"),
+        ("Updates over the air, signed", "Aggiornamenti via rete, firmati"),
+        ("Windows 10 Mobile stays on the phone, next to Cheip OS", "Windows 10 Mobile resta sul telefono, accanto a Cheip OS"),
+    ]),
+    (("Connections and sound", "Connessioni e audio"), [
+        ("Wi-Fi", "Wi-Fi"),
+        ("Bluetooth: headphones, speakers, cars", "Bluetooth: cuffie, casse, auto"),
+        ("USB file transfer to a PC, microSD", "Trasferimento file USB col PC, microSD"),
+        ("Loudspeaker, earpiece, wired headphones", "Altoparlante, capsula, cuffie col filo"),
+        ("Volume keys, ringtones, alarms, system sounds", "Tasti volume, suonerie, sveglie, suoni di sistema"),
+        ("Vibration", "Vibrazione"),
+        ("Charging with its own sounds", "Ricarica con i suoi suoni"),
+    ]),
+    (("Apps", "App"), [
+        ("Store with Android and Linux apps", "Store con app Android e Linux"),
+        ("Web browser with tabs", "Browser web con schede"),
+        ("Files: photos, videos, PDF and Word documents", "File: foto, video, PDF e documenti Word"),
+        ("Music, Radio and Podcasts", "Musica, Radio e Podcast"),
+        ("Clock: alarms, timer, stopwatch, world clock", "Orologio: sveglie, timer, cronometro, fusi orari"),
+        ("Calendar, Notes, Calculator, Weather", "Calendario, Note, Calcolatrice, Meteo"),
+        ("Games: Sudoku, 2048, Mines", "Giochi: Sudoku, 2048, Campo minato"),
+    ]),
+]
+SOON = [
+    ("Calls", "Chiamate"), ("SMS", "SMS"), ("Mobile data", "Dati mobili"), ("GPS", "GPS"),
+    ("Camera", "Fotocamera"), ("NFC", "NFC"), ("Deep sleep", "Sospensione profonda"),
+]
+LAND = [("out-l-home", "Home", "Home"), ("out-l-clock", "Clock", "Orologio"), ("out-l-music", "Music", "Musica"), ("out-l-kbd", "Keyboard", "Tastiera")]
+
+
+def works_html(p):
+    t = p.t
+    groups = "".join(
+        f'<div><h3>{t(*g)}</h3><ul>' + "".join(f"<li>{t(*i)}</li>" for i in items) + "</ul></div>"
+        for g, items in WORKS)
+    soon = "".join(f"<li>{t(*i)}</li>" for i in SOON)
+    land = "".join(f'<figure><img src="{p.up}img/r/{f}.webp" alt="{t(en, it)}" loading="lazy" width="1400" height="800"><figcaption>{t(en, it)}</figcaption></figure>' for f, en, it in LAND)
+    return f"""
+<section class="side dark" id="landscape">
+  <div class="wrap">
+    <h2>{t('Turn it sideways.', 'Giralo.')}</h2>
+    <p class="lede">{t('The home, the shade and every app have a landscape layout. The same layouts run on tablets.', 'La home, la tendina e ogni app hanno un layout orizzontale. Gli stessi layout girano sui tablet.')}</p>
+  </div>
+  <div class="strip land">
+      {land}
+  </div>
+</section>
+
+<section class="works" id="works">
+  <div class="wrap">
+    <h2>{t('What works on the Lumia 735.', 'Cosa funziona sul Lumia 735.')}</h2>
+    <div class="wgrid">{groups}</div>
+    <div class="soon">
+      <h3>{t('Almost there', 'Quasi pronto')}</h3>
+      <ul>{soon}</ul>
+      <p>{t('Calls, SMS, data and GPS all go through the modem. The call audio is already in place: what is left is starting the modem.', 'Chiamate, SMS, dati e GPS passano tutti dal modem. L’audio delle chiamate è già pronto: manca l’avvio del modem.')}</p>
+    </div>
+  </div>
+</section>
+"""
+
+
 def head(p, title, desc, extra_css=""):
     canon = "https://cheipstudio-cmyk.github.io/cheip-os/" + ("it/" if p.lang == "it" else "")
     return f"""<!DOCTYPE html>
@@ -178,6 +258,7 @@ def index(p):
   </div>
 </section>
 
+{works_html(p)}
 <section id="devices">
   <div class="wrap">
     <h2>{t('One system for many old devices.', 'Un sistema per tanti vecchi dispositivi.')}</h2>
