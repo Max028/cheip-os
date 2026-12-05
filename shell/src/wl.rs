@@ -255,6 +255,10 @@ struct Win {
     top: ToplevelSurface,
     title: String,
     dirty: bool,
+    /// windows under a dialog: the dialog takes the place of the app's
+    /// window (shown and touched) until it closes, then the one under it
+    /// comes back (Flare's error dialog took every touch, unseen)
+    under: Vec<ToplevelSurface>,
 }
 
 struct State {
@@ -461,6 +465,20 @@ impl XdgShellHandler for State {
             s.size = Some((w, h).into());
         });
         surface.send_configure();
+        // a dialog of a window we have: it stands in for that window
+        if let Some(parent) = surface.parent() {
+            if let Some(w) = self.wins.iter_mut().find(|w| w.top.wl_surface() == &parent) {
+                self.output.enter(surface.wl_surface());
+                let old = std::mem::replace(&mut w.top, surface);
+                w.under.push(old);
+                w.dirty = true;
+                let s = w.top.wl_surface().clone();
+                if let Some(k) = self.seat.get_keyboard() {
+                    k.set_focus(self, Some(s), SERIAL_COUNTER.next_serial());
+                }
+                return;
+            }
+        }
         self.next_id += 1;
         let id = self.next_id;
         let app_id = with_states(surface.wl_surface(), |s| {
@@ -471,7 +489,7 @@ impl XdgShellHandler for State {
         if let Some(k) = self.seat.get_keyboard() {
             k.set_focus(self, Some(surface.wl_surface().clone()), SERIAL_COUNTER.next_serial());
         }
-        self.wins.push(Win { id, top: surface, title: String::new(), dirty: true });
+        self.wins.push(Win { id, top: surface, title: String::new(), dirty: true, under: Vec::new() });
         (self.ui)(ToUi::Opened { id, app_id, title: String::new() });
     }
     // Cheip Web with "Faster pages" on: drawn at scale 1, shown twice as big.
@@ -488,6 +506,24 @@ impl XdgShellHandler for State {
         }
     }
     fn toplevel_destroyed(&mut self, surface: ToplevelSurface) {
+        // a dialog closed: the window under it is back
+        for w in self.wins.iter_mut() {
+            if let Some(j) = w.under.iter().position(|u| u == &surface) {
+                w.under.remove(j);
+                return;
+            }
+            if w.top == surface {
+                if let Some(prev) = w.under.pop() {
+                    w.top = prev;
+                    w.dirty = true;
+                    let s = w.top.wl_surface().clone();
+                    if let Some(k) = self.seat.get_keyboard() {
+                        k.set_focus(self, Some(s), SERIAL_COUNTER.next_serial());
+                    }
+                    return;
+                }
+            }
+        }
         if let Some(i) = self.wins.iter().position(|w| w.top == surface) {
             let id = self.wins.remove(i).id;
             (self.ui)(ToUi::Closed { id });

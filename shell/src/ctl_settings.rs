@@ -660,11 +660,12 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
                 sl("sl:zram", &format!("RAM swap: {}", ZRAM_STEPS[zram_step(st)].1), zram_step(st) as f32 / 4.0),
                 note("More apps stay open. The first GB is compressed in memory, more goes to a file on storage (if there is room)"),
                 val("", "RAM", &format!("{} of {} MB in use", sysg.get_mem_used(), sysg.get_mem_total())),
-                val("", "RAM swap now", &if zt > 0 { format!("{zu} of {zt} MB in use") } else if zram_step(st) == 0 { "Off".to_string() } else { "Not running: move the slider to start it".to_string() }),
+                // one line for the whole swap: the same total as the widget and recent apps
+                val("", "RAM swap now", &if zt + ft > 0 {
+                    let parts = if ft > 0 { format!(" ({zt} MB compressed in RAM + {ft} MB on storage)") } else { " (compressed in RAM)".to_string() };
+                    format!("{} of {} MB in use{parts}", zu + fu, zt + ft)
+                } else if zram_step(st) == 0 { "Off".to_string() } else { "Not running: move the slider to start it".to_string() }),
             ];
-            if ft > 0 {
-                v.push(val("", "Swap file", &format!("{fu} of {ft} MB in use, on storage")));
-            }
             v.extend([
                 h("Performance"),
                 if sysg.get_eco_on() {

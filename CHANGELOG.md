@@ -9,6 +9,8 @@ Short notes for people, shown on the phone before an update. Technical details l
 - Location: the switch in Settings is the same as the tile in quick settings
 - The shell no longer restarts when the graphics memory is full for a moment (Android and the browser open): it skips a frame instead
 - Linux apps: a secret store for logins, Flare no longer stops at start; GTK apps on the GPU renderer by its current name
+- Linux apps: a dialog (an error, a question) is shown and gets the touches; before, it stayed hidden and the app ignored every touch
+- Settings > System: one line for the swap, the same total as the widget and the recent apps
 
 ## 0.6.26
 - Sound from the loudspeaker: the amplifier is switched by its own line (found in the Windows tables), the codec starts by itself at boot, the volume keys work on speaker, earpiece and headphones. A tap outside the volume panel closes it
