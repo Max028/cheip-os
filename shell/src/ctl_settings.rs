@@ -282,13 +282,13 @@ fn cpu_khz(st: &State, steps: &[u32]) -> u32 {
 fn val(k: &str, t: &str, sub: &str) -> SRow {
     row(3, k, t, sub, "".into(), false, 0.0)
 }
-/// RAM swap sizes on the slider (MB, label): the first GB compressed in
-/// memory, the rest a swap file on storage (cheip-helper zram)
-const ZRAM_STEPS: [(u32, &str); 5] = [(0, "Off"), (1024, "1 GB"), (2048, "2 GB"), (3072, "3 GB"), (4096, "4 GB")];
+/// RAM swap sizes on the slider (MB, label): all compressed in memory. No
+/// swap file any more: on the microSD it made the phone stall for minutes
+const ZRAM_STEPS: [(u32, &str); 5] = [(0, "Off"), (256, "256 MB"), (512, "512 MB"), (768, "768 MB"), (1024, "1 GB")];
 fn zram_step(st: &State) -> usize {
     let cur = opt(st, "zram");
-    // sizes saved before 0.6.26 (256 to 768 MB) count as 1 GB
-    ZRAM_STEPS.iter().position(|z| z.1 == cur).unwrap_or(if cur == "Off" { 0 } else { 1 })
+    // 2 to 4 GB from 0.6.26 (with the swap file) are 1 GB now
+    ZRAM_STEPS.iter().position(|z| z.1 == cur).unwrap_or(if cur == "Off" { 0 } else { 4 })
 }
 thread_local! { static ZRAM_GEN: std::cell::Cell<u32> = const { std::cell::Cell::new(0) }; }
 
@@ -658,7 +658,7 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
                 // memory: the choice first, then what it does right now
                 h("Memory"),
                 sl("sl:zram", &format!("RAM swap: {}", ZRAM_STEPS[zram_step(st)].1), zram_step(st) as f32 / 4.0),
-                note("More apps stay open. The first GB is compressed in memory, more goes to a file on storage (if there is room)"),
+                note("More apps stay open: memory they are not using is compressed in RAM. Fast, nothing written to storage"),
                 val("", "RAM", &format!("{} of {} MB in use", sysg.get_mem_used(), sysg.get_mem_total())),
                 // one line for the whole swap: the same total as the widget and recent apps
                 val("", "RAM swap now", &if zt + ft > 0 {

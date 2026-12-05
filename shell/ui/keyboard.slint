@@ -27,11 +27,19 @@ export global Kbd {
 // An action of the edit bar: an icon, only there when it can do something
 component EditKey inherits Rectangle {
     in property <string> icon;
+    // a word next to the icon: what the key does is never a guess
+    in property <string> label;
     in property <bool> on: false;
     callback tap();
-    width: 48px; border-radius: self.height / 2;
-    background: et.pressed || root.on ? Theme.primary-container : transparent;
-    Icon { d: root.icon; size: 22px; tint: root.on ? Theme.on-primary-container : Theme.primary; }
+    width: root.label == "" ? 48px : (root.icon == "" ? 0px : 28px) + lt.preferred-width + 28px;
+    border-radius: self.height / 2;
+    background: et.pressed || root.on ? Theme.primary-container : Theme.container-high;
+    if root.icon != "": Icon { x: root.label == "" ? (parent.width - 22px) / 2 : 12px; d: root.icon; size: 20px; tint: root.on ? Theme.on-primary-container : Theme.primary; }
+    lt := Text {
+        visible: root.label != "";
+        x: root.icon == "" ? 14px : 38px; text: root.label;
+        color: root.on ? Theme.on-primary-container : Theme.on-surface; font-family: Theme.body; font-size: 14px; font-weight: 600; vertical-alignment: center;
+    }
     et := TouchArea {
         pointer-event(e) => { if (e.kind == PointerEventKind.down) { Kbd.click(); } }
         clicked => { root.tap(); }
@@ -125,12 +133,12 @@ export component Keyboard inherits Rectangle {
         HorizontalLayout {
             height: root.bar-h;
             spacing: 4px;
-            EditKey { icon: Icons.text; on: Kbd.selecting; tap => { Kbd.edit("a"); Kbd.selecting = true; Kbd.clip-open = false; } }
-            if Kbd.selecting: EditKey { icon: Icons.copy; tap => { Kbd.edit("c"); Kbd.selecting = false; } }
-            if Kbd.selecting: EditKey { icon: Icons.backspace; tap => { Kbd.edit("x"); Kbd.selecting = false; } }
-            if Kbd.clips.length > 0 && !Kbd.selecting: EditKey { icon: Icons.paste; tap => { Kbd.paste-clip(Kbd.clips[0]); } }
+            EditKey { icon: Icons.text; label: "Select all"; on: Kbd.selecting; tap => { Kbd.edit("a"); Kbd.selecting = true; Kbd.clip-open = false; } }
+            if Kbd.selecting: EditKey { icon: Icons.copy; label: "Copy"; tap => { Kbd.edit("c"); Kbd.selecting = false; } }
+            if Kbd.selecting: EditKey { label: "Cut"; tap => { Kbd.edit("x"); Kbd.selecting = false; } }
+            if Kbd.clips.length > 0 && !Kbd.selecting: EditKey { icon: Icons.paste; label: "Paste"; tap => { Kbd.paste-clip(Kbd.clips[0]); } }
             Rectangle { }
-            if Kbd.clips.length > 0: EditKey { icon: Icons.history; on: Kbd.clip-open; tap => { Kbd.clip-open = !Kbd.clip-open; Kbd.selecting = false; } }
+            if Kbd.clips.length > 0: EditKey { icon: Icons.history; label: Kbd.selecting ? "" : "Clipboard"; on: Kbd.clip-open; tap => { Kbd.clip-open = !Kbd.clip-open; Kbd.selecting = false; } }
         }
 
         // The clipboard: the last copied texts, tap one to type it

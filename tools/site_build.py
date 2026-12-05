@@ -194,14 +194,15 @@ def index(p):
     <img src="{p.up}img/r/out-back.webp" alt="{t('The back of the grey Cheip 735', 'Il retro del Cheip 735 grigio')}" loading="lazy" width="1000" height="1700">
     <div>
       <h2>Cheip 735</h2>
-      <p class="lede">{t('A refurbished grey Lumia 735 in good shape, bootloader unlocked, Cheip OS installed and Windows Phone still on board. Free updates for as long as it lives.', 'Un Lumia 735 grigio ricondizionato in buono stato, bootloader sbloccato, Cheip OS installato e Windows Phone ancora a bordo. Aggiornamenti gratis per tutta la sua vita.')}</p>
+      <p class="lede">{t('A refurbished grey Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Free updates for as long as it lives.', 'Un Lumia 735 grigio ricondizionato con batteria e display nuovi, bootloader sbloccato. Due sistemi in un telefono: Windows 10 Mobile con le sue app Windows e UWP, e Cheip OS con le sue app scritte in Rust, le app Android e le app Linux. Aggiornamenti gratis per tutta la sua vita.')}</p>
       <ul class="specs">
         <li><b>Snapdragon 400</b><span>{t('4 cores, 1.2 GHz', '4 core, 1,2 GHz')}</span></li>
-        <li><b>737 MB RAM</b><span>{t('+ swap up to 4 GB', '+ swap fino a 4 GB')}</span></li>
-        <li><b>4.7" OLED</b><span>720 × 1280</span></li>
-        <li><b>8 GB</b><span>{t('+ microSD', '+ microSD')}</span></li>
-        <li><b>2220 mAh</b><span>{t('battery', 'batteria')}</span></li>
+        <li><b>737 MB RAM</b><span>{t('+ 1000 MB swap', '+ 1000 MB di swap')}</span></li>
+        <li><b>4.7" OLED</b><span>{t('new display, 720 × 1280', 'display nuovo, 720 × 1280')}</span></li>
+        <li><b>8 GB</b><span>{t('internal memory', 'memoria interna')}</span></li>
+        <li><b>2220 mAh</b><span>{t('new battery', 'batteria nuova')}</span></li>
       </ul>
+      <p class="sdlabel">{t('microSD for Cheip OS, included:', 'microSD per Cheip OS, inclusa:')}</p>
       <div class="sd" role="group" aria-label="microSD">
         <button type="button" data-gb="16" data-eur="89">16 GB</button><button type="button" data-gb="32" data-eur="99" class="on">32 GB</button><button type="button" data-gb="64" data-eur="109">64 GB</button>
       </div>
