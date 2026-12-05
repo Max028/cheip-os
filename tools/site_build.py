@@ -192,13 +192,14 @@ def index(p):
 <section class="shop dark" id="shop">
   <div class="wrap intro">
     <h2>Cheip 735</h2>
-    <p class="lede">{t('A refurbished Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Free updates for as long as it lives.', 'Un Lumia 735 ricondizionato con batteria e display nuovi, bootloader sbloccato. Due sistemi in un telefono: Windows 10 Mobile con le sue app Windows e UWP, e Cheip OS con le sue app scritte in Rust, le app Android e le app Linux. Aggiornamenti gratis per tutta la sua vita.')}</p>
+    <p class="lede">{t('A refurbished Lumia 735 with a new battery and a new display, bootloader unlocked. Two systems on one phone: Windows 10 Mobile with its Windows and UWP apps, and Cheip OS with its own apps written in Rust, Android apps and Linux apps. Cheip OS updates for 6 years, free.', 'Un Lumia 735 ricondizionato con batteria e display nuovi, bootloader sbloccato. Due sistemi in un telefono: Windows 10 Mobile con le sue app Windows e UWP, e Cheip OS con le sue app scritte in Rust, le app Android e le app Linux. Aggiornamenti di Cheip OS per 6 anni, gratis.')}</p>
     <ul class="specs">
       <li><b>Snapdragon 400</b><span>{t('4 cores, up to 1.6 GHz', '4 core, fino a 1,6 GHz')}</span></li>
       <li><b>737 MB RAM</b><span>{t('+ 1000 MB swap', '+ 1000 MB di swap')}</span></li>
       <li><b>4.7" OLED</b><span>{t('new display, 720 × 1280', 'display nuovo, 720 × 1280')}</span></li>
       <li><b>8 GB</b><span>{t('internal memory', 'memoria interna')}</span></li>
       <li><b>2220 mAh</b><span>{t('new battery', 'batteria nuova')}</span></li>
+      <li><b>{t('6 years', '6 anni')}</b><span>{t('of Cheip OS updates', 'di aggiornamenti Cheip OS')}</span></li>
     </ul>
   </div>
   <div class="wrap eds">

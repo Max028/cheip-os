@@ -222,15 +222,15 @@ const BUILTIN: [(&[u32], bool); 11] = [
     (&[0xd0557c, 0x7c2e60], true),
     (&[0x12695e, 0x0e3036, 0x07141c], false),
     (&[0x8c2f1f, 0xfcc78e, 0xfff9df], true),
-    (&[0x28204e, 0x0e5d87, 0x8b4374], false),
+    (&[0x7f56da, 0xf6ddff], false),
     (&[0x696d78, 0x60656b, 0x16161b], false),
-    (&[0x3e52ba, 0x289c97, 0x276786], false),
-    (&[0x7d2e22, 0x3d2313, 0x7a5524], false),
-    (&[0x174b71, 0x1d5369, 0x2f717f], false),
-    (&[0x345b34, 0x313d22], false),
-    (&[0xc2736c, 0x7e4463, 0x62397a], false),
-    // Midnight: pure black (saves battery on OLED), Cheip teal for colours
-    (&[0x1f8a70, 0x0b151d], false),
+    (&[0x2d457b, 0x76dec6, 0xfeecbe], false),
+    (&[0xd74c22, 0xffa554, 0x391018], false),
+    (&[0x2e86cd, 0x65b1dc, 0x082755], false),
+    (&[0x3a6f39, 0x142820, 0xcee1a0], false),
+    (&[0xfebfae, 0x854383, 0xfff1db], true),
+    // Midnight: pure black (saves battery on OLED), a soft blue for colours
+    (&[0x7c8fde, 0x010308], false),
 ];
 
 fn wallpaper_seeds(ui: &AppWindow, wp: i32) -> Vec<Rgb> {

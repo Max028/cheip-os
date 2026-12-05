@@ -11,6 +11,7 @@ Short notes for people, shown on the phone before an update. Technical details l
 - Linux apps: a secret store for logins, Flare no longer stops at start; GTK apps on the GPU renderer by its current name
 - Linux apps: a dialog (an error, a question) is shown and gets the touches; before, it stayed hidden and the app ignored every touch
 - Smooth again: the shell stays in RAM as a whole (0.6.26 let its memory go to the swap to save RAM, and every touch waited for it), and a sleeping Android is no longer pushed to swap by hand (opening it again took minutes)
+- New wallpapers in Material shapes instead of the blurred ones: Bloom (flowers), Aurora (waves at night), Ember (warm stripes), Ocean (rings of blue), Moss (pebbles), Dusk (sunset hills), Midnight (black for OLED)
 - Keyboard: the edit bar says what each key does (Select all, Copy, Cut, Paste, Clipboard)
 - RAM swap up to 1 GB, all compressed in RAM: no swap file on the microSD any more (it made the phone stall)
 - Settings > System: one line for the swap, the same total as the widget and the recent apps
