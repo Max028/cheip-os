@@ -419,8 +419,10 @@ export component AppWindow inherits Window {
     if root.unlocked && !root.kb-open && !Sys.nav-buttons: gbar := Rectangle {
         // a turned phone is only 360 px tall: a taller strip to start on and
         // a shorter swipe for the recent apps (170 px was half the screen)
-        y: root.height - self.height; height: root.width > root.height ? 36px : 28px;
-        property <length> recents-d: min(170px, root.height * 0.3);
+        y: root.height - self.height; height: root.width > root.height ? 48px : 28px;
+        // landscape: the edge of the glass reads touches late, so a taller
+        // strip, and the recent apps further up (a home swipe went there)
+        property <length> recents-d: root.width > root.height ? min(170px, root.height * 0.45) : min(170px, root.height * 0.3);
         property <length> d: 0px;
         // finger speed, px per ms, up is positive (smoothed)
         property <float> vy: 0;
@@ -454,7 +456,7 @@ export component AppWindow inherits Window {
                     let d = parent.d;
                     // moving back down when let go: the app stays (as on a Pixel);
                     // a quick flick up closes it even from a short swipe
-                    let back = parent.vy < -0.12;
+                    let back = parent.vy < -0.25;
                     let fling = parent.vy > 0.7 && d > 14px;
                     if (ev.kind == PointerEventKind.cancel || back) {
                         // nothing: the window glides back to full screen

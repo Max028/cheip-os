@@ -831,6 +831,12 @@ export component BottomSheet inherits Rectangle {
             }
         }
         Rectangle { x: (parent.width - 32px) / 2; y: 10px; width: 32px; height: 4px; border-radius: 2px; background: Theme.on-surface-variant.with-alpha(0.4); }
-        @children
+        // shorter than it wants (landscape): the content scrolls, buttons stay reachable
+        Flickable {
+            width: parent.width; height: parent.height;
+            viewport-height: max(root.h, root.sheet-height);
+            interactive: root.sheet-height > root.h;
+            @children
+        }
     }
 }

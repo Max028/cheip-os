@@ -31,8 +31,9 @@ pub fn notes(s: Sound) -> Vec<(f32, u32, u32, f32)> {
         Sound::Charge => vec![(659.25, 0, 120, 0.4), (987.77, 110, 260, 0.42)],
         // Falling, a bit insistent
         Sound::LowBattery => vec![(880.0, 0, 160, 0.45), (659.25, 170, 160, 0.45), (523.25, 340, 380, 0.45)],
-        Sound::Lock => vec![(523.25, 0, 70, 0.3)],
-        Sound::Unlock => vec![(783.99, 0, 70, 0.3)],
+        // Soft ticks, as on Android: a few ms of a high note, quiet
+        Sound::Lock => vec![(2100.0, 0, 18, 0.3)],
+        Sound::Unlock => vec![(2600.0, 0, 18, 0.3)],
         Sound::Ring(0) => {
             // Lakeside: arpeggio morbido
             let mut v = vec![];
@@ -63,7 +64,7 @@ pub const RING_CYCLE_MS: u64 = 2600;
 /// Campioni PCM mono 16 bit: seno con un'armonica e inviluppo esponenziale
 pub fn render(s: Sound, rate: u32) -> Vec<i16> {
     let ns = notes(s);
-    let total_ms = ns.iter().map(|(_, t, d, _)| t + d).max().unwrap_or(0) + 40;
+    let total_ms = ns.iter().map(|(_, t, d, _)| t + d).max().unwrap_or(0) + if matches!(s, Sound::Lock | Sound::Unlock) { 5 } else { 40 };
     let len = (total_ms as u64 * rate as u64 / 1000) as usize;
     let mut buf = vec![0f32; len];
     for (f, t, d, g) in ns {
@@ -82,7 +83,9 @@ pub fn render(s: Sound, rate: u32) -> Vec<i16> {
         }
     }
     let peak = buf.iter().fold(0f32, |m, v| m.max(v.abs())).max(1e-6);
-    buf.iter().map(|v| (v / peak * 0.85 * i16::MAX as f32) as i16).collect()
+    // ticks stay well under the other sounds
+    let level = if matches!(s, Sound::Lock | Sound::Unlock) { 0.18 } else { 0.85 };
+    buf.iter().map(|v| (v / peak * level * i16::MAX as f32) as i16).collect()
 }
 
 pub fn wav(samples: &[i16], rate: u32) -> Vec<u8> {

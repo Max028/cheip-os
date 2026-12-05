@@ -642,8 +642,8 @@ fn build(ui: &AppWindow, st: &State, page: &str) -> (String, Vec<SRow>) {
             val("opt:lockscreen", "On the lock screen", &opt(st, "lockscreen")),
         ]),
         "location" => ("Location".into(), vec![
-            // nothing reads a position yet: no switch that would pretend to
-            off("Use location", if hw().gps { "No app uses location yet" } else { "Needs a GPS driver" }),
+            // the same switch as the Location tile in quick settings
+            sw("t:gps", "Use location", if hw().gps { "GPS of the modem" } else { "Works once the modem starts" }, t("gps")),
             note("Weather finds places by name, without location"),
         ]),
         "system" => {

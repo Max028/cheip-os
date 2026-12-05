@@ -145,11 +145,27 @@ impl super::Surface for OpenGLSurface {
             pre_present_callback();
         }
 
-        self.glutin_surface.swap_buffers(current_context).map(|_| DrawOutcome::Success).map_err(
-            |glutin_error| {
-                format!("Skia OpenGL Renderer: Error swapping buffers: {glutin_error}").into()
-            },
-        )
+        // Cheip OS: graphics memory full for a moment (Android or the browser
+        // holding the carveout) used to end the shell ("out of memory" on
+        // swap). Drop the GPU caches and skip the frame; give up only if it
+        // keeps failing for a few seconds
+        static FAILS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        match self.glutin_surface.swap_buffers(current_context) {
+            Ok(_) => {
+                FAILS.store(0, std::sync::atomic::Ordering::Relaxed);
+                Ok(DrawOutcome::Success)
+            }
+            Err(glutin_error) => {
+                gr_context.free_gpu_resources();
+                let n = FAILS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                eprintln!("Skia: swap failed ({glutin_error}), frame skipped ({n})");
+                if n < 120 {
+                    Ok(DrawOutcome::Success)
+                } else {
+                    Err(format!("Skia OpenGL Renderer: Error swapping buffers: {glutin_error}").into())
+                }
+            }
+        }
     }
 
     fn resize_event(&self, size: PhysicalWindowSize) -> Result<(), PlatformError> {

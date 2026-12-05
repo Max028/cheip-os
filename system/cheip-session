@@ -25,6 +25,14 @@ export XDG_CURRENT_DESKTOP=cheip
 if [ ! -S "$XDG_RUNTIME_DIR/bus" ] && command -v dbus-daemon >/dev/null; then
 	dbus-daemon --session --fork --nopidfile --address="$DBUS_SESSION_BUS_ADDRESS" >/dev/null 2>&1
 fi
+# Secret store for Linux apps (Flare, Fractal, Tuba keep their logins
+# there; without it Flare stops at start with "libsecret failed"). One
+# keyring with an empty password, unlocked here: no password prompt
+if command -v gnome-keyring-daemon >/dev/null; then
+	printf '' | gnome-keyring-daemon --unlock --components=secrets >/dev/null 2>&1
+	gnome-keyring-daemon --start --components=secrets >/dev/null 2>&1
+fi
+
 
 # GTK apps on a phone: no minimize, maximize and close buttons in their
 # bars (the shell closes apps), for GTK 3 and GTK 4 alike

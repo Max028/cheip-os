@@ -2,6 +2,14 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
+## 0.6.27
+- Landscape: every sheet that does not fit (Calendar's new event and the others) scrolls, its buttons are always reachable
+- Landscape: the home gesture on the bar has a taller strip and needs a longer swipe for the recent apps, a home swipe no longer turns into nothing
+- Lock and unlock: two soft ticks instead of the beeps
+- Location: the switch in Settings is the same as the tile in quick settings
+- The shell no longer restarts when the graphics memory is full for a moment (Android and the browser open): it skips a frame instead
+- Linux apps: a secret store for logins, Flare no longer stops at start; GTK apps on the GPU renderer by its current name
+
 ## 0.6.26
 - Sound from the loudspeaker: the amplifier is switched by its own line (found in the Windows tables), the codec starts by itself at boot, the volume keys work on speaker, earpiece and headphones. A tap outside the volume panel closes it
 - Songs opened from Files play in the Music player: on the lock screen and in the shade, they stop when the player is closed. Tapping the player there opens what is playing

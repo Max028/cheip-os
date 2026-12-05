@@ -958,7 +958,7 @@ fn spawn_app(app: &str, prog: &str, args: &[String], socket: &str) {
         // Linux apps (GTK 4) draw with GL like the browser does: scrolling,
         // menus and animations on the GPU instead of the 1.2 GHz CPU, the
         // buffers handed over without a copy. No Vulkan on the Adreno 305
-        c.env("GDK_DISABLE", "vulkan").env("GSK_RENDERER", "ngl").env("CHEIP_WL_GPU", "1");
+        c.env("GDK_DISABLE", "vulkan").env("GSK_RENDERER", "gl").env("CHEIP_WL_GPU", "1");
     } else {
         c.env("GSK_RENDERER", "cairo").env("GDK_DISABLE", "gl,vulkan");
     }
