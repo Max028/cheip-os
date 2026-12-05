@@ -229,7 +229,7 @@ def index(p):
         <a class="btn solid" href="install.html">{t('Install it', 'Installalo')}</a>
         <a class="btn ghost" href="{p.up}demo/">{t('Try it in your browser', 'Provalo nel browser')}</a>
       </div>
-      <p class="meta">{t('Free and open source. Version', 'Libero e open source. Versione')} <span id="ver">0.6.26</span>.</p>
+      <p class="meta">{t('Free and open source. Version', 'Libero e open source. Versione')} <span id="ver">0.6.29</span>.</p>
     </div>
     <div class="pair">
       <img class="back" src="{p.up}img/r/out-back.webp" alt="" width="1000" height="1700">

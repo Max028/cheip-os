@@ -778,7 +778,7 @@ export component AppWindow inherits Window {
     }
 
     // No backlight control (UEFI framebuffer): dim with black on top. AMOLED: darker pixels are dimmer
-    if !Sys.has-backlight && Sys.brightness < 0.98: Rectangle {
+    if !Sys.has-backlight && Sys.brightness < 0.98 && !Shell.capturing: Rectangle {
         background: #000000.with-alpha((1 - max(0.08, Sys.brightness)) * 0.9);
     }
 
@@ -887,7 +887,7 @@ export component AppWindow inherits Window {
     // Boot animation on top of everything, removes itself when done
     if Shell.show-splash: BootSplash { width: root.width; height: root.height; }
     // Night Light: an amber layer over everything, touches go through
-    if Sys.night-alpha > 0.001: Rectangle {
+    if Sys.night-alpha > 0.001 && !Shell.capturing: Rectangle {
         background: #ffa64d.with-alpha(Sys.night-alpha);
         animate background { duration: 1200ms; easing: Theme.ease; }
     }

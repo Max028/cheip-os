@@ -1,6 +1,6 @@
 # Cheip OS: what's next
 
-Order = priority. Updated with every release (last: 0.6.26).
+Order = priority. Updated with every release (last: 0.6.29).
 
 ## 1. Lumia 735 hardware
 - [ ] Modem: decrypt the Windows modem image (per-segment IVs), boot it, then SIM, SMS, calls, mobile data, GPS. Cheip OS side ready: SIM PIN screen, Phone, Messages, call audio (`kernel/q6voice`), APN, Location tile

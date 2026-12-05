@@ -459,10 +459,22 @@ export component SettingsApp inherits Rectangle {
             Slider { x: 16px; y: 44px; width: parent.width - 32px; track: 48px; icon: Sys.ringer == 0 ? Icons.bell-f : (Sys.ringer == 1 ? Icons.vibrate-f : Icons.bell-off-f); value <=> Sys.volume; changed(v) => { Sys.volume-changed(v); } }
         }
         GroupItem {
-            last: true; height: 112px;
+            height: 112px;
             Text { x: 20px; y: 14px; width: parent.width - 150px; overflow: elide; text: "Music, videos and apps"; color: Theme.on-surface; font-family: Theme.body; font-size: 16px; }
             Text { x: parent.width - 100px; y: 14px; width: 80px; horizontal-alignment: right; text: round(Sys.media-volume * 100) + "%"; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
             Slider { x: 16px; y: 44px; width: parent.width - 32px; track: 48px; icon: Icons.music-f; value <=> Sys.media-volume; changed(v) => { Sys.media-volume-changed(v); } }
+        }
+        GroupItem {
+            last: true; height: 112px;
+            Text { x: 20px; y: 14px; width: parent.width - 150px; overflow: elide; text: "Alarms and timers"; color: Theme.on-surface; font-family: Theme.body; font-size: 16px; }
+            Text { x: parent.width - 100px; y: 14px; width: 80px; horizontal-alignment: right; text: round(Sys.alarm-volume * 100) + "%"; color: Theme.on-surface-variant; font-family: Theme.body; font-size: 14px; }
+            Slider { x: 16px; y: 44px; width: parent.width - 32px; track: 48px; icon: Icons.alarm-f; value <=> Sys.alarm-volume; changed(v) => { Sys.pref("alarm_vol", round(v * 100)); } }
+        }
+        Header { text: "   Alarm sound"; }
+        for r[i] in ["Sunrise", "Bells", "Wake up"]: RadioRow {
+            first: i == 0; last: i == 2;
+            label: r; on: Sys.alarm-tone == i;
+            clicked => { Sys.alarm-tone = i; Sys.pref("alarm_tone", i); Sys.preview-alarm(i); }
         }
         Header { text: "   Phone ringtone"; }
         for r[i] in ["Lakeside", "Overtake", "Lumen"]: RadioRow {

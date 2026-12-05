@@ -184,8 +184,14 @@ start_pre() {
 			echo 100 > /proc/sys/vm/swappiness
 			echo "zram: $(cat /sys/block/zram0/comp_algorithm)"
 		  fi
-		  # RAM swap above 1 GB: the swap file on storage, after the zram
-		  [ -s /var/cheip-swap ] && [ "$(cat /var/lib/cheip/swapfile 2>/dev/null || echo 0)" -gt 0 ] 2>/dev/null && swapon -p 10 /var/cheip-swap
+		  # no swap file on storage any more (0.6.29): the slider stops at
+		  # 1 GB of compressed RAM, and a file on the microSD made Android
+		  # crawl. One left by an older version goes away
+		  if [ -e /var/cheip-swap ]; then
+			grep -q "^/var/cheip-swap " /proc/swaps && swapoff /var/cheip-swap
+			rm -f /var/cheip-swap; echo 0 > /var/lib/cheip/swapfile
+			[ "$(cat /var/lib/cheip/zram 2>/dev/null || echo 0)" -gt 1024 ] 2>/dev/null && echo 1024 > /var/lib/cheip/zram
+		  fi
 		  # read ahead one page at a time from swap (zram has no seek cost)
 		  echo 0 > /proc/sys/vm/page-cluster
 		  cat /proc/swaps ) > /var/log/cheip-zram.txt 2>&1

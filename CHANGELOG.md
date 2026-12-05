@@ -2,7 +2,16 @@
 
 Short notes for people, shown on the phone before an update. Technical details live in the git history.
 
-## 0.6.28
+## 0.6.29
+- Sound & vibration: alarms and timers have their own volume and three alarm sounds to choose from (Sunrise, Bells, Wake up), with a preview
+- Music no longer crackles at full volume: the top of the slider is lower on the speaker and on headphones
+- The unlock tick plays when you really unlock (swipe or PIN), not when the screen wakes
+- Screenshots and the pictures in recent apps are no longer dark: the brightness and Night Light layers stay out of them
+- Recent apps: the bar is the RAM only, with the real split between system and Android (Android counted its shared memory once per app, so the system looked like 1 MB); the swap has its own line
+- The swap file on the microSD is gone: only the compressed swap in RAM, up to 1 GB. A file left by an older version is removed at start
+- Android goes to sleep through lxc directly: the old command took a whole core for seconds
+- Linux apps: tapping a terminal (Console) or a field that already had the focus opens the keyboard
+
 - New system sounds: soft ticks for lock and unlock, a two-note sound when the charger goes in and out, a gentler low battery, three new notification tones and three ringtones
 - Alarms and timers ring with their own sound (a rising bell), not the ringtone
 - Landscape: every sheet that does not fit (Calendar's new event and the others) scrolls, its buttons are always reachable

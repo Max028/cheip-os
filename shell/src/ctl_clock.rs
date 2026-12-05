@@ -399,7 +399,8 @@ fn ring(ui: &AppWindow, kind: &str, label: &str, title: &str) {
         let play = || {
             if let Some(ui) = ui_handle() {
                 // alarms and timers have their own sound, not the ringtone
-                crate::controller::play_system(crate::feedback::Sound::Alarm(0), ui.global::<Sys>().get_volume().max(0.5));
+                let sys = ui.global::<Sys>();
+                crate::controller::play_system(crate::feedback::Sound::Alarm(sys.get_alarm_tone()), sys.get_alarm_volume().max(0.05));
                 crate::feedback::vibrate(800);
             }
         };

@@ -518,9 +518,12 @@ pub fn memory() -> (i32, i32) {
     (((total - avail) / 1024) as i32, (total / 1024) as i32)
 }
 
-/// RAM dei processi nel container Waydroid, in MB
+/// RAM Android really holds, in MB: the anonymous memory of the container's
+/// cgroup (what the kernel charges to it). Adding up every process's RSS
+/// counted the shared Android libraries once per process, so Android looked
+/// as big as all the RAM and the recent apps said "System 1 MB" (05/12)
 pub fn android_memory() -> i32 {
-    let mut kb: i64 = 0;
+    let mut cg_path: Option<String> = None;
     if let Ok(it) = fs::read_dir("/proc") {
         for e in it.flatten() {
             let name = e.file_name();
@@ -528,22 +531,33 @@ pub fn android_memory() -> i32 {
             if !pid.bytes().all(|b| b.is_ascii_digit()) {
                 continue;
             }
-            let cg = fs::read_to_string(e.path().join("cgroup")).unwrap_or_default();
-            if !cg.contains("waydroid") {
+            let comm = fs::read_to_string(e.path().join("comm")).unwrap_or_default();
+            if comm.trim() != "system_server" {
                 continue;
             }
-            let status = fs::read_to_string(e.path().join("status")).unwrap_or_default();
-            if let Some(v) = status
-                .lines()
-                .find(|l| l.starts_with("VmRSS:"))
-                .and_then(|l| l.split_whitespace().nth(1))
-                .and_then(|v| v.parse::<i64>().ok())
-            {
-                kb += v;
+            let cg = fs::read_to_string(e.path().join("cgroup")).unwrap_or_default();
+            if let Some(path) = cg.lines().find_map(|l| l.strip_prefix("0::")) {
+                // the container's own group: the first part of the path with
+                // "lxc" or "waydroid" in it, not the process's subgroup
+                let mut acc = String::new();
+                for part in path.split('/').filter(|p| !p.is_empty()) {
+                    acc.push('/');
+                    acc.push_str(part);
+                    if part.contains("lxc") || part.contains("waydroid") {
+                        break;
+                    }
+                }
+                cg_path = Some(acc);
             }
+            break;
         }
     }
-    (kb / 1024) as i32
+    let Some(cg) = cg_path else { return 0 };
+    let stat = fs::read_to_string(format!("/sys/fs/cgroup{cg}/memory.stat")).unwrap_or_default();
+    let get = |k: &str| -> i64 {
+        stat.lines().find(|l| l.split_whitespace().next() == Some(k)).and_then(|l| l.split_whitespace().nth(1)).and_then(|v| v.parse().ok()).unwrap_or(0)
+    };
+    ((get("anon") + get("shmem") + get("kernel")) / 1048576) as i32
 }
 
 pub fn model() -> String {
@@ -1151,7 +1165,7 @@ pub fn volume() -> Option<f32> {
         // Codec digital gain (WCD9306/9302): read in dB from RX1, the slider
         // maps -40..0 dB (the summed speaker path runs 6 dB lower)
         let out = Command::new("amixer").args(["get", "RX1 Digital"]).output().ok()?;
-        return parse_db(&String::from_utf8_lossy(&out.stdout)).map(db_to_level);
+        return parse_db(&String::from_utf8_lossy(&out.stdout)).map(|db| db_to_level(db - HP_TOP_DB as f32));
     }
     let out = Command::new("amixer").args(["-M", "get", &ctl]).output().ok()?;
     parse_volume(&String::from_utf8_lossy(&out.stdout))
@@ -1204,14 +1218,21 @@ pub fn db_to_level(db: f32) -> f32 {
     if db <= -80.0 { 0.0 } else { ((db + 40.0) / 40.0).clamp(0.0, 1.0) }
 }
 
+/// The top of the slider on the codec: below 0 dB, because the speaker and
+/// the headphone amplifiers distorted at full level (music crackled, 05/12).
+/// The speaker sums both channels, so it sits lower again
+const HP_TOP_DB: i32 = -4;
+const SPK_TOP_DB: i32 = -12;
+
 pub fn set_volume(v: f32) {
     let Some(ctl) = mixer_control() else { return };
     if ctl.starts_with("RX4 Digital") || ctl.starts_with("RX3 Digital") {
         // Speaker (RX4 on the WCD9306, RX3 on the WCD9302) and headphones or
         // earpiece (RX1, RX2) together, so the level does not jump when the
         // output changes. The speaker sums both channels: 6 dB less there
-        let d = level_to_db(v);
-        let spk = if d <= -84 { -84 } else { d - 6 };
+        let raw = level_to_db(v);
+        let d = if raw <= -84 { -84 } else { raw + HP_TOP_DB };
+        let spk = if raw <= -84 { -84 } else { raw + SPK_TOP_DB };
         let spk_ctl = if ctl.starts_with("RX4") { "RX4 Digital" } else { "RX3 Digital" };
         run("amixer", &["-q", "set", spk_ctl, &format!("{spk}dB")]);
         for c in ["RX1 Digital", "RX2 Digital"] {

@@ -328,6 +328,21 @@ pub fn start(ui: &AppWindow) {
     g.on_wl_touch(|kind, slot, x, y| {
         if kind == 2 {
             LAST_TAP.with(|t| t.set(Some(std::time::Instant::now())));
+            // a field that already had the focus before the tap (a terminal
+            // like Console: its text input is on from the start): the tap
+            // opens the keyboard (05/12)
+            let term = crate::controller::ui_handle().map(|ui| {
+                let id = ui.global::<Shell>().get_app_id().to_lowercase();
+                ["console", "kgx", "terminal", "term"].iter().any(|t| id.contains(t))
+            }).unwrap_or(false);
+            if KB_WANT.with(|k| k.get()) || term {
+                if let Some(ui) = crate::controller::ui_handle() {
+                    let g = ui.global::<Shell>();
+                    if g.get_wl_app() && g.get_app_open() && !g.get_wl_kb() {
+                        g.set_wl_kb(true);
+                    }
+                }
+            }
         }
         if HOOK_ALIVE.with(|h| h.get()) {
             // every finger comes from the hook: the TouchArea only says that
@@ -551,6 +566,7 @@ fn on_event(ui: &AppWindow, ev: ToUi) {
         // by itself (YouTube, search pages) opened the keyboard over half the
         // screen as soon as the browser opened (04/12)
         ToUi::Keyboard(on) => {
+            KB_WANT.with(|k| k.set(on));
             let tapped = LAST_TAP.with(|t| t.get().map(|t| t.elapsed() < std::time::Duration::from_millis(3000)).unwrap_or(false));
             if g.get_wl_app() && g.get_app_open() && (!on || tapped) {
                 g.set_wl_kb(on);
@@ -702,6 +718,8 @@ static BROWSER_STANDBY: std::sync::atomic::AtomicBool = std::sync::atomic::Atomi
 thread_local! {
     /// The last finger lifted in an outside app (the keyboard may open after it)
     static LAST_TAP: std::cell::Cell<Option<std::time::Instant>> = const { std::cell::Cell::new(None) };
+    // what the app's text input asks for right now (keyboard or not)
+    static KB_WANT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Android frozen (lxc freezer): no CPU at all, memory free to go to swap

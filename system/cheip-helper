@@ -372,7 +372,9 @@ case "${1:-}" in
 				# Screen off: Android sleeps instead of shutting down. Its
 				# memory can go to swap, and it is back in a second (a cold
 				# start takes two to three minutes on this phone)
-				waydroid container freeze >/dev/null 2>&1
+				# lxc directly, like unfreeze: the waydroid command is a Python
+				# program that took a core for seconds every time (05/12)
+				lxc-freeze -P /var/lib/waydroid/lxc -n waydroid >/dev/null 2>&1 || waydroid container freeze >/dev/null 2>&1
 				# Its memory is not pushed to swap by hand any more (0.6.26
 				# did): with the swap file on the microSD, opening Android
 				# again took minutes. The kernel swaps only what it must

@@ -70,6 +70,10 @@ export global Sys {
     callback set-screen-timeout(int);
     // System sounds and keyboard (saved by Rust through pref)
     in-out property <int> notif-tone: 0;
+    // alarms and timers: their own volume and sound
+    in-out property <float> alarm-volume: 0.8;
+    in-out property <int> alarm-tone: 0;
+    callback preview-alarm(int);
     in-out property <bool> snd-charge: true;
     in-out property <bool> snd-lowbat: true;
     in-out property <bool> snd-lock: true;
@@ -321,6 +325,10 @@ export global Shell {
     in-out property <bool> volume-hud: false;
     // a screenshot was just taken: the screen flashes white
     in-out property <bool> shot-flash: false;
+    // true only while a screenshot or a recent-apps picture is taken: the
+    // brightness and Night Light layers stay out of it (screenshots came
+    // out dark, 05/12)
+    in-out property <bool> capturing: false;
     in property <string> toast: "";
     in-out property <bool> toast-shown: false;
     callback open-notification(int);

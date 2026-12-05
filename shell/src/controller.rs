@@ -644,7 +644,10 @@ fn media_active(ui: &AppWindow) -> bool {
 /// Power and volume down: the screen as it is, with the apps on it, saved
 /// in Pictures/Screenshots (Files > Images shows it at once)
 pub fn take_screenshot(ui: &AppWindow) {
-    let shot = match ui.window().take_snapshot() {
+    ui.global::<Shell>().set_capturing(true);
+    let shot = ui.window().take_snapshot();
+    ui.global::<Shell>().set_capturing(false);
+    let shot = match shot {
         Ok(b) => b,
         Err(e) => {
             eprintln!("cheip-shell: screenshot: {e}");
@@ -779,8 +782,10 @@ pub fn on_key(k: crate::keys::Key) {
             }
             g.set_screen_off(s.screen_off);
             g.set_power_menu(false);
-            if g.get_screen_off() == s.screen_off && ui.global::<Sys>().get_snd_lock() && ui.global::<Sys>().get_ringer() == 0 {
-                play_system(if s.screen_off { crate::feedback::Sound::Lock } else { crate::feedback::Sound::Unlock }, 0.4);
+            // the lock tick when the screen goes off; the unlock tick plays on
+            // the real unlock (swipe or PIN), not when the screen wakes
+            if s.screen_off && ui.global::<Sys>().get_snd_lock() && ui.global::<Sys>().get_ringer() == 0 {
+                play_system(crate::feedback::Sound::Lock, 0.4);
             }
             if s.live {
                 sys::set_screen(!s.screen_off);
@@ -2034,7 +2039,10 @@ fn capture_app(ui: &AppWindow) {
         return;
     }
     let id = g.get_app_id().to_string();
-    let buf = match ui.window().take_snapshot() {
+    ui.global::<Shell>().set_capturing(true);
+    let buf = ui.window().take_snapshot();
+    ui.global::<Shell>().set_capturing(false);
+    let buf = match buf {
         Ok(b) => b,
         Err(e) => {
             // logged once: the recent card shows the icon
@@ -2711,6 +2719,14 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             }
         });
         ui.global::<Sys>().on_preview_tone(|i| play_system(crate::feedback::Sound::Tone(i), 0.7));
+        {
+            let w = ui.as_weak();
+            ui.global::<Sys>().on_preview_alarm(move |i| {
+                if let Some(ui) = w.upgrade() {
+                    play_system(crate::feedback::Sound::Alarm(i), ui.global::<Sys>().get_alarm_volume().max(0.2));
+                }
+            });
+        }
         // a short buzz on every tap, unless turned off in Sound & vibration
         ui.global::<Shell>().on_haptic(|| {
             let on = shared().and_then(|st| st.try_borrow().ok().map(|s| s.store.data.prefs.get("p_touchvib").map(|v| v != "0").unwrap_or(true))).unwrap_or(true);
@@ -3513,7 +3529,12 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
             _ => on_key(crate::keys::Key::Power),
         }
     });
-    shell.on_unlock(with!(ui, st, |ui, _s| { ui.global::<Shell>().set_screen(ScreenId::Home); }));
+    shell.on_unlock(with!(ui, st, |ui, _s| {
+        ui.global::<Shell>().set_screen(ScreenId::Home);
+        if ui.global::<Sys>().get_snd_lock() && ui.global::<Sys>().get_ringer() == 0 {
+            play_system(crate::feedback::Sound::Unlock, 0.4);
+        }
+    }));
     shell.on_search(with!(ui, st, |ui, s, q| {
         s.search = q.to_string();
         push_apps(&ui, &s);
@@ -3839,6 +3860,12 @@ pub fn wire(ui: &AppWindow, store: Store, now: NaiveDateTime, live: bool) -> Sha
         let pf = |k: &str| s.store.data.prefs.get(k).and_then(|v| v.parse::<f32>().ok());
         if let Some(r) = pf("ringer") {
             sysg.set_ringer(r as i32);
+        }
+        if let Some(v) = pf("alarm_vol") {
+            sysg.set_alarm_volume((v as f32 / 100.0).clamp(0.05, 1.0));
+        }
+        if let Some(v) = pf("alarm_tone") {
+            sysg.set_alarm_tone((v as i32).clamp(0, 2));
         }
         if let Some(r) = pf("ringtone") {
             sysg.set_ringtone(r as i32);
