@@ -93,7 +93,7 @@ SOON = [
     ("Calls", "Chiamate"), ("SMS", "SMS"), ("Mobile data", "Dati mobili"), ("GPS", "GPS"),
     ("Camera", "Fotocamera"), ("NFC", "NFC"), ("Deep sleep", "Sospensione profonda"),
 ]
-LAND = [("out-l-home", "Home", "Home"), ("out-l-clock", "Clock", "Orologio"), ("out-l-music", "Music", "Musica"), ("out-l-kbd", "Keyboard", "Tastiera")]
+LAND = [("tab-hero", "Tablet, with the big widget", "Tablet, col widget grande"), ("out-l-home", "Home", "Home"), ("out-l-clock", "Clock", "Orologio"), ("out-l-music", "Music", "Musica"), ("out-l-kbd", "Keyboard", "Tastiera")]
 
 
 def works_html(p):
@@ -284,7 +284,6 @@ def index(p):
       <li><b>Snapdragon 400</b><span>{t('4 cores, up to 1.6 GHz', '4 core, fino a 1,6 GHz')}</span></li>
       <li><b>737 MB RAM</b><span>{t('+ 1000 MB swap', '+ 1000 MB di swap')}</span></li>
       <li><b>4.7" OLED</b><span>{t('new display, 720 × 1280', 'display nuovo, 720 × 1280')}</span></li>
-      <li><b>8 GB</b><span>{t('internal memory', 'memoria interna')}</span></li>
       <li><b>2220 mAh</b><span>{t('new battery', 'batteria nuova')}</span></li>
       <li><b>{t('6 years', '6 anni')}</b><span>{t('of Cheip OS updates', 'di aggiornamenti Cheip OS')}</span></li>
     </ul>
@@ -370,7 +369,19 @@ def index(p):
   document.querySelectorAll(".sd.cover button").forEach((b) => b.onclick = () => {{
     cover = b.dataset.c;
     document.querySelectorAll(".sd.cover button").forEach((x) => x.classList.toggle("on", x === b));
+    const img = document.querySelector(".ed.vip img");
+    img.classList.add("swap");
+    setTimeout(() => {{ img.src = "{p.up}img/r/out-back-" + cover + ".webp"; img.onload = () => img.classList.remove("swap"); }}, 220);
   }});
+  ["orange", "white", "black"].forEach((c) => {{ const i = new Image(); i.src = "{p.up}img/r/out-back-" + c + ".webp"; }});
+  // motion: things arrive as they scroll in
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {{
+    document.documentElement.classList.add("mo");
+    const io = new IntersectionObserver((es) => es.forEach((e) => {{ if (e.isIntersecting) {{ e.target.classList.add("in"); io.unobserve(e.target); }} }}), {{ threshold: 0.15 }});
+    document.querySelectorAll("section h2, section .lede, .strip figure, .wgrid > div, .soon, .ways li, .ed, .devs li, .facts li, .duo img, .specs li").forEach((el) => io.observe(el));
+    const pair = document.querySelector(".pair");
+    if (pair) addEventListener("scroll", () => {{ const y = Math.min(scrollY, 900); pair.style.setProperty("--py", y * -0.12 + "px"); }}, {{ passive: true }});
+  }}
   const dlg = document.getElementById("preorder");
   const what = () => ed === "vip"
     ? {json.dumps(t('Cheip 735 VIP Edition, {c} cover, 128 GB microSD, €159', 'Cheip 735 VIP Edition, cover {c}, microSD da 128 GB, 159 €'))}.replace("{{c}}", document.querySelector(".sd.cover button.on").textContent)

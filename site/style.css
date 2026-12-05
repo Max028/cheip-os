@@ -189,3 +189,40 @@ dialog .btn.ghost { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line)
 .works .soon p { color: var(--ink2); font-size: 16px; max-width: 62ch; }
 @media (max-width: 1000px) { .works .wgrid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .works .wgrid { grid-template-columns: 1fr; } }
+
+/* motion: one entrance in the hero, then each thing arrives as it scrolls in */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; transform: translateY(70px) rotate(5deg) scale(.96); } }
+  @keyframes slidein { from { opacity: 0; transform: translateX(90px) rotate(-6deg); } }
+  @keyframes float { to { transform: translateY(-14px) rotate(-.6deg); } }
+  @keyframes word { from { opacity: 0; transform: translateY(.5em); } }
+  .hero h1 span { animation: word .9s cubic-bezier(.2, .8, .2, 1) both; }
+  .hero h1 span:nth-child(2) { animation-delay: .12s; }
+  .hero h1 span:nth-child(3) { animation-delay: .24s; }
+  .hero .lede, .hero .btns, .hero .meta { animation: word .9s .4s cubic-bezier(.2, .8, .2, 1) both; }
+  .pair { transform: translateY(var(--py, 0)); }
+  .pair .front { animation: rise 1.3s .15s cubic-bezier(.2, .8, .2, 1) both, float 6s 1.5s ease-in-out infinite alternate; }
+  .pair .back { animation: slidein 1.3s .35s cubic-bezier(.2, .8, .2, 1) both; }
+  .mo section h2, .mo section .lede, .mo .wgrid > div, .mo .soon, .mo .ways li, .mo .ed, .mo .devs li, .mo .facts li, .mo .specs li, .mo .strip figure, .mo .duo img {
+    opacity: 0; transform: translateY(34px); transition: opacity .8s ease, transform .9s cubic-bezier(.2, .8, .2, 1); }
+  .mo .hero h1, .mo .hero .lede { opacity: 1; transform: none; }
+  .mo .in { opacity: 1 !important; transform: none !important; }
+  .mo .wgrid > div:nth-child(2), .mo .ways li:nth-child(2), .mo .ed + .ed, .mo .specs li:nth-child(2), .mo .duo img + img { transition-delay: .1s; }
+  .mo .wgrid > div:nth-child(3), .mo .ways li:nth-child(3), .mo .specs li:nth-child(3) { transition-delay: .2s; }
+  .mo .wgrid > div:nth-child(4), .mo .ways li:nth-child(4), .mo .specs li:nth-child(4) { transition-delay: .3s; }
+  .mo .duo img + img.in { transform: none !important; }
+  /* the turned phones turn as they arrive */
+  .mo .strip.land figure img { transform: rotate(-90deg) scale(.55); transition: transform 1.2s .1s cubic-bezier(.3, 1.25, .4, 1); }
+  .mo .strip.land figure.in img { transform: none; }
+  /* ticks pop in one after the other */
+  .mo .wgrid li::before { transform: rotate(-45deg) scale(0) !important; transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); }
+  .mo .wgrid > div.in li::before { transform: rotate(-45deg) scale(1) !important; }
+  .mo .wgrid li:nth-child(2)::before { transition-delay: .06s; } .mo .wgrid li:nth-child(3)::before { transition-delay: .12s; }
+  .mo .wgrid li:nth-child(4)::before { transition-delay: .18s; } .mo .wgrid li:nth-child(5)::before { transition-delay: .24s; }
+  .mo .wgrid li:nth-child(6)::before { transition-delay: .3s; } .mo .wgrid li:nth-child(7)::before { transition-delay: .36s; }
+  .mo .wgrid li:nth-child(8)::before { transition-delay: .42s; } .mo .wgrid li:nth-child(9)::before { transition-delay: .48s; }
+  .strip figure img, .ed img { transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .22s ease; }
+  .strip figure:hover img { transform: translateY(-10px) rotate(-1.5deg); }
+  .ed img.swap { opacity: 0; transform: translateY(12px) rotate(3deg); }
+}
+.ed img.swap { opacity: 0; }

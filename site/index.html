@@ -101,7 +101,7 @@ try {
     <p class="lede">The home, the shade and every app have a landscape layout. The same layouts run on tablets.</p>
   </div>
   <div class="strip land">
-      <figure><img src="img/r/out-l-home.webp" alt="Home" loading="lazy" width="1400" height="800"><figcaption>Home</figcaption></figure><figure><img src="img/r/out-l-clock.webp" alt="Clock" loading="lazy" width="1400" height="800"><figcaption>Clock</figcaption></figure><figure><img src="img/r/out-l-music.webp" alt="Music" loading="lazy" width="1400" height="800"><figcaption>Music</figcaption></figure><figure><img src="img/r/out-l-kbd.webp" alt="Keyboard" loading="lazy" width="1400" height="800"><figcaption>Keyboard</figcaption></figure>
+      <figure><img src="img/r/tab-hero.webp" alt="Tablet, with the big widget" loading="lazy" width="1400" height="800"><figcaption>Tablet, with the big widget</figcaption></figure><figure><img src="img/r/out-l-home.webp" alt="Home" loading="lazy" width="1400" height="800"><figcaption>Home</figcaption></figure><figure><img src="img/r/out-l-clock.webp" alt="Clock" loading="lazy" width="1400" height="800"><figcaption>Clock</figcaption></figure><figure><img src="img/r/out-l-music.webp" alt="Music" loading="lazy" width="1400" height="800"><figcaption>Music</figcaption></figure><figure><img src="img/r/out-l-kbd.webp" alt="Keyboard" loading="lazy" width="1400" height="800"><figcaption>Keyboard</figcaption></figure>
   </div>
 </section>
 
@@ -149,7 +149,6 @@ try {
       <li><b>Snapdragon 400</b><span>4 cores, up to 1.6 GHz</span></li>
       <li><b>737 MB RAM</b><span>+ 1000 MB swap</span></li>
       <li><b>4.7" OLED</b><span>new display, 720 × 1280</span></li>
-      <li><b>8 GB</b><span>internal memory</span></li>
       <li><b>2220 mAh</b><span>new battery</span></li>
       <li><b>6 years</b><span>of Cheip OS updates</span></li>
     </ul>
@@ -237,7 +236,19 @@ try {
   document.querySelectorAll(".sd.cover button").forEach((b) => b.onclick = () => {
     cover = b.dataset.c;
     document.querySelectorAll(".sd.cover button").forEach((x) => x.classList.toggle("on", x === b));
+    const img = document.querySelector(".ed.vip img");
+    img.classList.add("swap");
+    setTimeout(() => { img.src = "img/r/out-back-" + cover + ".webp"; img.onload = () => img.classList.remove("swap"); }, 220);
   });
+  ["orange", "white", "black"].forEach((c) => { const i = new Image(); i.src = "img/r/out-back-" + c + ".webp"; });
+  // motion: things arrive as they scroll in
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("mo");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+    document.querySelectorAll("section h2, section .lede, .strip figure, .wgrid > div, .soon, .ways li, .ed, .devs li, .facts li, .duo img, .specs li").forEach((el) => io.observe(el));
+    const pair = document.querySelector(".pair");
+    if (pair) addEventListener("scroll", () => { const y = Math.min(scrollY, 900); pair.style.setProperty("--py", y * -0.12 + "px"); }, { passive: true });
+  }
   const dlg = document.getElementById("preorder");
   const what = () => ed === "vip"
     ? "Cheip 735 VIP Edition, {c} cover, 128 GB microSD, \u20ac159".replace("{c}", document.querySelector(".sd.cover button.on").textContent)

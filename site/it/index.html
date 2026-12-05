@@ -94,7 +94,7 @@
     <p class="lede">La home, la tendina e ogni app hanno un layout orizzontale. Gli stessi layout girano sui tablet.</p>
   </div>
   <div class="strip land">
-      <figure><img src="../img/r/out-l-home.webp" alt="Home" loading="lazy" width="1400" height="800"><figcaption>Home</figcaption></figure><figure><img src="../img/r/out-l-clock.webp" alt="Orologio" loading="lazy" width="1400" height="800"><figcaption>Orologio</figcaption></figure><figure><img src="../img/r/out-l-music.webp" alt="Musica" loading="lazy" width="1400" height="800"><figcaption>Musica</figcaption></figure><figure><img src="../img/r/out-l-kbd.webp" alt="Tastiera" loading="lazy" width="1400" height="800"><figcaption>Tastiera</figcaption></figure>
+      <figure><img src="../img/r/tab-hero.webp" alt="Tablet, col widget grande" loading="lazy" width="1400" height="800"><figcaption>Tablet, col widget grande</figcaption></figure><figure><img src="../img/r/out-l-home.webp" alt="Home" loading="lazy" width="1400" height="800"><figcaption>Home</figcaption></figure><figure><img src="../img/r/out-l-clock.webp" alt="Orologio" loading="lazy" width="1400" height="800"><figcaption>Orologio</figcaption></figure><figure><img src="../img/r/out-l-music.webp" alt="Musica" loading="lazy" width="1400" height="800"><figcaption>Musica</figcaption></figure><figure><img src="../img/r/out-l-kbd.webp" alt="Tastiera" loading="lazy" width="1400" height="800"><figcaption>Tastiera</figcaption></figure>
   </div>
 </section>
 
@@ -142,7 +142,6 @@
       <li><b>Snapdragon 400</b><span>4 core, fino a 1,6 GHz</span></li>
       <li><b>737 MB RAM</b><span>+ 1000 MB di swap</span></li>
       <li><b>4.7" OLED</b><span>display nuovo, 720 × 1280</span></li>
-      <li><b>8 GB</b><span>memoria interna</span></li>
       <li><b>2220 mAh</b><span>batteria nuova</span></li>
       <li><b>6 anni</b><span>di aggiornamenti Cheip OS</span></li>
     </ul>
@@ -230,7 +229,19 @@
   document.querySelectorAll(".sd.cover button").forEach((b) => b.onclick = () => {
     cover = b.dataset.c;
     document.querySelectorAll(".sd.cover button").forEach((x) => x.classList.toggle("on", x === b));
+    const img = document.querySelector(".ed.vip img");
+    img.classList.add("swap");
+    setTimeout(() => { img.src = "../img/r/out-back-" + cover + ".webp"; img.onload = () => img.classList.remove("swap"); }, 220);
   });
+  ["orange", "white", "black"].forEach((c) => { const i = new Image(); i.src = "../img/r/out-back-" + c + ".webp"; });
+  // motion: things arrive as they scroll in
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    document.documentElement.classList.add("mo");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+    document.querySelectorAll("section h2, section .lede, .strip figure, .wgrid > div, .soon, .ways li, .ed, .devs li, .facts li, .duo img, .specs li").forEach((el) => io.observe(el));
+    const pair = document.querySelector(".pair");
+    if (pair) addEventListener("scroll", () => { const y = Math.min(scrollY, 900); pair.style.setProperty("--py", y * -0.12 + "px"); }, { passive: true });
+  }
   const dlg = document.getElementById("preorder");
   const what = () => ed === "vip"
     ? "Cheip 735 VIP Edition, cover {c}, microSD da 128 GB, 159 \u20ac".replace("{c}", document.querySelector(".sd.cover button.on").textContent)
