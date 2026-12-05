@@ -205,7 +205,11 @@ def index(p):
     looks = [
         ("out-front-lock", t("Lock screen", "Schermata di blocco")),
         ("out-front-first-widgets", t("Widgets you move like apps", "Widget che sposti come app")),
+        ("out-front-detox", t("Detox: one big clock, nothing else", "Detox: un orologio grande, nient’altro")),
         ("out-front-pack1-wp4", t("Your wallpaper, your colours", "Il tuo sfondo, i tuoi colori")),
+        ("out-front-orange", t("Icon styles and shapes", "Stili e forme delle icone")),
+        ("out-front-detox2", t("Detox clocks", "Gli orologi del Detox")),
+        ("out-front-purple", t("Material wallpapers", "Sfondi Material")),
         ("out-front-new-switcher", t("Recent apps and memory", "App recenti e memoria")),
         ("out-front-light-settings", t("Light or dark", "Chiaro o scuro")),
     ]
